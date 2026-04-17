@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250">
+  <rect width="400" height="250" rx="8" fill="#333"/>
+  <polygon points="175,90 175,160 240,125" fill="white" opacity="0.8"/>
+  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="20" fill="white">Conference Video</text>
+</svg>

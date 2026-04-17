@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" rx="8" fill="#dcedc8"/>
+  <rect x="140" y="80" width="120" height="90" rx="6" fill="#c5e1a5" stroke="#aed581" stroke-width="2"/>
+  <polygon points="160,150 200,110 240,150" fill="#a5d6a7"/>
+  <circle cx="225" cy="105" r="12" fill="#fff59d"/>
+  <text x="200" y="220" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#333">Conference Gallery</text>
+</svg>

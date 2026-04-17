@@ -1,0 +1,250 @@
+import type { Metadata } from "next";
+import { site } from "@/content/site";
+import { toS3Url } from "@/lib/cms";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+/** Decode common HTML entities (e.g. &amp; → &), handles double-encoding. */
+function decodeEntities(str: string): string {
+  let prev = "";
+  let result = str;
+  while (result !== prev) {
+    prev = result;
+    result = result
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'");
+  }
+  return result;
+}
+
+export function getCanonicalUrl(pathname: string): string {
+  const cleanPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return `${SITE_URL}${cleanPath}`;
+}
+
+export function buildMetadata({
+  title,
+  description,
+  keywords,
+  canonical,
+  robots,
+  ogImage,
+  ogSiteName,
+  schemaCode,
+}: {
+  title: string;
+  description: string;
+  keywords?: string;
+  canonical: string;
+  robots?: string;
+  ogImage?: string;
+  ogSiteName?: string;
+  schemaCode?: {
+    og_site_name?: string;
+    og_image?: string;
+    og_image_width?: number;
+    og_image_height?: number;
+    twitter_card?: string;
+    twitter_site_name?: string;
+    fb_pages?: string;
+    og_locale?: string;
+    og_type?: string;
+    theme_color?: string;
+    author?: string;
+    og_image_alt?: string;
+  };
+}): Metadata {
+  const canonicalUrl = getCanonicalUrl(canonical);
+  const cleanTitle = decodeEntities(title);
+  const cleanDescription = decodeEntities(description);
+  const cleanKeywords = keywords ? decodeEntities(keywords) : undefined;
+  const image = toS3Url(ogImage || schemaCode?.og_image || site.seo.ogImage || "") || undefined;
+  const imageWidth = schemaCode?.og_image_width || 1200;
+  const imageHeight = schemaCode?.og_image_height || 628;
+  const siteName = ogSiteName || schemaCode?.og_site_name || site.seo.ogSiteName;
+  const twitterHandle = schemaCode?.twitter_site_name || site.seo.twitterHandle || undefined;
+  const twitterCard = (schemaCode?.twitter_card || "summary_large_image") as "summary_large_image" | "summary";
+  const ogLocale = schemaCode?.og_locale || "en_US";
+  const ogType = (schemaCode?.og_type || "website") as "website" | "article";
+  const author = schemaCode?.author || undefined;
+  const ogImageAlt = schemaCode?.og_image_alt || undefined;
+
+  return {
+    title: cleanTitle,
+    description: cleanDescription,
+    keywords: cleanKeywords,
+    robots: robots || "max-image-preview:large",
+    ...(author ? { authors: [{ name: author }] } : {}),
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      locale: ogLocale,
+      title: cleanTitle,
+      description: cleanDescription,
+      url: canonicalUrl,
+      siteName,
+      type: ogType,
+      ...(image
+        ? {
+            images: [
+              {
+                url: image,
+                secureUrl: image,
+                width: imageWidth,
+                height: imageHeight,
+                ...(ogImageAlt ? { alt: ogImageAlt } : {}),
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: twitterCard,
+      title: cleanTitle,
+      description: cleanDescription,
+      ...(twitterHandle ? { site: twitterHandle, creator: twitterHandle } : {}),
+      ...(image ? { images: [image] } : {}),
+    },
+  };
+}
+
+export const DEFAULT_META = {
+  title: site.seo.title,
+  description: site.seo.description,
+  keywords: site.seo.keywords,
+};
+
+/**
+ * Build metadata from CMS information-pages entry by page_url.
+ * Falls back to provided defaults when the entry/meta fields are missing.
+ */
+export async function buildPageMetadata({
+  pageUrl,
+  canonical,
+  fallbackTitle,
+  fallbackDescription,
+  fallbackKeywords,
+}: {
+  pageUrl: string;
+  canonical: string;
+  fallbackTitle: string;
+  fallbackDescription: string;
+  fallbackKeywords?: string;
+}): Promise<Metadata> {
+  const { getInformationPages, getConferenceData } = await import("@/lib/cms");
+  const [data, conf] = await Promise.all([
+    getInformationPages().catch(() => null),
+    getConferenceData().catch(() => null),
+  ]);
+  const confName = conf?.shortname || site.siteName;
+  const page = data?.pages?.find((p) => p.page_url === pageUrl);
+
+  return buildMetadata({
+    title: page?.meta_title || `${fallbackTitle} | ${confName}`,
+    description: page?.meta_description || fallbackDescription,
+    keywords: page?.meta_keywords || fallbackKeywords,
+    canonical,
+    schemaCode: conf?.schema_code,
+  });
+}
+
+/**
+ * Build JSON-LD structured data for inner pages.
+ * Returns a JSON string for use in <script type="application/ld+json">.
+ */
+export function buildPageJsonLd({
+  pathname,
+  title,
+  breadcrumbTitle,
+  confYear,
+  parentBreadcrumb,
+  grandparentBreadcrumb,
+}: {
+  pathname: string;
+  title: string;
+  breadcrumbTitle?: string;
+  confYear?: string;
+  /** Optional parent breadcrumb for 3-level pages (e.g. Scientific Sessions → Session Detail) */
+  parentBreadcrumb?: { name: string; pathname: string };
+  /** Optional grandparent breadcrumb for 4-level pages (e.g. Scientific Program → Year → Abstract) */
+  grandparentBreadcrumb?: { name: string; pathname: string };
+}): string {
+  const pageUrl = getCanonicalUrl(pathname);
+  const baseUrl = SITE_URL;
+  const yearSuffix = confYear ? `-${confYear}` : "";
+
+  const breadcrumbItems: object[] = [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: `${baseUrl}/`,
+    },
+  ];
+
+  if (grandparentBreadcrumb && parentBreadcrumb) {
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 2,
+      name: grandparentBreadcrumb.name,
+      item: getCanonicalUrl(grandparentBreadcrumb.pathname),
+    });
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 3,
+      name: parentBreadcrumb.name,
+      item: getCanonicalUrl(parentBreadcrumb.pathname),
+    });
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 4,
+      name: breadcrumbTitle || title,
+      item: pageUrl,
+    });
+  } else if (parentBreadcrumb) {
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 2,
+      name: parentBreadcrumb.name,
+      item: getCanonicalUrl(parentBreadcrumb.pathname),
+    });
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 3,
+      name: breadcrumbTitle || title,
+      item: pageUrl,
+    });
+  } else {
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 2,
+      name: breadcrumbTitle || title,
+      item: pageUrl,
+    });
+  }
+
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: title,
+        isPartOf: { "@id": `${baseUrl}/#website` },
+        publisher: { "@id": "https://www.magnusgroup.org/#organization" },
+        breadcrumb: { "@id": `${pageUrl}#bread` },
+        about: { "@id": `${baseUrl}/#event${yearSuffix}` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#bread`,
+        itemListElement: breadcrumbItems,
+      },
+    ],
+  });
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="300" viewBox="0 0 250 300">
+  <rect width="250" height="300" rx="8" fill="#e8e8e8"/>
+  <circle cx="125" cy="100" r="45" fill="#ccc"/>
+  <ellipse cx="125" cy="195" rx="55" ry="40" fill="#ccc"/>
+  <text x="125" y="270" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#666">Conference Chair</text>
+</svg>

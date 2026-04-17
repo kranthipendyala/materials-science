@@ -1,0 +1,25 @@
+{
+  "general_queries": {
+    "email": "nursing-research@magnusconference.com",
+    "phone": "+1 (702) 988-2320"
+  },
+  "program_enquiry": {
+    "email": "nursing-research@magnusconferences.org",
+    "whatsapp": "+1 (434) 264-7183"
+  },
+  "finance": {
+    "email": "finance@magnusconference.com",
+    "phone": "+1 (702) 988-2320",
+    "extension": "23"
+  },
+  "conference_secretariat": {
+    "email": "secretary2019@magnusconference.com",
+    "phone": "+1 (702) 988-2320",
+    "extension": "22"
+  },
+  "organizer": {
+    "email": "info@magnusconference.com",
+    "phone": "+1 (702) 988-2320",
+    "extension": "25"
+  }
+}

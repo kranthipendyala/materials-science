@@ -1,0 +1,147 @@
+import { NextResponse } from "next/server";
+import {
+  getCurrentEditionYear,
+  getScientificSessions,
+  getCmsSpeakers,
+  getPastEvents,
+  toSlug,
+} from "@/lib/cms";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+function esc(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function urlEntry(loc: string, lastmod: string, priority: string): string {
+  return [
+    `  <url>`,
+    `    <loc>${esc(loc)}</loc>`,
+    `    <lastmod>${lastmod}</lastmod>`,
+    `    <priority>${priority}</priority>`,
+    `  </url>`,
+  ].join("\n");
+}
+
+export async function GET() {
+  const today = new Date().toISOString().split("T")[0];
+
+  const [year, sessionsData, speakersData, pastEvents] = await Promise.all([
+    getCurrentEditionYear(),
+    getScientificSessions().catch(() => null),
+    getCmsSpeakers().catch(() => null),
+    getPastEvents().catch(() => null),
+  ]);
+
+  const entries: string[] = [];
+  const events = (pastEvents ?? []).filter((e) => e.status === 1);
+
+  /* ── 1. Main Pages ────────────────────────────────────────────── */
+  const mainPages = [
+    { path: "/", priority: "1.0" },
+    { path: "/about/about-organizer", priority: "0.8" },
+    { path: "/contact", priority: "0.8" },
+    { path: "/information/faq", priority: "0.8" },
+    { path: "/information/guidelines", priority: "0.8" },
+    { path: "/information/important-dates", priority: "0.8" },
+    { path: "/information/venue", priority: "0.8" },
+    { path: "/information/accommodation", priority: "0.8" },
+    { path: "/information/welcome-message", priority: "0.8" },
+    { path: "/information/conference-brochure", priority: "0.8" },
+    { path: "/about/past-events", priority: "0.8" },
+    { path: "/about/testimonials-reviews", priority: "0.8" },
+    { path: "/gallery", priority: "0.8" },
+    { path: "/video-gallery", priority: "0.8" },
+    { path: "/submit-abstract", priority: "0.8" },
+    { path: "/register", priority: "0.8" },
+    { path: "/program/scientific-sessions", priority: "0.8" },
+    { path: "/program/scientific-program", priority: "0.8" },
+    { path: "/scientific-committee", priority: "0.8" },
+    { path: "/speakers", priority: "0.8" },
+  ];
+
+  for (const p of mainPages) {
+    entries.push(urlEntry(`${SITE_URL}${p.path}`, today, p.priority));
+  }
+
+  /* ── 2. Edition Specific Pages ────────────────────────────────── */
+  for (const e of events) {
+    entries.push(urlEntry(`${SITE_URL}/${e.conf_year}`, today, "0.8"));
+  }
+
+  for (const e of events) {
+    entries.push(urlEntry(`${SITE_URL}/scientific-committee/${e.conf_year}`, today, "0.8"));
+  }
+  if (year) entries.push(urlEntry(`${SITE_URL}/scientific-committee/${year}`, today, "0.8"));
+
+  for (const e of events) {
+    entries.push(urlEntry(`${SITE_URL}/speakers/${e.conf_year}`, today, "0.8"));
+  }
+  if (year) entries.push(urlEntry(`${SITE_URL}/speakers/${year}`, today, "0.8"));
+
+  /* ── 3. Speaker Pages ─────────────────────────────────────────── */
+  const allSpeakers = speakersData?.speakers ?? [];
+  const activeSpeakers = allSpeakers.filter(
+    (sp) => sp.is_speaker && sp.speaker_editions?.some((e) => e.status === 1)
+  );
+  for (const sp of activeSpeakers) {
+    entries.push(urlEntry(`${SITE_URL}/speaker/${toSlug(sp.name)}`, today, "0.8"));
+  }
+
+  /* ── 4. Scientific Program Year Pages ────────────────────────── */
+  for (const e of events) {
+    entries.push(urlEntry(`${SITE_URL}/program/scientific-program/${e.conf_year}`, today, "0.8"));
+  }
+  if (year) entries.push(urlEntry(`${SITE_URL}/program/scientific-program/${year}`, today, "0.8"));
+
+  /* ── 5. Individual Program Pages ─────────────────────────────── */
+  const programSpeakers = allSpeakers.filter(
+    (sp) => sp.is_program && sp.program_editions?.some((e) => e.status === 1)
+  );
+  for (const sp of programSpeakers) {
+    for (const pe of sp.program_editions ?? []) {
+      if (pe.status !== 1 || !pe.title) continue;
+      entries.push(urlEntry(`${SITE_URL}/program/scientific-program/${pe.conf_year}/${toSlug(pe.title)}`, today, "0.8"));
+    }
+  }
+
+  /* ── 6. Session / Keyword Pages ───────────────────────────────── */
+  const sessionsSeen = new Set<string>();
+  const sessions = (sessionsData?.sessions ?? []).filter((s) => {
+    if (s.status !== 1 && s.keyword_page !== 1) return false;
+    if (sessionsSeen.has(s.page_url)) return false;
+    sessionsSeen.add(s.page_url);
+    return true;
+  });
+  for (const s of sessions) {
+    entries.push(urlEntry(`${SITE_URL}/program/scientific-sessions/${s.page_url}`, today, "0.9"));
+  }
+
+  /* ── 7. Gallery Year Pages ────────────────────────────────────── */
+  const galleryEvents = events.filter((e) => e.gallery && e.gallery.length > 0);
+  for (const e of galleryEvents) {
+    entries.push(urlEntry(`${SITE_URL}/gallery/${e.conf_year}`, today, "0.8"));
+  }
+
+  const xml = [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+    ...entries,
+    `</urlset>`,
+  ].join("\n");
+
+  return new NextResponse(xml, {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}

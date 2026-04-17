@@ -1,0 +1,665 @@
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
+import { PLACEHOLDER, sessions as dummySessions, scheduleData as dummySchedule } from '@/lib/dummy-data';
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    pageUrl: 'home',
+    canonical: '/',
+    fallbackTitle: 'Nursing Conferences 2026 | Singapore Nursing Research Conference',
+    fallbackDescription: 'Nursing Conferences 2026 is a leading Nursing conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore and virtually.',
+    fallbackKeywords: 'Nursing Conferences 2026, Nursing Research Conferences, Nursing Congress, Singapore Nursing Conference',
+  });
+}
+import { getConferenceData, getCmsSpeakers, getScientificSessions, getPastEvents, getInformationPages, getEditions, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug, CMS_PC_ID } from '@/lib/cms';
+import SignUpForm from '@/components/SignUpForm';
+import PastConferences from '@/components/PastConferences';
+import ScheduleTabs from '@/components/ScheduleTabs';
+import GetInTouchForm from '@/components/GetInTouchForm';
+import VideoCarousel from '@/components/VideoCarousel';
+import PhotoGallery from '@/components/PhotoGallery';
+import TestimonialSlider from '@/components/TestimonialSlider';
+import FlashBar from '@/components/FlashBar';
+
+export default async function HomePage() {
+  const [confData, speakersData, sessionsData, pastEvents, infoPages, editionsData] = await Promise.all([
+    getConferenceData(),
+    getCmsSpeakers(),
+    getScientificSessions(),
+    getPastEvents(),
+    getInformationPages(),
+    getEditions(),
+  ]);
+
+  const latest = confData?.conferences?.find(c => c.is_latest);
+  const pcId = confData?.pc_id ?? CMS_PC_ID;
+  const conferenceId = latest?.conference_id ?? 0;
+
+  // --- Speakers (CURRENT edition only; hide section if none) ---
+  const latestYear = latest?.conf_year;
+  const currentEditionSpeakers = speakersData?.speakers
+    ?.filter(s => s.is_speaker === true && s.speaker_editions?.some(
+      e => e.conf_year === latestYear && e.status === 1
+    ))
+    .sort((a, b) => {
+      const aEdition = a.speaker_editions?.find(e => e.conf_year === latestYear);
+      const bEdition = b.speaker_editions?.find(e => e.conf_year === latestYear);
+      return (aEdition?.home_priority ?? aEdition?.priority ?? 0) - (bEdition?.home_priority ?? bEdition?.priority ?? 0);
+    }) ?? [];
+  const speakersList = currentEditionSpeakers.map(s => ({
+    name: s.name,
+    affiliation: s.affiliation,
+    country: s.country,
+    photo: toSpeakerPhoto(s.photo),
+    href: `/speaker/${toSlug(s.name)}`,
+  }));
+
+  // --- Committee (CURRENT edition only; hide section if none) ---
+  const currentEditionCommittee = speakersData?.speakers
+    ?.filter(s => s.is_committee === true && s.committee_editions?.some(
+      e => e.conf_year === latestYear && e.status === 1
+    ))
+    .sort((a, b) => {
+      const aEdition = a.committee_editions?.find(e => e.conf_year === latestYear);
+      const bEdition = b.committee_editions?.find(e => e.conf_year === latestYear);
+      return (aEdition?.home_priority ?? aEdition?.priority ?? 0) - (bEdition?.home_priority ?? bEdition?.priority ?? 0);
+    }) ?? [];
+  const committeeList = currentEditionCommittee.map(m => ({
+    name: m.name,
+    affiliation: m.affiliation,
+    country: m.country,
+    photo: toSpeakerPhoto(m.photo),
+    href: `/speaker/${toSlug(m.name)}`,
+  }));
+
+  // --- Sessions ---
+  const cmsSessions = sessionsData?.sessions
+    ?.filter(s => s.status === 1 && s.home_display === 1)
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0)) ?? [];
+  const sessionsList = cmsSessions.length > 0 ? cmsSessions : dummySessions;
+
+  // --- Testimonials (API only; hide section if none) ---
+  const testimonialsList = (speakersData?.speakers ?? [])
+    .filter((s) => s.testimonial_home === 1 && s.testimonial && s.testimonial.trim() !== "")
+    .map((s) => ({
+      name: s.name,
+      institution: s.affiliation,
+      country: s.country,
+      slug: toSlug(s.name),
+      quote: s.testimonial,
+      photo: toSpeakerPhoto(s.photo),
+    }));
+
+  // --- Banners ---
+  const rawBanners = confData?.web_banner;
+  let parsedBanners: string[] = [];
+  if (typeof rawBanners === 'string') {
+    try {
+      const parsed = JSON.parse(rawBanners);
+      parsedBanners = Array.isArray(parsed) ? parsed : [parsed];
+    } catch {
+      parsedBanners = [rawBanners];
+    }
+  } else if (Array.isArray(rawBanners)) {
+    parsedBanners = rawBanners;
+  }
+  const bannerUrls = parsedBanners.map(b => toS3Url(b));
+  if (bannerUrls.length === 0) {
+    const fallback = latest?.event_banner_image ? toS3Url(latest.event_banner_image) : null;
+    if (fallback) bannerUrls.push(fallback);
+    else bannerUrls.push(PLACEHOLDER.banner1, PLACEHOLDER.banner2);
+  }
+
+  // --- About section (from editions API) ---
+  const shortname = confData?.shortname ?? 'Nursing';
+  const confYear = latest?.conf_year ?? '2026';
+  const eventMode = latest?.event_mode ?? 'Hybrid Event';
+  const aboutHeading = `About ${shortname} ${confYear} | ${eventMode.toUpperCase()}`;
+  const editionsList = editionsData?.editions ?? [];
+  const currentEdition =
+    editionsList.find(e => e.conf_year === String(confYear)) ??
+    [...editionsList].sort((a, b) => Number(b.conf_year) - Number(a.conf_year))[0];
+  const aboutUsHtml = currentEdition?.about_us?.trim() || latest?.about_us?.trim();
+
+  // --- Schedule ---
+  function formatDayDate(startIso: string, dayOffset: number): string {
+    const d = new Date(startIso + "T00:00:00");
+    d.setDate(d.getDate() + dayOffset);
+    return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  }
+
+  const schedule = confData?.schedule;
+  const scheduleType = confData?.schedule_type ?? 3;
+  const scheduleDays: { label: string; date: string; items: { time: string; event: string }[] }[] = [];
+
+  if (schedule && latest?.start_date_iso) {
+    const dayKeys = ["day1", "day2", "day3"] as const;
+    for (let i = 0; i < scheduleType && i < dayKeys.length; i++) {
+      const dayItems = schedule[dayKeys[i]] ?? [];
+      const activeItems = dayItems
+        .filter(s => s.status === 1)
+        .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
+        .map(s => ({ time: s.event_time, event: s.event_session }));
+      if (activeItems.length > 0) {
+        scheduleDays.push({
+          label: `Day-0${i + 1}`,
+          date: formatDayDate(latest.start_date_iso, i),
+          items: activeItems,
+        });
+      }
+    }
+  }
+
+  // Fallback to dummy if no CMS schedule
+  if (scheduleDays.length === 0) {
+    scheduleDays.push(
+      { label: "Day-01", date: "March 19, 2026", items: dummySchedule.day1.map(i => ({ time: i.time, event: i.event })) },
+      { label: "Day-02", date: "March 20, 2026", items: dummySchedule.day2.map(i => ({ time: i.time, event: i.event })) },
+      { label: "Day-03", date: "March 21, 2026", items: dummySchedule.day3.map(i => ({ time: i.time, event: i.event })) },
+    );
+  }
+
+  // --- Important dates ---
+  const deadlineDates = infoPages?.deadline_dates;
+
+  // --- Past conferences ---
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  /** Format "DD-MM-YYYY" start & end as e.g. "March 19-21, 2026" or "March 29-April 2, 2026" */
+  function formatDateRange(startStr: string, endStr: string): string {
+    const [dS, mS, yS] = startStr.split('-').map(Number);
+    const [dE, mE, yE] = endStr.split('-').map(Number);
+    if (!dS || !mS || !yS) return `${startStr} - ${endStr}`;
+    const monthStart = MONTHS[mS - 1];
+    const monthEnd = MONTHS[mE - 1];
+    if (mS === mE && yS === yE) return `${monthStart} ${dS}-${dE}, ${yS}`;
+    if (yS === yE) return `${monthStart} ${dS}-${monthEnd} ${dE}, ${yS}`;
+    return `${monthStart} ${dS}, ${yS} - ${monthEnd} ${dE}, ${yE}`;
+  }
+  const sortedPastEvents = pastEvents && pastEvents.length > 0
+    ? [...pastEvents].sort((a, b) => Number(b.conf_year) - Number(a.conf_year))
+    : null;
+
+  // Enrich each past event's committee/speakers/program from the full speakers API
+  // (past-events API only returns a small subset; speakers API has the full data per edition)
+  const pastConfs = sortedPastEvents?.map(pe => {
+    const year = pe.conf_year;
+    const committeeForYear = (speakersData?.speakers ?? [])
+      .filter(s => s.is_committee && s.committee_editions?.some(e => e.conf_year === year && e.status === 1))
+      .map(s => {
+        const ed = s.committee_editions!.find(e => e.conf_year === year)!;
+        return {
+          id: s.speaker_id, speaker_id: s.speaker_id, name: s.name,
+          affiliation: s.affiliation ?? '', country: s.country ?? '',
+          page_url: '', priority: ed.priority ?? 0, status: ed.status,
+        };
+      });
+    const speakersForYear = (speakersData?.speakers ?? [])
+      .filter(s => s.is_speaker && s.speaker_editions?.some(e => e.conf_year === year && e.status === 1))
+      .map(s => {
+        const ed = s.speaker_editions!.find(e => e.conf_year === year)!;
+        return {
+          id: s.speaker_id, speaker_id: s.speaker_id, name: s.name,
+          affiliation: s.affiliation ?? '', country: s.country ?? '',
+          page_url: '', priority: ed.priority ?? 0, status: ed.status,
+        };
+      });
+    const programForYear = (speakersData?.speakers ?? [])
+      .filter(s => s.is_program && s.program_editions?.some(e => e.conf_year === year && e.status === 1))
+      .map(s => {
+        const ed = s.program_editions!.find(e => e.conf_year === year)!;
+        return {
+          id: s.speaker_id, speaker_id: s.speaker_id, name: s.name,
+          affiliation: s.affiliation ?? '', country: s.country ?? '',
+          page_url: '', priority: ed.priority ?? 0, status: ed.status,
+        };
+      });
+
+    // Prefer enriched (full) lists; fall back to whatever past-events returned
+    return {
+      ...pe,
+      committee: committeeForYear.length > 0 ? committeeForYear : pe.committee,
+      speakers: speakersForYear.length > 0 ? speakersForYear : pe.speakers,
+      program: programForYear.length > 0 ? programForYear : pe.program,
+    };
+  }) ?? null;
+
+  // --- Past Edition Highlights: overall counts across ALL past editions (from speakers API) ---
+  const allSpeakers = speakersData?.speakers ?? [];
+  const pastSpeakerIds = new Set<number>();
+  const pastCountries = new Set<string>();
+  const pastAffiliations = new Set<string>();
+  for (const s of allSpeakers) {
+    const hasPastActiveEdition =
+      s.speaker_editions?.some(e => e.status === 1 && e.conf_year !== latestYear) ||
+      s.committee_editions?.some(e => e.status === 1 && e.conf_year !== latestYear);
+    if (hasPastActiveEdition) {
+      pastSpeakerIds.add(s.speaker_id);
+      if (s.country) pastCountries.add(s.country);
+      if (s.affiliation) pastAffiliations.add(s.affiliation);
+    }
+  }
+  const totalPastSpeakers = pastSpeakerIds.size;
+  const totalPastCountries = pastCountries.size;
+  const totalPastUniversities = pastAffiliations.size;
+
+  // --- Photo gallery from past events ---
+  const galleryEvents = pastConfs?.filter(pe => pe.gallery_link || (pe.gallery && pe.gallery.length > 0)) ?? [];
+
+  // --- Flash links (home page only) ---
+  const flashLinks = confData?.common_links?.flash?.filter(l => l.status === 1) ?? [];
+
+  // --- Videos from past events ---
+  const videoItems = pastConfs?.flatMap(pe => pe.videos?.filter(v => v.home_display === 1) ?? []) ?? [];
+
+  return (
+    <>
+      <FlashBar flashLinks={flashLinks} />
+      {/* SLIDER */}
+      <section className="no-padding m-t-20 m-b-20 m-margin-0">
+        <div className="container p-0 m-padding-0">
+          <div className="col-md-8 p-l-0 p-r-0 banner-arrows">
+            <div className="carousel boxed-slider arrows-visibile" data-items="1">
+              {bannerUrls.map((url, i) => (
+                <div className="owl-bg-img" key={i}>
+                  <img
+                    src={url}
+                    alt="Nursing Research Conferences 2026"
+                    className="img-responsive"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="col-md-4 col-xs-12 col-sm-12 p-l-0 p-r-0">
+            <div className="slider_text_box">
+              <div className="text-left">
+                <h2>
+                  Register <span style={{ color: '#ff6410' }}>Early &amp; Save</span>
+                  <br />
+                  Submit Your Abstract Today !!!
+                </h2>
+              </div>
+              <div className="quickLinks">
+                <h2>- Quick Links -</h2>
+                {['Conference Brochure', 'Submit Abstract', 'Our Speakers', 'Venue Details'].map(
+                  (label) => (
+                    <a
+                      key={label}
+                      href="#"
+                      className="btn btn-light btn-creative btn-icon-holder btn-shadow btn-light-hover"
+                    >
+                      {label} <i className="fa fa-arrow-right"></i>
+                    </a>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section className="p-t-0 p-b-0">
+        <div className="container">
+          <div className="row">
+            <div className="col-md-12 about-box p-20 p-t-20">
+              <div className="heading whiteBg_heading m-b-10 text-left">
+                <h2>{aboutHeading}</h2>
+              </div>
+              {aboutUsHtml ? (
+                <div
+                  style={{ textAlign: 'justify' }}
+                  suppressHydrationWarning
+                  dangerouslySetInnerHTML={{ __html: aboutUsHtml }}
+                />
+              ) : (
+                <>
+                  <p style={{ textAlign: 'justify' }}>
+                    We are pleased to invite you to the <strong>6th Edition of Singapore Nursing Research
+                    Conference</strong>, set to take place from <strong>March 19-21, 2026</strong>, in{' '}
+                    <strong>Singapore</strong> and <strong>Virtually</strong>. Focused on the theme{' '}
+                    <strong><em>&ldquo;Nursing Without Borders: Innovation, Collaboration, and Holistic
+                    Care&rdquo;</em></strong>, this conference will provide a global stage for nursing
+                    professionals to explore new developments, share research, and engage in meaningful
+                    conversations that advance healthcare and patient outcomes.
+                  </p>
+                  <p style={{ textAlign: 'justify' }}>
+                    Bringing together nurses, educators, researchers, healthcare executives,
+                    policymakers, and students, this event will serve as a vital platform for
+                    professional development and knowledge exchange.
+                  </p>
+                  <p style={{ textAlign: 'justify' }}>
+                    Sessions will cover a broad spectrum of topics, including community and home health
+                    nursing, intensive and critical care, occupational health nursing, nursing education,
+                    nursing informatics and the integration of artificial intelligence in nursing
+                    practice.
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Scientific Sessions + Signup */}
+          <div className="row">
+            <div className="col-md-8 p-20 p-t-20">
+              <div className="scientific_bg">
+                <div className="scientific">
+                  <div className="heading whiteBg_heading p-t-10 m-t-10 m-b-10 text-left">
+                    <h2>Scientific Sessions</h2>
+                  </div>
+                  <ul className="list-icon list-icon-check">
+                    {sessionsList.map((session) => (
+                      <li key={session.title}>
+                        <a href="#" title={session.title}>{session.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="clearfix"></div>
+                  <div className="text-left m-t-20 m-l-10">
+                    <a href="/submit-abstract" className="btn btn-dark-theme">
+                      Submit Abstract <i className="fa fa-arrow-right"></i>
+                    </a>
+                    <a href="/program/scientific-sessions" className="btn btn-dark">
+                      View All Sessions <i className="fa fa-arrow-right"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="col-md-4 p-20 p-t-20">
+              <div className="m-t-10">
+                <h3 className="m-b-0" style={{ fontSize: '24px' }}>SIGN UP FOR UPDATES</h3>
+                <p className="m-b-0" style={{ fontSize: '13px' }}>
+                  Get news, updates, and more from the Conference.
+                </p>
+                <SignUpForm pcId={pcId} conferenceId={conferenceId} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Scientific Committee Members */}
+      {committeeList.length > 0 && (
+        <section className="p-t-0 p-b-0">
+          <div className="container p-t-20 p-b-20">
+            <div className="heading whiteBg_heading m-b-20">
+              <h2>Scientific Committee Members</h2>
+            </div>
+            <div className="row team-members team-members-shadow m-b-10 col-container-members">
+              {committeeList.slice(0, 4).map((member, i) => (
+                <div key={i} className="col-md-3 col-sm-4 col-xs-6 home-sc col-members">
+                  <div className="team-member">
+                    <div className="team-image">
+                      <img src={member.photo} title={member.name} alt={`${member.name}, Speaker`} />
+                    </div>
+                    <div className="team-desc">
+                      <h3><a href={member.href} title={member.name}>{member.name}</a></h3>
+                      <span>{member.affiliation}, {member.country}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="row">
+              <div className="text-center">
+                <a href="/scientific-committee" className="btn btn-outline-theme">
+                  View All Members
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* SPEAKERS */}
+      {speakersList.length > 0 && (
+        <section id="section4" className="p-t-20 m-t-20 background-grey">
+          <div className="container">
+            <div className="heading m-b-20">
+              <h3 className="text-b-color">Speakers</h3>
+            </div>
+            <div className="row team-members speakers_home m-b-10 col-container">
+              {speakersList.slice(0, 6).map((speaker, i) => (
+                <div key={i} className="col-md-2 col-sm-4 col-xs-6 col">
+                  <div className="team-member">
+                    <div className="team-image">
+                      <img src={speaker.photo} title={speaker.name} alt={`${speaker.name}, Speaker`} />
+                    </div>
+                    <div className="team-desc">
+                      <h3><a href={speaker.href} title={speaker.name}>{speaker.name}</a></h3>
+                      <span>{speaker.affiliation}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {speakersList.length > 6 && (
+              <div className="row team-members speakers_home m-b-10 col-container">
+                {speakersList.slice(6, 12).map((speaker, i) => (
+                  <div key={i} className="col-md-2 col-sm-4 col-xs-6 col">
+                    <div className="team-member">
+                      <div className="team-image">
+                        <img src={speaker.photo} title={speaker.name} alt={`${speaker.name}, Speaker`} />
+                      </div>
+                      <div className="team-desc">
+                        <h3><a href={speaker.href} title={speaker.name}>{speaker.name}</a></h3>
+                        <span>{speaker.affiliation}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="row">
+              <div className="text-center">
+                <a href="/speakers" className="btn btn-dark-theme-2">
+                  View All Speakers <i className="fa fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Accreditation */}
+      <section className="p-t-0 p-b-20">
+        <div className="container p-t-20 p-b-20">
+          <div className="heading whiteBg_heading m-b-20">
+            <h2>Accreditation</h2>
+          </div>
+          <div className="row">
+            <div className="col-md-6 center">
+              <div className="publishing_partner">
+                <a href="#">
+                  <img src="/images/MCPN.png" alt="MCPN Accreditation" />
+                </a>
+              </div>
+              <div className="partner-links">
+                <p>
+                  For more details, <a href="#" style={{ color: '#a4112b' }}>Click Here <i className="fa fa-angle-right"></i></a>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Past Conferences */}
+      <section className="p-t-20 p-b-20 background-grey">
+        <div className="container p-t-0 p-b-20">
+          <div className="row">
+            <div className="col-md-8 col-sm-12 col-xs-12">
+              <div className="past-success-box text-left">
+                <div className="heading whiteBg_heading m-b-10 text-center">
+                  <h2>Successful Past Conferences</h2>
+                </div>
+                <div style={{ overflowY: 'scroll', height: '300px' }}>
+                  {pastConfs ? (
+                    pastConfs.map((pe, i) => (
+                      <div key={i} className="past-info-row">
+                        <div className="title">
+                          <span>{pe.conference_short_name}</span> | {formatDateRange(pe.start_dt, pe.end_dt)}
+                        </div>
+                        <div className="past-links">
+                          <ul>
+                            {pe.book_pdf && <li><a href={toS3Url(pe.book_pdf)}>Book</a></li>}
+                            {pe.program_pdf && <li><a href={toS3Url(pe.program_pdf)}>Program</a></li>}
+                            <li><a href={pe.gallery_link || `/gallery/${pe.conf_year}`} className="bg1">Gallery</a></li>
+                            <li><a href={`/speakers/${pe.conf_year}`} className="bg2">Speakers</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    ['NURSING 2025', 'NURSING 2024', 'NURSING 2023', 'NURSING 2022', 'NURSING 2021'].map(
+                      (conf, i) => (
+                        <div key={i} className="past-info-row">
+                          <div className="title">
+                            <span>{conf}</span> | March 24-26, {2025 - i}
+                          </div>
+                          <div className="past-links">
+                            <ul>
+                              <li><a href="#">Book</a></li>
+                              <li><a href="#">Program</a></li>
+                              <li><a href="#" className="bg1">Gallery</a></li>
+                              <li><a href="#" className="bg2">Speakers</a></li>
+                            </ul>
+                          </div>
+                        </div>
+                      )
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="col-md-4 col-sm-12 col-xs-12 p-t-30">
+              <div className="rectangle_1">
+                <div className="heading whiteBg_heading m-b-10 text-center">
+                  <h2 className="text-black">Past Edition Highlights</h2>
+                </div>
+                <div className="highlights-box">
+                  <div className="icon">
+                    <img src={PLACEHOLDER.speakerIcon} alt="Speakers" />
+                  </div>
+                  <div className="text">
+                    <span>{totalPastSpeakers > 0 ? `${totalPastSpeakers}+` : '286'}</span> Speakers Participated
+                  </div>
+                </div>
+                <div className="highlights-box">
+                  <div className="text">
+                    <span>{totalPastCountries > 0 ? `${totalPastCountries}+` : '46'}</span> Countries Involved
+                  </div>
+                  <div className="icon">
+                    <img src={PLACEHOLDER.countriesIcon} alt="Countries" />
+                  </div>
+                </div>
+                <div className="highlights-box">
+                  <div className="icon">
+                    <img src={PLACEHOLDER.universitiesIcon} alt="Universities" />
+                  </div>
+                  <div className="text">
+                    <span>{totalPastUniversities > 0 ? `${totalPastUniversities}+` : '236'}</span> Universities/Institutes
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Past Conference Information */}
+      {pastConfs && pastConfs.length > 0 && (
+        <PastConferences pastEvents={pastConfs} />
+      )}
+
+      {/* Conference Schedule */}
+      <section className="p-t-40 p-b-40">
+        <div className="container">
+          <div className="row">
+            <div className="col-md-7 col-sm-12 col-xs-12">
+              <div className="heading whiteBg_heading m-b-20">
+                <h2>Conference Schedule</h2>
+              </div>
+              <ScheduleTabs days={scheduleDays} />
+            </div>
+            <div className="col-md-5 col-sm-12 col-xs-12 p-20 p-t-0">
+              <div className="inquiry-box-1">
+                <div className="heading whiteBg_heading m-b-0">
+                  <h2 className="text-left">Get in Touch Make Inquiry</h2>
+                </div>
+                <p className="text-center m-b-0">
+                  Please feel free to contact us for any information, all the queries will be answered by the conference secretariat within 24 hrs.
+                </p>
+                <GetInTouchForm pcId={pcId} conferenceId={conferenceId} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Video Gallery */}
+      <section className="p-0 section-skewed">
+        <div className="container p-t-20 p-b-20">
+          <div className="heading colorBg_heading m-b-20">
+            <h2>Watch Past Conference Reviews</h2>
+          </div>
+          <VideoCarousel
+            videos={
+              videoItems.length > 0
+                ? videoItems.map((v) => ({ id: extractYouTubeId(v.video_id), title: v.title }))
+                : [{ id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' }]
+            }
+          />
+          <div className="text-center m-t-20">
+            <a href="/video-gallery" className="btn btn-outline-theme">MORE CONFERENCE REVIEWS</a>
+          </div>
+        </div>
+      </section>
+
+      {/* Photo Gallery */}
+      <section className="p-0 section-skewed">
+        <div className="container p-t-20 p-b-20">
+          <div className="heading colorBg_heading m-b-40">
+            <h2>Photo Gallery (Our Past Events)</h2>
+          </div>
+          <PhotoGallery
+            albums={
+              galleryEvents.length > 0
+                ? galleryEvents.map((pe) => {
+                    const cover = pe.gallery?.find((g) => g.home_image === 1)?.image || pe.gallery?.[0]?.image;
+                    return {
+                      year: String(pe.conf_year),
+                      title: `${pe.conference_short_name} ${pe.conf_year}`,
+                      location: pe.city_name,
+                      image: cover ? toS3Url(cover) : PLACEHOLDER.gallery,
+                      href: pe.gallery_link || '#',
+                      photoCount: pe.gallery?.length,
+                    };
+                  })
+                : ['2025', '2024', '2023'].map((year) => ({
+                    year,
+                    title: `Nursing Research Conference ${year}`,
+                    location: 'Singapore',
+                    image: PLACEHOLDER.gallery,
+                    href: '#',
+                  }))
+            }
+          />
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      {testimonialsList.length > 0 && (
+        <section className="p-t-20 p-b-20">
+          <div className="container">
+            <div className="heading m-b-0">
+              <h3 className="text-b-color">Testimonials</h3>
+            </div>
+            <TestimonialSlider items={testimonialsList} />
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
