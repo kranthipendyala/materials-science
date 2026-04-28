@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import { getMenuData, toNavItems } from '@/lib/cms';
+import { getMenuData, getInformationPages, getConferenceData, toNavItems } from '@/lib/cms';
+import contactDetailsFallback from '@/data/contact_details.json';
+import LiveChat from './LiveChat';
 
 interface SocialIcon {
   icon_id: number;
@@ -21,7 +23,14 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
   const allIcons = (socialIcons ?? [])
     .filter((s) => s.status === 1)
     .sort((a, b) => a.priority - b.priority);
-  const footerSocials = allIcons.filter((s) => s.footer_active === 1 && s.page_url !== "whatsapp" && s.page_url !== "livechat");
+  const footerOrder = ["facebook", "twitter", "blog", "wordpress", "youtube"];
+  const footerSocials = allIcons
+    .filter((s) => s.footer_active === 1 && s.page_url !== "whatsapp" && s.page_url !== "livechat")
+    .sort((a, b) => {
+      const ai = footerOrder.indexOf(a.page_url);
+      const bi = footerOrder.indexOf(b.page_url);
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+    });
   const sidebarOrder = ["facebook", "twitter", "youtube"];
   const sidebarSocials = allIcons
     .filter((s) => s.sidebar_active === 1 && !["whatsapp", "livechat", "blog", "wordpress"].includes(s.page_url))
@@ -30,11 +39,26 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
       const bi = sidebarOrder.indexOf(b.page_url);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
+  const whatsappIcon = allIcons.find((s) => s.page_url === "whatsapp");
+  const livechatIcon = allIcons.find((s) => s.page_url === "livechat");
 
-  const menuData = await getMenuData().catch(() => null);
+  const [menuData, infoPages, confData] = await Promise.all([
+    getMenuData().catch(() => null),
+    getInformationPages().catch(() => null),
+    getConferenceData().catch(() => null),
+  ]);
+  const canonicalUrl = confData?.url_link || '/';
   const footerItems = menuData?.footer_items
     ? toNavItems(menuData.footer_items, menuData.base_link)
     : [];
+  const termsPage = infoPages?.terms_conditions;
+  const privacyPage = infoPages?.privacy_policy;
+  const programEnquiryEmail =
+    confData?.contact_information?.program_enquiry?.email ||
+    contactDetailsFallback.program_enquiry.email;
+  const generalQueriesEmail =
+    confData?.contact_information?.general_queries?.email ||
+    contactDetailsFallback.general_queries.email;
 
   return (
     <>
@@ -47,19 +71,23 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                   <h4 style={{ color: '#FFF', marginBottom: '5px' }}>Organizer</h4>
                   <div className="footer-organizer-sec">
                     <h5>
-                      <a href="#" target="_blank" rel="noopener noreferrer">Magnus Group LLC</a>
+                      <a href="https://magnusconferences.com/" target="_blank" rel="noopener noreferrer">Magnus Group LLC</a>
                     </h5>
                     <div className="org-add">
                       150 South Wacker Drive #2400
                       <br />
                       Chicago, IL 60606, USA
                     </div>
-                    <div className="org-call">
-                      <strong>Phone:</strong> +1 (702) 988-2320
-                    </div>
-                    <div className="org-call">
-                      <strong>Whatsapp:</strong> +1 (434) 264-7183
-                    </div>
+                    {confData?.contact_phone && (
+                      <div className="org-call">
+                        <strong>Phone:</strong> {confData.contact_phone}
+                      </div>
+                    )}
+                    {confData?.whatsapp_number && (
+                      <div className="org-call">
+                        <strong>Whatsapp:</strong> {confData.whatsapp_number}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -79,15 +107,15 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                   <h4 style={{ color: '#FFF' }} className="m-b-5">Mail Us At</h4>
                   <ul className="list-icon">
                     <li className="m-l-0 m-b-0">
-                      <b>For Enquiry:</b>{' '}
-                      <a href="mailto:nursing-research@magnusconferences.org">
-                        nursing-research@magnusconferences.org
+                      <b>General Queries:</b>{' '}
+                      <a href={`mailto:${generalQueriesEmail}`}>
+                        {generalQueriesEmail}
                       </a>
                     </li>
                     <li className="m-l-0 m-b-0">
-                      <b>General Queries:</b>{' '}
-                      <a href="mailto:nursing-research@magnusconference.com">
-                        nursing-research@magnusconference.com
+                      <b>Program Enquiry:</b>{' '}
+                      <a href={`mailto:${programEnquiryEmail}`}>
+                        {programEnquiryEmail}
                       </a>
                     </li>
                   </ul>
@@ -119,12 +147,34 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
               </div>
             </div>
 
-            <div className="copyright-text text-center m-b-20" style={{ borderTop: '1px #FFF solid' }}>
-              <p className="footer-small-text text-center">
-                Copyright 2025-26 <a href="#">Magnus Group</a>.&nbsp;&nbsp;
-                <a href="#" title="Terms and Conditions">Terms and Conditions</a> |{' '}
-                <a href="#" title="Privacy Policy">Privacy Policy</a>
-              </p>
+            <div className="copyright-text m-b-20" style={{ borderTop: '1px #FFF solid' }}>
+              <div className="row p-t-20">
+                <div className="col-md-8 col-sm-7 col-xs-12">
+                  <p className="footer-small-text">
+                    Copyright 2025-26 <a href="https://magnusconferences.com/" target="_blank" rel="noopener noreferrer">Magnus Group</a>.&nbsp;&nbsp;
+                    {termsPage && (
+                      <>
+                        <Link href={`/${termsPage.page_url}`} title={termsPage.page_name.trim()}>{termsPage.page_name.trim()}</Link>
+                        {' | '}
+                      </>
+                    )}
+                    {privacyPage && (
+                      <Link href={`/${privacyPage.page_url}`} title={privacyPage.page_name.trim()}>{privacyPage.page_name.trim()}</Link>
+                    )}
+                  </p>
+                </div>
+                <div className="col-md-4 col-sm-5 col-xs-12 footer-seal">
+                  <a href={canonicalUrl} className="qr_code">
+                    <img src="/images/qr-code.png" alt="QR Code" width={40} height={40} />
+                  </a>
+                  <a href={canonicalUrl}>
+                    <img src="/images/seal_image.png" alt="Trusted Commerce" width={70} height={35} />
+                  </a>
+                  <a href={canonicalUrl}>
+                    <img src="/images/ssl-new.png" alt="SSL Secure Connection" width={78} height={35} />
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -140,6 +190,17 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
       </div>
 
       <a id="goToTop"><i className="fa fa-angle-up top-icon"></i><i className="fa fa-angle-up"></i></a>
+
+      {whatsappIcon?.slink && (
+        <div className="watsapp-box">
+          <a href={whatsappIcon.slink} title="WhatsApp" target="_blank" rel="noopener noreferrer" className="watsapp">
+            <img src="/images/whatsapp.png" alt="WhatsApp" width={50} height={50} />
+            <span className="sr-only">WhatsApp</span>
+          </a>
+        </div>
+      )}
+
+      {livechatIcon?.slink && <LiveChat hccid={livechatIcon.slink} />}
     </>
   );
 }

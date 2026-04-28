@@ -79,19 +79,13 @@ export default function PastConferences({ pastEvents }: { pastEvents: PastEventP
                         <p className="m-b-10"><strong>{[pe.city_name, pe.country_name].filter(Boolean).join(', ')}</strong></p>
                       )}
 
-                      {pe.past_descr ? (
-                        <div
-                          style={{ textAlign: 'justify' }}
-                          suppressHydrationWarning
-                          dangerouslySetInnerHTML={{ __html: pe.past_descr }}
-                        />
-                      ) : pe.short_descr ? (
+                      {pe.short_descr && (
                         <div
                           style={{ textAlign: 'justify' }}
                           suppressHydrationWarning
                           dangerouslySetInnerHTML={{ __html: pe.short_descr }}
                         />
-                      ) : null}
+                      )}
 
                       {pe.hashtags?.length > 0 && (
                         <div className="pci-hashtags">

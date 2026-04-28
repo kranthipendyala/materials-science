@@ -1,1 +1,1 @@
-export { default } from '../past-events-2025/page';
+export { default, generateMetadata } from '../past-events-2025/page';

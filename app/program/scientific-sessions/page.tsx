@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import Link from 'next/link';
@@ -11,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'scientific-sessions',
     canonical: '/program/scientific-sessions',
     fallbackTitle: 'Scientific Sessions',
-    fallbackDescription: 'Explore the scientific sessions covered at the Nursing Research Conference.',
+    fallbackDescription: 'Explore the scientific sessions covered at the Public Health Conference.',
   });
 }
 
@@ -64,6 +65,7 @@ export default async function ScientificSessionsPage() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/program/scientific-sessions" title="Scientific Sessions" breadcrumbTitle="Scientific Sessions" />
     </>
   );
 }

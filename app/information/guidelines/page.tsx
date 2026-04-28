@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import { getInformationPages } from '@/lib/cms';
@@ -116,6 +117,7 @@ export default async function GuidelinesPage() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/information/guidelines" title="Guidelines" breadcrumbTitle="Guidelines" />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import BrochureFormClient from '@/components/BrochureFormClient';
 import { getFormIds, getInformationPages } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
@@ -57,6 +58,7 @@ export default async function ConferenceBrochure() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/information/conference-brochure" title="Conference Brochure" breadcrumbTitle="Conference Brochure" />
     </>
   );
 }

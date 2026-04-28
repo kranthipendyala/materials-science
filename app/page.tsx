@@ -6,12 +6,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     pageUrl: 'home',
     canonical: '/',
-    fallbackTitle: 'Nursing Conferences 2026 | Singapore Nursing Research Conference',
-    fallbackDescription: 'Nursing Conferences 2026 is a leading Nursing conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore and virtually.',
-    fallbackKeywords: 'Nursing Conferences 2026, Nursing Research Conferences, Nursing Congress, Singapore Nursing Conference',
+    fallbackTitle: 'Public Health Conferences 2026 | International Public Health Conference',
+    fallbackDescription: 'Public Health Conferences 2026 is a leading Public Health conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore and virtually.',
+    fallbackKeywords: 'Public Health Conferences 2026, Public Health Conferences, Public Health Congress, Singapore Public Health Conference',
   });
 }
-import { getConferenceData, getCmsSpeakers, getScientificSessions, getPastEvents, getInformationPages, getEditions, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug, CMS_PC_ID } from '@/lib/cms';
+import { getConferenceData, getCmsSpeakers, getScientificSessions, getPastEvents, getInformationPages, getEditions, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug, toRelativePath } from '@/lib/cms';
 import SignUpForm from '@/components/SignUpForm';
 import PastConferences from '@/components/PastConferences';
 import ScheduleTabs from '@/components/ScheduleTabs';
@@ -32,14 +32,14 @@ export default async function HomePage() {
   ]);
 
   const latest = confData?.conferences?.find(c => c.is_latest);
-  const pcId = confData?.pc_id ?? CMS_PC_ID;
+  const pcId = confData?.pc_id ?? 226;
   const conferenceId = latest?.conference_id ?? 0;
 
-  // --- Speakers (CURRENT edition only; hide section if none) ---
+  // --- Speakers (CURRENT edition, home_display=1) ---
   const latestYear = latest?.conf_year;
   const currentEditionSpeakers = speakersData?.speakers
     ?.filter(s => s.is_speaker === true && s.speaker_editions?.some(
-      e => e.conf_year === latestYear && e.status === 1
+      e => e.conf_year === latestYear && e.status === 1 && e.home_display === 1
     ))
     .sort((a, b) => {
       const aEdition = a.speaker_editions?.find(e => e.conf_year === latestYear);
@@ -54,10 +54,10 @@ export default async function HomePage() {
     href: `/speaker/${toSlug(s.name)}`,
   }));
 
-  // --- Committee (CURRENT edition only; hide section if none) ---
+  // --- Committee (CURRENT edition only; home_display=1; hide section if none) ---
   const currentEditionCommittee = speakersData?.speakers
     ?.filter(s => s.is_committee === true && s.committee_editions?.some(
-      e => e.conf_year === latestYear && e.status === 1
+      e => e.conf_year === latestYear && e.status === 1 && e.home_display === 1
     ))
     .sort((a, b) => {
       const aEdition = a.committee_editions?.find(e => e.conf_year === latestYear);
@@ -111,10 +111,10 @@ export default async function HomePage() {
   }
 
   // --- About section (from editions API) ---
-  const shortname = confData?.shortname ?? 'Nursing';
+  const shortname = confData?.shortname ?? 'Public Health';
   const confYear = latest?.conf_year ?? '2026';
   const eventMode = latest?.event_mode ?? 'Hybrid Event';
-  const aboutHeading = `About ${shortname} ${confYear} | ${eventMode.toUpperCase()}`;
+  const aboutHeading = `About ${shortname.toUpperCase()} ${confYear} | ${eventMode.toUpperCase()}`;
   const editionsList = editionsData?.editions ?? [];
   const currentEdition =
     editionsList.find(e => e.conf_year === String(confYear)) ??
@@ -204,9 +204,13 @@ export default async function HomePage() {
         };
       });
     const programForYear = (speakersData?.speakers ?? [])
-      .filter(s => s.is_program && s.program_editions?.some(e => e.conf_year === year && e.status === 1))
+      .filter(s => s.is_program && s.program_editions?.some(
+        e => e.conf_year === year && e.status === 1 && /^poster/i.test(e.presentation ?? '')
+      ))
       .map(s => {
-        const ed = s.program_editions!.find(e => e.conf_year === year)!;
+        const ed = s.program_editions!.find(
+          e => e.conf_year === year && e.status === 1 && /^poster/i.test(e.presentation ?? '')
+        )!;
         return {
           id: s.speaker_id, speaker_id: s.speaker_id, name: s.name,
           affiliation: s.affiliation ?? '', country: s.country ?? '',
@@ -246,7 +250,12 @@ export default async function HomePage() {
   const galleryEvents = pastConfs?.filter(pe => pe.gallery_link || (pe.gallery && pe.gallery.length > 0)) ?? [];
 
   // --- Flash links (home page only) ---
-  const flashLinks = confData?.common_links?.flash?.filter(l => l.status === 1) ?? [];
+  const flashLinks = confData?.common_links?.flash?.filter(l => l.status === 1 && l.home_display === 1) ?? [];
+
+  // --- Quick Links (home page only) ---
+  const quickLinks = confData?.common_links?.quick
+    ?.filter(l => l.status === 1 && l.home_display === 1)
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0)) ?? [];
 
   // --- Videos from past events ---
   const videoItems = pastConfs?.flatMap(pe => pe.videos?.filter(v => v.home_display === 1) ?? []) ?? [];
@@ -263,7 +272,7 @@ export default async function HomePage() {
                 <div className="owl-bg-img" key={i}>
                   <img
                     src={url}
-                    alt="Nursing Research Conferences 2026"
+                    alt="Public Health Conferences 2026"
                     className="img-responsive"
                   />
                 </div>
@@ -281,17 +290,23 @@ export default async function HomePage() {
               </div>
               <div className="quickLinks">
                 <h2>- Quick Links -</h2>
-                {['Conference Brochure', 'Submit Abstract', 'Our Speakers', 'Venue Details'].map(
-                  (label) => (
+                {quickLinks.map((link) => {
+                  const raw = link.slink || link.page_url || '#';
+                  const href = confData?.url_link ? toRelativePath(raw, confData.url_link) : raw;
+                  const isExternal = /^https?:\/\//i.test(href);
+                  const openInNewTab = link.target === '_blank' || isExternal;
+                  return (
                     <a
-                      key={label}
-                      href="#"
+                      key={link.link_id}
+                      href={href}
+                      title={link.title}
                       className="btn btn-light btn-creative btn-icon-holder btn-shadow btn-light-hover"
+                      {...(openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
-                      {label} <i className="fa fa-arrow-right"></i>
+                      {link.title} <i className="fa fa-arrow-right"></i>
                     </a>
-                  )
-                )}
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -315,11 +330,11 @@ export default async function HomePage() {
               ) : (
                 <>
                   <p style={{ textAlign: 'justify' }}>
-                    We are pleased to invite you to the <strong>6th Edition of Singapore Nursing Research
+                    We are pleased to invite you to the <strong>6th Edition of Singapore Public Health Research
                     Conference</strong>, set to take place from <strong>March 19-21, 2026</strong>, in{' '}
                     <strong>Singapore</strong> and <strong>Virtually</strong>. Focused on the theme{' '}
-                    <strong><em>&ldquo;Nursing Without Borders: Innovation, Collaboration, and Holistic
-                    Care&rdquo;</em></strong>, this conference will provide a global stage for nursing
+                    <strong><em>&ldquo;Public Health Without Borders: Innovation, Collaboration, and Holistic
+                    Care&rdquo;</em></strong>, this conference will provide a global stage for public health
                     professionals to explore new developments, share research, and engage in meaningful
                     conversations that advance healthcare and patient outcomes.
                   </p>
@@ -330,8 +345,8 @@ export default async function HomePage() {
                   </p>
                   <p style={{ textAlign: 'justify' }}>
                     Sessions will cover a broad spectrum of topics, including community and home health
-                    nursing, intensive and critical care, occupational health nursing, nursing education,
-                    nursing informatics and the integration of artificial intelligence in nursing
+                    public health, intensive and critical care, occupational health public health, public health education,
+                    public health informatics and the integration of artificial intelligence in public health
                     practice.
                   </p>
                 </>
@@ -348,11 +363,14 @@ export default async function HomePage() {
                     <h2>Scientific Sessions</h2>
                   </div>
                   <ul className="list-icon list-icon-check">
-                    {sessionsList.map((session) => (
-                      <li key={session.title}>
-                        <a href="#" title={session.title}>{session.title}</a>
-                      </li>
-                    ))}
+                    {sessionsList.map((session) => {
+                      const slug = ('page_url' in session && session.page_url) || toSlug(session.title);
+                      return (
+                        <li key={session.title}>
+                          <a href={`/program/scientific-sessions/${slug}`} title={session.title}>{session.title}</a>
+                        </li>
+                      );
+                    })}
                   </ul>
                   <div className="clearfix"></div>
                   <div className="text-left m-t-20 m-l-10">
@@ -471,13 +489,13 @@ export default async function HomePage() {
           <div className="row">
             <div className="col-md-6 center">
               <div className="publishing_partner">
-                <a href="#">
+                <a href="/cpd-accreditation">
                   <img src="/images/MCPN.png" alt="MCPN Accreditation" />
                 </a>
               </div>
               <div className="partner-links">
                 <p>
-                  For more details, <a href="#" style={{ color: '#a4112b' }}>Click Here <i className="fa fa-angle-right"></i></a>
+                  For more details, <a href="/cpd-accreditation" style={{ color: '#a4112b' }}>Click Here <i className="fa fa-angle-right"></i></a>
                 </p>
               </div>
             </div>
@@ -505,14 +523,16 @@ export default async function HomePage() {
                           <ul>
                             {pe.book_pdf && <li><a href={toS3Url(pe.book_pdf)}>Book</a></li>}
                             {pe.program_pdf && <li><a href={toS3Url(pe.program_pdf)}>Program</a></li>}
-                            <li><a href={pe.gallery_link || `/gallery/${pe.conf_year}`} className="bg1">Gallery</a></li>
+                            {(pe.gallery_link || (pe.gallery && pe.gallery.length > 0)) && (
+                              <li><a href={pe.gallery_link || `/gallery/${pe.conf_year}`} className="bg1">Gallery</a></li>
+                            )}
                             <li><a href={`/speakers/${pe.conf_year}`} className="bg2">Speakers</a></li>
                           </ul>
                         </div>
                       </div>
                     ))
                   ) : (
-                    ['NURSING 2025', 'NURSING 2024', 'NURSING 2023', 'NURSING 2022', 'NURSING 2021'].map(
+                    ['IPHC 2025', 'IPHC 2024', 'IPHC 2023', 'IPHC 2022', 'IPHC 2021'].map(
                       (conf, i) => (
                         <div key={i} className="past-info-row">
                           <div className="title">
@@ -608,11 +628,11 @@ export default async function HomePage() {
             videos={
               videoItems.length > 0
                 ? videoItems.map((v) => ({ id: extractYouTubeId(v.video_id), title: v.title }))
-                : [{ id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' }]
+                : [{ id: '4-rvi49hklA', title: 'Public Health Conference 2025 | Singapore' }]
             }
           />
           <div className="text-center m-t-20">
-            <a href="/video-gallery" className="btn btn-outline-theme">MORE CONFERENCE REVIEWS</a>
+            <a href="/video-gallery" className="btn btn-outline-theme btn-sm" style={{ borderColor: '#fff', color: '#fff' }}>MORE CONFERENCE REVIEWS</a>
           </div>
         </div>
       </section>
@@ -630,22 +650,25 @@ export default async function HomePage() {
                     const cover = pe.gallery?.find((g) => g.home_image === 1)?.image || pe.gallery?.[0]?.image;
                     return {
                       year: String(pe.conf_year),
-                      title: `${pe.conference_short_name} ${pe.conf_year}`,
+                      title: pe.conference_short_name,
                       location: pe.city_name,
                       image: cover ? toS3Url(cover) : PLACEHOLDER.gallery,
-                      href: pe.gallery_link || '#',
+                      href: pe.gallery_link || `/gallery/${pe.conf_year}`,
                       photoCount: pe.gallery?.length,
                     };
                   })
                 : ['2025', '2024', '2023'].map((year) => ({
                     year,
-                    title: `Nursing Research Conference ${year}`,
+                    title: `Public Health Conference ${year}`,
                     location: 'Singapore',
                     image: PLACEHOLDER.gallery,
                     href: '#',
                   }))
             }
           />
+          <div className="text-center m-t-20">
+            <a href="/gallery" className="btn btn-outline-theme btn-sm" style={{ borderColor: '#fff', color: '#fff' }}>MORE GALLERY</a>
+          </div>
         </div>
       </section>
 
@@ -659,6 +682,12 @@ export default async function HomePage() {
             <TestimonialSlider items={testimonialsList} />
           </div>
         </section>
+      )}
+      {confData?.schema_code?.schema_code_json && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: confData.schema_code.schema_code_json }}
+        />
       )}
     </>
   );

@@ -217,15 +217,30 @@ border-radius: 4px; font-size: 12px; cursor: pointer; }
 /** google translater end **/
 
 
-.col-container-members{display: flex; /* equal height of the children */}
+.col-container-members{display: flex; flex-wrap: wrap; /* equal height of the children */}
 .col-members {
   flex: 1; /* additionally, equal width */
    padding:1px;
   margin:10px;
       /*border: 1px solid #c4c4c4;*/
-  
+
  background:#42328f;
 }
+
+/* Scientific committee year page: cards mirror diabetes reference (themed border, uniform photo, equal height) */
+.SCMembers_all .col-members { background: transparent !important; padding: 0 !important; margin: 8px !important; }
+.SCMembers_all .home-sc .team-member { background: #fff !important; border: 1px solid #42328f !important; border-radius: 4px !important; height: 100% !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; transition: box-shadow .2s ease !important; }
+.SCMembers_all .home-sc .team-member:hover { box-shadow: 0 4px 16px rgba(66, 50, 143, 0.25) !important; }
+.SCMembers_all .home-sc .team-image { width: 100% !important; }
+.SCMembers_all .home-sc .team-image img { width: 100% !important; height: 220px !important; object-fit: cover !important; display: block !important; }
+.SCMembers_all .home-sc .team-desc { flex: 1 !important; display: flex !important; flex-direction: column !important; padding: 12px 10px !important; }
+.SCMembers_all .home-sc .team-desc > h3 { margin: 0 0 6px !important; }
+.SCMembers_all .home-sc .team-desc > h3,
+.SCMembers_all .home-sc .team-desc > h3 a { color: #42328f !important; font-size: 15px !important; font-weight: 600 !important; }
+.SCMembers_all .home-sc .team-desc > h3 a:hover { color: #ff6410 !important; }
+.SCMembers_all .home-sc .team-desc > span { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px !important; margin-bottom: 10px !important; color: #333 !important; font-size: 13px !important; line-height: 18px !important; }
+.SCMembers_all .home-sc .team-desc > div.m-t-20 { margin-top: auto !important; padding: 8px 0 0 !important; text-align: center !important; display: block !important; width: 100% !important; }
+.SCMembers_all .home-sc .team-desc > div.m-t-20 .btn { display: inline-block !important; width: auto !important; min-width: 0 !important; padding: 6px 18px !important; font-size: 12px !important; line-height: 16px !important; font-weight: 500 !important; text-transform: none !important; border-width: 1px !important; margin: 0 auto !important; float: none !important; }
 
 
 
@@ -802,6 +817,7 @@ color:#4e9435;
 .top-add-text-2{font-size:12px;color:#42328f;padding-left:40px;margin-top:30px;background:url(../images/chat-icon.png) no-repeat;background-position:0px 4px;line-height:12px;padding-top:6px;padding-bottom:6px;}
 .top-content{color:#42328f;font-size:12px;font-weight:600; display:flex;}
 .top-content .fa-phone{font-size:22px;background:#42328f;border-radius:50%;padding:4px 7px;color:#FFF;margin-right:4px;}
+.top-content .fa-map-marker{font-size:20px;background:#42328f;border-radius:50%;padding:5px 9px;color:#FFF;margin-right:4px;}
 .top-content .fa-envelope-o{font-size:18px;background:#42328f;border-radius:50%;padding:6px 6px;color:#FFF;margin-right:4px;}
 .top-content a{text-decoration:none;color:#42328f;font-size:12px;font-weight:600;}
 
@@ -1056,7 +1072,9 @@ display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overf
 .speakers-box-lg .text > p:empty{display: none;}
 .speakers-box-lg .text > p:blank {display: none;}
 
-.speakers-box-lg .text .lead{display:none;}
+.speakers-box-lg .text .lead{display:block;}
+.program-title-wrap{font-size:18px; font-style:italic;}
+.program-title-wrap h1{font-size:18px; font-style:italic; display:inline;}
 .speakers-box-lg .text h4{margin-bottom:0px;}
 .speakers-box-lg .text:nth-child(3) {
  margin-top:30px
@@ -1066,7 +1084,7 @@ display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overf
 .speakers-box{background:#FFF;border:solid 1px #dddddb;padding:8px;margin:0 0px 20px 0px;display:inline-block;width:100%;}
 .speakers-box:hover{box-shadow:0 0 10px #000;}
 .speakers-box .top{position:relative;}
-.speakers-box .text{display:block;margin-top:60px;}
+.speakers-box .text{display:block;margin-top:20px;}
 .speakers-box .text p{color:#222;font-size:14px;}
 .speakers-box .icon{width:25%;float:left; margin-bottom:0px;}
 .speakers-box .icon img { overflow: hidden;width:100%;}
@@ -1417,6 +1435,8 @@ display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overf
 .sponsors_box img{width:auto;height:78px;margin:0px auto;vertical-align:middle;}
 .border8{border:1px #d1def8 solid;}
 .page_title_bg{background:#f6f6f6;border-bottom:1px #CCC solid;}
+.page_title_bg .breadcrumb{color:#333;}
+.page_title_bg .breadcrumb li{color:#333;}
 .theme_bg_1{background:#0a2b6d;}
 .sbl::after, #sidebar.sbr::after{content:'';position:absolute;right:0px;top:0px;bottom:-2500px;width:1px;background:#dbdbdb;z-index:1;}
 
@@ -2434,3 +2454,20 @@ a.pci-hashtag:hover{background:#42328f;color:#fff;}
 .info-dimensions{font-size:11px;color:rgba(255,255,255,.5);margin:0;}
 .progress-bar{height:3px;background:rgba(255,255,255,.2);margin-top:8px;border-radius:2px;overflow:hidden;}
 .progress-fill{height:100%;background:#42328f;border-radius:2px;transition:width .3s ease;}
+
+.footer-seal{display:flex;justify-content:flex-end;align-items:center;gap:8px;}
+.footer-seal a,.footer-seal span{display:inline-block;line-height:0;}
+.footer-seal img{height:auto;max-height:35px;width:auto;max-width:100%;}
+.qr_code img{height:40px;width:40px;max-height:40px;}
+@media (max-width:767px){.footer-seal{justify-content:center;margin-top:10px;gap:8px;}}
+
+.upcoming-events{display:flex;flex-wrap:wrap;}
+.upcoming-events .col-md-6,.upcoming-events .col-sm-12{margin-bottom:20px;display:flex;}
+.upcoming-event-card{display:flex;align-items:stretch;background:#fff;border:1px solid #e0e0e0;border-radius:4px;overflow:hidden;width:100%;min-height:100px;}
+.upcoming-event-card .event-date-badge{background:#42328f;color:#fff;padding:12px 14px;text-align:center;min-width:70px;display:flex;flex-direction:column;justify-content:center;align-items:center;flex-shrink:0;}
+.upcoming-event-card .event-date-badge .month{font-size:11px;font-weight:600;text-transform:uppercase;line-height:1.2;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.4);width:100%;text-align:center;}
+.upcoming-event-card .event-date-badge .day{font-size:22px;font-weight:700;line-height:1.2;}
+.upcoming-event-card .event-info{padding:14px 18px;flex:1;display:flex;flex-direction:column;justify-content:center;}
+.upcoming-event-card .event-info .date-range{color:#333;font-size:14px;line-height:1.4;margin-bottom:6px;}
+.upcoming-event-card .event-info .event-title{color:#42328f;font-weight:600;font-size:16px;line-height:1.4;text-decoration:none;}
+.upcoming-event-card .event-info .event-title:hover{text-decoration:underline;}

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import RegisterFormClient from '@/components/RegisterFormClient';
-import { getConferenceData, getRegistrationPrices, getInformationPages, CMS_PC_ID } from '@/lib/cms';
+import { getConferenceData, getRegistrationPrices, getInformationPages } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -9,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'register',
     canonical: '/register',
     fallbackTitle: 'Online Registration',
-    fallbackDescription: 'Register for the Nursing Research Conference — view pricing, accommodation, and complete your registration online.',
+    fallbackDescription: 'Register for the Public Health Conference — view pricing, accommodation, and complete your registration online.',
   });
 }
 
@@ -49,7 +50,7 @@ export default async function RegisterPage() {
   ]);
 
   const latest = conf?.conferences?.find((c) => c.is_latest);
-  const pcId = conf?.pc_id ?? CMS_PC_ID;
+  const pcId = conf?.pc_id ?? 226;
   const conferenceId = latest?.conference_id ?? 0;
 
   // Build pricing table from CMS
@@ -96,7 +97,7 @@ export default async function RegisterPage() {
   }
 
   const accompanyingPrice = accom?.accompanying ? parseFloat(accom.accompanying) : 200;
-  const conferenceShortName = regPrices?.conference_shortname ?? "nursing";
+  const conferenceShortName = regPrices?.conference_shortname ?? "public health";
 
   // Build check-in/check-out date options
   const confDate = infoPages?.conference_date;
@@ -138,6 +139,7 @@ export default async function RegisterPage() {
           />
         </div>
       </section>
+      <PageJsonLd pathname="/register" title="Online Registration" breadcrumbTitle="Register" />
     </>
   );
 }

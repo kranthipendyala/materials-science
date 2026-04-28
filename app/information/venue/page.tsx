@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import { getInformationPages, getConferenceData } from '@/lib/cms';
@@ -88,6 +89,7 @@ export default async function VenuePage() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/information/venue" title="Venue" breadcrumbTitle="Venue" />
     </>
   );
 }

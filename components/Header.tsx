@@ -14,24 +14,61 @@ const buttonItems = [
 // Menu items to exclude from main nav (they appear as buttons)
 const BUTTON_NAMES = new Set(['Submit Abstract', 'Register']);
 
+interface VenueInfo {
+  name?: string;
+  street_address?: string;
+  city_postal_code?: string;
+  address_locality?: string;
+}
+
 interface HeaderProps {
   logoUrl?: string;
   navItems?: NavItem[] | null;
+  prefix?: string;
+  title?: string;
+  dateLine?: string;
+  fullTitle?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  whatsappNumber?: string;
+  eventMode?: string;
+  eventCity?: string;
+  venue?: VenueInfo;
 }
 
-export default function Header({ logoUrl, navItems }: HeaderProps) {
+export default function Header({
+  logoUrl,
+  navItems,
+  prefix,
+  title,
+  dateLine,
+  fullTitle,
+  contactEmail,
+  contactPhone,
+  whatsappNumber,
+  eventMode,
+  eventCity,
+  venue,
+}: HeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const items = (navItems ?? []).filter(item => !BUTTON_NAMES.has(item.label));
 
+  const eventModeLabel = (eventMode || 'HYBRID EVENT').toUpperCase();
+  const venueLine1 = venue?.name?.trim();
+  const venueLine2 = [
+    venue?.street_address?.trim(),
+    [venue?.address_locality?.trim(), venue?.city_postal_code?.trim()].filter(Boolean).join(' '),
+  ].filter(Boolean).join(', ');
+
   return (
     <>
       <div className="container-fluid hybrid-text">
         <div>
-          <span style={{ color: '#fbbc05' }}>HYBRID EVENT:</span> You can
+          <span style={{ color: '#fbbc05' }}>{eventModeLabel}:</span> You can
           participate in person at{' '}
-          <span style={{ color: '#fbbc05' }}>Singapore or Virtually</span> from
+          <span style={{ color: '#fbbc05' }}>{eventCity || 'the Venue'} or Virtually</span> from
           your home or work.
         </div>
       </div>
@@ -40,47 +77,60 @@ export default function Header({ logoUrl, navItems }: HeaderProps) {
         <div className="container m-b-20 p-0">
           <div className="row">
             <div className="col-md-4 col-sm-5 col-xs-12 p-t-20">
-              <Link href="/" className="logo-text" title="6th Edition of Singapore Nursing Research Conference">
+              <Link href="/" className="logo-text" title={fullTitle || 'Conference Home'}>
                 <img
                   src={logoUrl || "/images/logo-placeholder.svg"}
                   className="img-responsive top-logo"
-                  alt="6th Edition of Singapore Nursing Research Conference"
+                  alt={fullTitle || 'Conference Logo'}
                 />
               </Link>
             </div>
 
             <div className="col-md-4 col-sm-7 col-xs-12 p-t-20 top-text">
-              <h4 className="m-0">6th Edition of</h4>
-              <h1>Singapore Nursing Research Conference</h1>
-              <h4 className="m-0">March 19-21, 2026 | Singapore</h4>
+              {prefix && <h4 className="m-0">{prefix}</h4>}
+              {title && <h1>{title}</h1>}
+              {dateLine && <h4 className="m-0">{dateLine}</h4>}
             </div>
 
             <div className="col-md-4 col-xs-12 p-t-30 p-l-20 hidden-xs">
-              <div className="top-add-text-1">
-                <i className="fa fa-map-marker" aria-hidden="true" style={{ marginRight: 6 }}></i>
-                Village Hotel Changi
-                <br />1 Netheravon Rd, Singapore 508502
-              </div>
-              <div className="top-address-contact">
-                <div className="top-content">
-                  <div className="pull-left">
-                    <i className="fa fa-phone" aria-hidden="true"></i>
-                  </div>
-                  <div className="pull-left">
-                    Phone: +1 (702) 988-2320,
-                    <br />
-                    Whatsapp: +1 (434) 264-7183
+              {(venueLine1 || venueLine2) && (
+                <div className="top-address-contact">
+                  <div className="top-content">
+                    <div className="pull-left">
+                      <i className="fa fa-map-marker" aria-hidden="true"></i>
+                    </div>
+                    <div className="pull-left">
+                      {venueLine1}
+                      {venueLine1 && venueLine2 && <br />}
+                      {venueLine2}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="top-address-contact">
-                <div className="top-content">
-                  <a href="mailto:nursing-research@magnusconference.com" className="external">
-                    <i className="fa fa-envelope-o" aria-hidden="true"></i>
-                    nursing-research@magnusconference.com
-                  </a>
+              )}
+              {(contactPhone || whatsappNumber) && (
+                <div className="top-address-contact">
+                  <div className="top-content">
+                    <div className="pull-left">
+                      <i className="fa fa-phone" aria-hidden="true"></i>
+                    </div>
+                    <div className="pull-left">
+                      {contactPhone && <>Phone: {contactPhone}{whatsappNumber && ','}</>}
+                      {contactPhone && whatsappNumber && <br />}
+                      {whatsappNumber && <>Whatsapp: {whatsappNumber}</>}
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
+              {contactEmail && (
+                <div className="top-address-contact">
+                  <div className="top-content">
+                    <a href={`mailto:${contactEmail}`} className="external">
+                      <i className="fa fa-envelope-o" aria-hidden="true"></i>
+                      {contactEmail}
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -104,7 +154,7 @@ export default function Header({ logoUrl, navItems }: HeaderProps) {
                         const isActive = item.children.some((c) => c.href === pathname);
                         return (
                           <li key={item.id} className={`dropdown ${isActive ? 'active' : ''}`}>
-                            <a href="#" title={item.label}>
+                            <a title={item.label} style={{ cursor: 'default' }}>
                               {item.label}
                               <i className="fa fa-angle-down"></i>
                             </a>

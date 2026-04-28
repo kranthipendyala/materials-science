@@ -163,6 +163,8 @@ export function buildPageJsonLd({
   confYear,
   parentBreadcrumb,
   grandparentBreadcrumb,
+  ogImage,
+  ogImageAlt,
 }: {
   pathname: string;
   title: string;
@@ -172,6 +174,8 @@ export function buildPageJsonLd({
   parentBreadcrumb?: { name: string; pathname: string };
   /** Optional grandparent breadcrumb for 4-level pages (e.g. Scientific Program → Year → Abstract) */
   grandparentBreadcrumb?: { name: string; pathname: string };
+  ogImage?: string;
+  ogImageAlt?: string;
 }): string {
   const pageUrl = getCanonicalUrl(pathname);
   const baseUrl = SITE_URL;
@@ -239,6 +243,15 @@ export function buildPageJsonLd({
         publisher: { "@id": "https://www.magnusgroup.org/#organization" },
         breadcrumb: { "@id": `${pageUrl}#bread` },
         about: { "@id": `${baseUrl}/#event${yearSuffix}` },
+        ...(ogImage ? {
+          primaryImageOfPage: {
+            "@type": "ImageObject",
+            url: ogImage,
+            width: 1200,
+            height: 628,
+            ...(ogImageAlt ? { caption: ogImageAlt } : {}),
+          },
+        } : {}),
       },
       {
         "@type": "BreadcrumbList",

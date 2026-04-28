@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import { getPastEvents, toS3Url } from '@/lib/cms';
@@ -9,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'gallery',
     canonical: '/gallery',
     fallbackTitle: 'Photo Gallery',
-    fallbackDescription: 'Browse photo galleries from past editions of the Nursing Research Conference.',
+    fallbackDescription: 'Browse photo galleries from past editions of the Public Health Conference.',
   });
 }
 
@@ -27,7 +28,7 @@ export default async function GalleryPage() {
       return {
         year: e.conf_year,
         title: e.conference_short_name,
-        location: [e.city_name, e.country_name].filter(Boolean).join(', '),
+        location: Array.from(new Set([e.city_name, e.country_name].filter(Boolean))).join(', '),
         slug: e.conf_year,
         image: toS3Url(cover.image),
         photoCount: e.gallery.length,
@@ -47,7 +48,7 @@ export default async function GalleryPage() {
         ]}
       />
 
-      <div className="container m-t_70">
+      <div className="container m-t-30 m-b-50">
         <main className="gallery-grid" id="gallery">
           {albums.map((album, i) => (
             <Link
@@ -96,6 +97,7 @@ export default async function GalleryPage() {
           </section>
         )}
       </div>
+      <PageJsonLd pathname="/gallery" title="Photo Gallery" breadcrumbTitle="Gallery" />
     </>
   );
 }

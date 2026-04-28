@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageBanner from "@/components/PageBanner";
+import PageJsonLd from "@/components/PageJsonLd";
 import PaymentClient from "@/components/PaymentClient";
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/content/site";
@@ -32,6 +33,7 @@ export default async function PaymentPage() {
           <PaymentClient />
         </div>
       </section>
+      <PageJsonLd pathname="/register/payment" title="Registration Payment" breadcrumbTitle="Payment" parentBreadcrumb={{ name: 'Registration', pathname: '/register' }} />
     </>
   );
 }

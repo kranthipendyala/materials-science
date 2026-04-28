@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import { getInformationPages } from '@/lib/cms';
@@ -16,7 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
 function formatDate(dateStr: string): string {
   try {
     const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    if (isNaN(d.getTime())) return dateStr;
+    const month = d.toLocaleDateString('en-US', { month: 'long' });
+    const day = String(d.getDate()).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${month} ${day}, ${year}`;
   } catch {
     return dateStr;
   }
@@ -77,7 +82,7 @@ export default async function ImportantDatesPage() {
                 <div className="col-md-4">
                   <h4 className="imp-b-head"> Conference Dates </h4>
                   <div className="imp-content-box">
-                    <p className="font-weight-600"> {hasConferenceDate ? formatDate(confDate!.conference_date) : fallback.conferenceDates} </p>
+                    <p className="font-weight-600"> {hasConferenceDate ? confDate!.conference_date : fallback.conferenceDates} </p>
                     <p> <b>Abstract Submission Opens:</b> <br />{hasConferenceDate && confDate!.abstract_dt ? formatDate(confDate!.abstract_dt) : fallback.abstractOpens} </p>
                     <p> <b>Registration Opens:</b> <br /> {hasConferenceDate && confDate!.register_dt ? formatDate(confDate!.register_dt) : fallback.registrationOpens} </p>
                     <p> <b>Early Bird Registration:</b> <br /> {hasRegistrationDeadlines ? formatDate(registrationDeadlines[0].deadline_dt) : fallback.earlyBird} </p>
@@ -119,6 +124,7 @@ export default async function ImportantDatesPage() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/information/important-dates" title="Important Dates" breadcrumbTitle="Important Dates" />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import ContactFormClient from '@/components/ContactFormClient';
@@ -111,6 +112,7 @@ export default async function Contact() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/contact" title="Contact" breadcrumbTitle="Contact" />
     </>
   );
 }

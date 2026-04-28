@@ -6,8 +6,6 @@ const _CMS_CONF_RAW = (process.env.CMS_CONFERENCE_ID || "pc_1").trim();
 const CMS_CONF = /^pc_/i.test(_CMS_CONF_RAW) ? _CMS_CONF_RAW : `pc_${_CMS_CONF_RAW.replace(/^pc_/i, "")}`;
 /** Numeric conference ID (strip "pc_" prefix) — used for endpoints like /past-events/1 */
 const CMS_CONF_ID = CMS_CONF.replace(/^pc_/, "");
-/** Numeric pc_id parsed from env (CMS_CONFERENCE_ID), used as a fallback when the CMS response is unavailable. */
-export const CMS_PC_ID: number = parseInt(CMS_CONF_ID, 10) || 0;
 
 // --- Token cache (in-memory, survives across requests in the same process) ---
 let cachedToken: string | null = null;
@@ -298,6 +296,7 @@ export interface CommonLink {
   page_url: string;
   sub_title: string;
   slink: string;
+  target?: string;
   status: number;
   home_display: number;
   priority: number;
@@ -605,6 +604,8 @@ export interface InformationPagesData {
   conference_date: ConferenceDate;
   deadline_count: number;
   deadline_dates: DeadlineDate[];
+  privacy_policy?: InfoPage;
+  terms_conditions?: InfoPage;
   synced_at: string;
 }
 
@@ -906,6 +907,24 @@ interface EditionsGroup {
   [key: string]: unknown;
 }
 
+export interface UpcomingEdition {
+  id: string;
+  pc_id: number;
+  conference_fullname: string;
+  conference_shortname: string;
+  url_link: string;
+  edition: EditionItem;
+}
+
+export async function getUpcomingEditions(): Promise<UpcomingEdition[]> {
+  try {
+    return await cmsFetch<UpcomingEdition[]>(`/editions/upcoming`);
+  } catch (err) {
+    console.error("Failed to fetch upcoming editions:", err);
+    return [];
+  }
+}
+
 export async function getEditions(): Promise<EditionsData | null> {
   try {
     const result = await cmsFetch<EditionsGroup[] | EditionsData | EditionItem[]>(`/editions/${CMS_CONF}`);
@@ -928,7 +947,7 @@ export async function getEditions(): Promise<EditionsData | null> {
 }
 
 /** Decode common HTML entities (e.g. &amp; → &). */
-function decodeHtmlEntities(str: string): string {
+export function decodeHtmlEntities(str: string): string {
   let prev = "";
   let result = str;
   // Loop to handle double/triple-encoded entities (e.g. &amp;amp; → &amp; → &)

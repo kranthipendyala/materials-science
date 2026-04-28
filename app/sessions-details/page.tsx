@@ -1,33 +1,56 @@
+import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
-import Link from 'next/link';
-import { getScientificSessions, getCmsSpeakers, toSpeakerPhoto, toSlug } from '@/lib/cms';
-import { sessions as dummySessions, speakers as dummySpeakers, committeeMembers as dummyCommittee, PLACEHOLDER } from '@/lib/dummy-data';
+import PageJsonLd from '@/components/PageJsonLd';
+import { getScientificSessions, getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug } from '@/lib/cms';
+import { sessions as dummySessions } from '@/lib/dummy-data';
+import { buildMetadata } from '@/lib/seo';
+
+export async function generateMetadata({ params, searchParams }: { params?: Promise<{ slug?: string }>; searchParams?: Promise<{ slug?: string }> }): Promise<Metadata> {
+  const [p, sp, sessions, conf] = await Promise.all([
+    params ? params : Promise.resolve({} as { slug?: string }),
+    searchParams ? searchParams : Promise.resolve({} as { slug?: string }),
+    getScientificSessions().catch(() => null),
+    getConferenceData().catch(() => null),
+  ]);
+  const targetSlug = p.slug || sp.slug;
+  const session = targetSlug
+    ? sessions?.sessions?.find((s) => s.page_url === targetSlug)
+    : sessions?.sessions?.find((s) => s.status === 1);
+  const canonical = targetSlug ? `/program/scientific-sessions/${targetSlug}` : '/sessions-details';
+  return buildMetadata({
+    title: session?.meta_title || session?.title || 'Scientific Session Details',
+    description: session?.meta_descr || session?.description?.replace(/<[^>]*>/g, '').slice(0, 160) || 'Detailed information about the scientific session.',
+    keywords: session?.meta_keywords,
+    canonical,
+    schemaCode: conf?.schema_code,
+  });
+}
 
 const subTopics = [
-  'Nursing Ethics',
-  'Nursing Management',
-  'Nursing Leadership',
-  'Innovations in Nursing Education',
+  'Public Health Ethics',
+  'Public Health Management',
+  'Public Health Leadership',
+  'Innovations in Public Health Education',
   'Evidence-Based Teaching and Learning',
   'Health Education',
 ];
 
 const tags = [
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
+  'Public Health Education Conferences',
+  'Public Health Education Conferences',
+  'Public Health Education Conferences',
+  'Public Health Education Conferences',
+  'Public Health Education Conferences',
+  'Public Health Education Conferences',
+  'Public Health Education Conferences',
+  'Public Health Education Conferences',
 ];
 
 const fallbackProgramItems = [
   {
     type: 'Keynote Presentation (In-Person)',
-    title: 'Nursing competence: Building the nursing interactive field in BSN students',
+    title: 'Public Health competence: Building the public health interactive field in BSN students',
     name: 'Patricia M Burrell',
     designation: 'Hawaii Pacific University, United States',
     profileHref: '#',
@@ -35,7 +58,7 @@ const fallbackProgramItems = [
   },
   {
     type: 'Keynote Presentation (In-Person)',
-    title: 'Nursing competence: Building the nursing interactive field in BSN students',
+    title: 'Public Health competence: Building the public health interactive field in BSN students',
     name: 'Patricia M Burrell',
     designation: 'Hawaii Pacific University, United States',
     profileHref: '#',
@@ -49,13 +72,17 @@ interface Props {
 }
 
 export default async function SessionsDetailsPage({ params, searchParams }: Props) {
-  const [p, sp, sessionsData, speakersData] = await Promise.all([
+  const [p, sp, sessionsData, speakersData, confData] = await Promise.all([
     params ? params : Promise.resolve({} as { slug?: string }),
     searchParams ? searchParams : Promise.resolve({} as { slug?: string }),
     getScientificSessions(),
     getCmsSpeakers(),
+    getConferenceData(),
   ]);
   const targetSlug = p.slug || sp.slug;
+  const latest = confData?.conferences?.find(c => c.is_latest);
+  const currentYear = latest?.conf_year;
+  const editionShortName = latest?.conference_short_name ?? '';
 
   // Sessions list (sidebar)
   const cmsSessions = sessionsData?.sessions?.filter(s => s.status === 1) ?? [];
@@ -68,39 +95,42 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
     ? cmsSessions.find(s => s.page_url === targetSlug) ?? cmsSessions[0]
     : cmsSessions[0];
 
-  // Committee members from CMS
-  const cmsCommittee = speakersData?.speakers?.filter(s => s.is_committee) ?? [];
-  const committeeList = cmsCommittee.length > 0
-    ? cmsCommittee.slice(0, 3).map(m => ({
-        name: m.name,
-        role: m.affiliation || '',
-        country: m.country || '',
-        photo: toSpeakerPhoto(m.photo),
-        href: `/speaker/${toSlug(m.name)}`,
-      }))
-    : dummyCommittee.slice(0, 3).map(m => ({
-        name: m.name,
-        role: m.role,
-        country: m.country,
-        photo: PLACEHOLDER.speaker,
-        href: '#',
-      }));
+  // Committee members — current year, home_display=1, ordered by home_priority
+  const committeeList = (speakersData?.speakers ?? [])
+    .filter(s => s.is_committee === true && s.committee_editions?.some(
+      e => e.conf_year === currentYear && e.status === 1 && e.home_display === 1
+    ))
+    .sort((a, b) => {
+      const ae = a.committee_editions?.find(e => e.conf_year === currentYear);
+      const be = b.committee_editions?.find(e => e.conf_year === currentYear);
+      return (ae?.home_priority ?? ae?.priority ?? 0) - (be?.home_priority ?? be?.priority ?? 0);
+    })
+    .slice(0, 3)
+    .map(m => ({
+      name: m.name,
+      role: m.affiliation || '',
+      country: m.country || '',
+      photo: toSpeakerPhoto(m.photo),
+      href: `/speaker/${toSlug(m.name)}`,
+    }));
 
-  // Speakers from CMS
-  const cmsSpeakers = speakersData?.speakers?.filter(s => s.is_speaker) ?? [];
-  const speakersList = cmsSpeakers.length > 0
-    ? cmsSpeakers.slice(0, 4).map(s => ({
-        name: s.name,
-        institution: s.affiliation || '',
-        photo: toSpeakerPhoto(s.photo),
-        href: `/speaker/${toSlug(s.name)}`,
-      }))
-    : dummySpeakers.slice(0, 4).map(s => ({
-        name: s.name,
-        institution: s.institution,
-        photo: PLACEHOLDER.speaker,
-        href: '#',
-      }));
+  // Speakers — current year, home_display=1, ordered by home_priority
+  const speakersList = (speakersData?.speakers ?? [])
+    .filter(s => s.is_speaker === true && s.speaker_editions?.some(
+      e => e.conf_year === currentYear && e.status === 1 && e.home_display === 1
+    ))
+    .sort((a, b) => {
+      const ae = a.speaker_editions?.find(e => e.conf_year === currentYear);
+      const be = b.speaker_editions?.find(e => e.conf_year === currentYear);
+      return (ae?.home_priority ?? ae?.priority ?? 0) - (be?.home_priority ?? be?.priority ?? 0);
+    })
+    .slice(0, 4)
+    .map(s => ({
+      name: s.name,
+      institution: s.affiliation || '',
+      photo: toSpeakerPhoto(s.photo),
+      href: `/speaker/${toSlug(s.name)}`,
+    }));
 
   // Program items from CMS speakers with program_editions
   const cmsProgramSpeakers = speakersData?.speakers?.filter(s => s.is_program && s.program_editions?.length > 0) ?? [];
@@ -121,11 +151,11 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
   return (
     <>
       <PageBanner
-        title={currentSession?.title || 'Nursing Education'}
+        title={currentSession?.title || 'Public Health Education'}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Scientific Sessions', href: '/program/scientific-sessions' },
-          { label: currentSession?.title || 'Nursing Education' },
+          { label: currentSession?.title || 'Public Health Education' },
         ]}
       />
 
@@ -138,12 +168,12 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 <div className="row">
                   <div className="col-md-12">
                     <div className="">
-                      <div className="s-titel">{currentSession?.title || 'Nursing Education'}</div>
+                      <div className="s-titel">{currentSession?.title || 'Public Health Education'}</div>
                       {currentSession?.description ? (
                         <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: currentSession.description }} />
                       ) : (
                         <p>
-                          <a href="#">Nursing education</a> refers to the study and practice of nursing as a profession. This encompasses functions and responsibilities in patient physical care, as well as a blend of disciplines that both accelerates and assists the patient&#39;s return to health.
+                          <a href="#">Public Health education</a> refers to the study and practice of public health as a profession. This encompasses functions and responsibilities in patient physical care, as well as a blend of disciplines that both accelerates and assists the patient&#39;s return to health.
                         </p>
                       )}
                       <ul>
@@ -194,7 +224,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                                     {item.name}, <span className="designation">  {item.designation} </span>
                                   </h5>
                                   <div className="btn-group">
-                                    <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={`Singapore Nursing Research Conference2026 - ${item.name}`} href={item.profileHref}>	View Profile </a>
+                                    <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={`International Public Health Conference2026 - ${item.name}`} href={item.profileHref}>	View Profile </a>
                                     <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={item.name} href={item.abstractHref}> HTML </a>
                                   </div>
                                 </div>
@@ -216,70 +246,74 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 </div>
 
                 {/* Committee Members */}
-                <div className="row">
-                  <div className="col-md-12 box-shadow">
-                    <div className="committee-heading"> Committee Members  </div>
-                    <div className="session-committee">
-                      <div className="row team-members team-members-shadow m-b-10">
-                        <div className="col-md-12">
-                          {committeeList.map((member, index) => (
-                            <div key={index} className="col-xs-6 col-md-4 m-size">
-                              <div className="team-member committee-members">
-                                <div className="team-image ">
-                                  <img src={member.photo} title={member.name} alt={`Speaker at Singapore Nursing Research Conference 2026 - ${member.name}`} />
+                {committeeList.length > 0 && (
+                  <div className="row">
+                    <div className="col-md-12 box-shadow">
+                      <div className="committee-heading"> Committee Members  </div>
+                      <div className="session-committee">
+                        <div className="row team-members team-members-shadow m-b-10">
+                          <div className="col-md-12">
+                            {committeeList.map((member, index) => (
+                              <div key={index} className="col-xs-6 col-md-4 m-size">
+                                <div className="team-member committee-members">
+                                  <div className="team-image ">
+                                    <img src={member.photo} title={member.name} alt={`Speaker at ${editionShortName} - ${member.name}`} />
+                                  </div>
+                                  <div className="team-desc">
+                                    <h3><a href={member.href} title={member.name}>{member.name}</a></h3>
+                                    <span>{member.role}, {member.country}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="row">
+                          <div className="text-center m-l-20">
+                            <a href={`/scientific-committee/${currentYear ?? ''}`} title="View All Members" className="btn-1 btn-rounded btn-reveal">
+                              <span> View All Members </span>
+                              <i className="fa fa-arrow-right"></i>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Session Speakers */}
+                {speakersList.length > 0 && (
+                  <div className="row">
+                    <div className="col-md-12 box-shadow">
+                      <div className="committee-heading"> {editionShortName.toUpperCase()} Speakers  </div>
+                      <div className="session-speakers">
+                        <div className="row team-members team-members-shadow m-b-10">
+                          {speakersList.map((speaker, index) => (
+                            <div key={index} className="col-md-3 col-sm-4 col-xs-6">
+                              <div className="team-member h-speakers">
+                                <div className="team-image">
+                                  <img src={speaker.photo} title=" " alt="" />
                                 </div>
                                 <div className="team-desc">
-                                  <h3><a href={member.href} title={member.name}>{member.name}</a></h3>
-                                  <span>{member.role}, {member.country}</span>
+                                  <h3><a href={speaker.href} title={speaker.name}>{speaker.name} </a></h3>
+                                  <span>{speaker.institution}</span>
                                 </div>
                               </div>
                             </div>
                           ))}
                         </div>
-                      </div>
-                      <div className="row">
-                        <div className="text-center m-l-20">
-                          <a href="#" target="_blank" rel="noopener noreferrer" title="" className="btn-1 btn-rounded btn-reveal">
-                            <span> View All Members </span>
-                            <i className="fa fa-arrow-right"></i>
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Session Speakers */}
-                <div className="row">
-                  <div className="col-md-12 box-shadow">
-                    <div className="committee-heading"> NURSING 2026 Speakers  </div>
-                    <div className="session-speakers">
-                      <div className="row team-members team-members-shadow m-b-10">
-                        {speakersList.map((speaker, index) => (
-                          <div key={index} className="col-md-3 col-sm-4 col-xs-6">
-                            <div className="team-member h-speakers">
-                              <div className="team-image">
-                                <img src={speaker.photo} title=" " alt="" />
-                              </div>
-                              <div className="team-desc">
-                                <h3><a href={speaker.href} title={speaker.name}>{speaker.name} </a></h3>
-                                <span>{speaker.institution}</span>
-                              </div>
-                            </div>
+                        <div className="row m-t-20">
+                          <div className="text-center">
+                            <a href={`/speakers/${currentYear ?? ''}`} title={`${editionShortName} Speakers`} className="btn-1 btn-rounded btn-reveal">
+                              <span> View All Speakers </span>
+                              <i className="fa fa-arrow-right"></i>
+                            </a>
                           </div>
-                        ))}
-                      </div>
-                      <div className="row m-t-20">
-                        <div className="text-center">
-                          <a href="#" target="_blank" title="NURSING 2026 Speakers" className="btn-1 btn-rounded btn-reveal">
-                            <span> View All Speakers </span>
-                            <i className="fa fa-arrow-right"></i>
-                          </a>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
 
                 {/* Tags */}
                 <div className="row">
@@ -301,7 +335,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                     <div className="submit-today text-center">
                       <h2> Submit your abstract Today </h2>
                       <div className="click-btn">
-                        {' '}<a href="#" title="Submit Abstract" className="">Click Here</a>
+                        {' '}<a href="/submit-abstract" title="Submit Abstract">Click Here</a>
                       </div>
                     </div>
                   </div>
@@ -312,6 +346,12 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
           </div>
         </div>
       </section>
+      <PageJsonLd
+        pathname={targetSlug ? `/program/scientific-sessions/${targetSlug}` : '/program/scientific-sessions'}
+        title={currentSession?.title || 'Scientific Sessions'}
+        breadcrumbTitle={currentSession?.title || 'Scientific Sessions'}
+        parentBreadcrumb={targetSlug ? { name: 'Scientific Sessions', pathname: '/program/scientific-sessions' } : undefined}
+      />
     </>
   );
 }

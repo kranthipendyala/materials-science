@@ -1,8 +1,28 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
+import PageJsonLd from '@/components/PageJsonLd';
 import { PLACEHOLDER, speakers as dummySpeakers, committeeMembers } from '@/lib/dummy-data';
-import { getPastEvents, toSpeakerPhoto, toS3Url, extractYouTubeId } from '@/lib/cms';
+import { getConferenceData, getPastEvents, toSpeakerPhoto, toS3Url, extractYouTubeId } from '@/lib/cms';
+import { buildMetadata } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params?: Promise<{ year?: string }> }): Promise<Metadata> {
+  const [p, conf, events] = await Promise.all([
+    params ? params : Promise.resolve({} as { year?: string }),
+    getConferenceData().catch(() => null),
+    getPastEvents().catch(() => null),
+  ]);
+  const year = p.year || '2025';
+  const event = events?.find((e) => e.conf_year === year);
+  const canonical = p.year ? `/${year}` : '/past-events-2025';
+  return buildMetadata({
+    title: event?.conference_short_name ? `${event.conference_short_name} | Past Event` : `Past Event ${year}`,
+    description: `Highlights, gallery, speakers and program from the ${year} edition of the conference.`,
+    canonical,
+    schemaCode: conf?.schema_code,
+  });
+}
 
 const fallbackGalleryItems = [
   'A memorable group photo',
@@ -14,25 +34,25 @@ const fallbackGalleryItems = [
 ];
 
 const fallbackScientificProgram = [
-  { type: 'Keynote Presentation (In-Person)', title: 'Self-care and caring: Bringing it together in nursing', name: 'Patricia M Burrell', designation: 'Hawaii Pacific University, United States' },
+  { type: 'Keynote Presentation (In-Person)', title: 'Self-care and caring: Bringing it together in public health', name: 'Patricia M Burrell', designation: 'Hawaii Pacific University, United States' },
   { type: 'Keynote Presentation (In-Person)', title: 'Using props when caring for people with moderate to severe dementia; Supporting personhood or elaborate lies?', name: 'Jane Murray', designation: 'Northumbria University, United Kingdom' },
-  { type: 'Keynote Presentation (In-Person)', title: 'The impact of AI and immersive technologies on nursing futures', name: 'David John Wortley', designation: 'World Lifestyle Medicine Education Services, United Kingdom' },
+  { type: 'Keynote Presentation (In-Person)', title: 'The impact of AI and immersive technologies on public health futures', name: 'David John Wortley', designation: 'World Lifestyle Medicine Education Services, United Kingdom' },
   { type: 'Keynote Presentation (In-Person)', title: "Embracing medical robots in today's highly interconnected world", name: 'Elvessa Narvasa', designation: 'Quebec CCN, Canada' },
   { type: 'Oral Presentation (In-Person)', title: 'Navigating the "intersectionality" of Australian home care', name: 'Jenny Mee', designation: 'Federation University Australia, Australia' },
   { type: 'Keynote Presentation (In-Person)', title: "Exploring the healthcare professionals' experiences with patient's death", name: 'Ismat Mikky', designation: 'Bloomfield College of Montclair State University, United States' },
 ];
 
 const fallbackPastGalleries = [
-  { title: 'Nursing Research Conference 2025 | Singapore', href: '#' },
-  { title: 'Nursing Research Conference 2024 | Singapore', href: '#' },
-  { title: 'Nursing Research Conference 2023 | Singapore', href: '#' },
+  { title: 'Public Health Conference 2025 | Singapore', href: '#' },
+  { title: 'Public Health Conference 2024 | Singapore', href: '#' },
+  { title: 'Public Health Conference 2023 | Singapore', href: '#' },
 ];
 
 const fallbackReviewVideos = [
-  { id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' },
-  { id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' },
-  { id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' },
-  { id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' },
+  { id: '4-rvi49hklA', title: 'Public Health Conference 2025 | Singapore' },
+  { id: '4-rvi49hklA', title: 'Public Health Conference 2025 | Singapore' },
+  { id: '4-rvi49hklA', title: 'Public Health Conference 2025 | Singapore' },
+  { id: '4-rvi49hklA', title: 'Public Health Conference 2025 | Singapore' },
 ];
 
 function parseDDMMYYYY(s: string): Date | null {
@@ -74,12 +94,12 @@ export default async function PastEvents2025Page({ params }: Props) {
   if (requestedYear && !event) notFound();
   const useCms = !!event;
 
-  const confTitle = event?.conference_short_name || 'Singapore Nursing Research Conference';
+  const confTitle = event?.conference_short_name || 'International Public Health Conference';
   const prefixTitle = event?.prefix_title || '5th Edition of';
-  const mainTitle = event?.main_title || 'Singapore Nursing Research Conference';
+  const mainTitle = event?.main_title || 'International Public Health Conference';
   const dateRange = event ? formatDateRange(event.start_dt, event.end_dt) : 'March 24-26, 2025';
   const cityName = event?.city_name || 'Singapore';
-  const overview = event?.overview || 'The <strong>5th Edition of\u00a0Singapore Nursing Research Conference</strong> was successfully held as a hybrid event from <strong>March 24-26, 2025</strong>. This flexible format, blending in-person and virtual participation, enabled us to connect with a global audience. The conference brought together healthcare professionals worldwide to share research, exchange ideas, and collaborate on enhancing nursing practices and patient care. It played a vital role in advancing the nursing profession, identifying knowledge gaps, and promoting evidence-based strategies to elevate care quality.';
+  const overview = event?.short_descr || event?.past_descr || event?.overview || 'The <strong>5th Edition of\u00a0International Public Health Conference</strong> was successfully held as a hybrid event from <strong>March 24-26, 2025</strong>. This flexible format, blending in-person and virtual participation, enabled us to connect with a global audience. The conference brought together healthcare professionals worldwide to share research, exchange ideas, and collaborate on enhancing public health practices and patient care. It played a vital role in advancing the public health profession, identifying knowledge gaps, and promoting evidence-based strategies to elevate care quality.';
 
   // Speakers
   const cmsSpeakers = (event?.speakers ?? []).map((s) => ({
@@ -123,7 +143,7 @@ export default async function PastEvents2025Page({ params }: Props) {
   // Gallery sidebar links from past events
   const pastGalleries = useCms && pastEvents && pastEvents.length > 0
     ? pastEvents.slice(0, 3).map((e) => ({
-        title: `${e.conference_short_name || 'Nursing Research Conference'} ${e.conf_year} | ${e.city_name}`,
+        title: `${e.conference_short_name || 'Public Health Conference'} ${e.conf_year} | ${e.city_name}`,
         href: e.gallery_link || '#',
         image: e.gallery.length > 0 ? toS3Url(e.gallery[0].image) : PLACEHOLDER.gallery,
       }))
@@ -295,7 +315,7 @@ export default async function PastEvents2025Page({ params }: Props) {
                   {pastGalleries.map((gallery, index) => (
                     <div className="photo-box" key={index}>
                       <Link href={gallery.href} target="_blank" rel="noopener noreferrer" title={gallery.title}>
-                        <img src={gallery.image} title={gallery.title} alt="Nursing Research Conferences" />
+                        <img src={gallery.image} title={gallery.title} alt="Public Health Conferences" />
                       </Link>
                       <div className="photo__title">
                         {gallery.title}
@@ -344,7 +364,7 @@ export default async function PastEvents2025Page({ params }: Props) {
             {galleryItems.map((item, index) => (
               <div className="grid-item img-zoom" key={index}>
                 <a title={item.title} data-lightbox="gallery-item" href={item.image}>
-                  <img src={item.image} alt="Nursing Research Conferences" />
+                  <img src={item.image} alt="Public Health Conferences" />
                 </a>
                 <div className="gallery__info">
                   <h3>{item.title} </h3>
@@ -354,6 +374,12 @@ export default async function PastEvents2025Page({ params }: Props) {
           </div>
         </div>
       </section>
+      <PageJsonLd
+        pathname={requestedYear ? `/${requestedYear}` : '/past-events-2025'}
+        title={requestedYear ? `${requestedYear} Edition` : 'Past Events'}
+        breadcrumbTitle={requestedYear ? `${requestedYear} Edition` : 'Past Events'}
+        confYear={requestedYear}
+      />
     </>
   );
 }

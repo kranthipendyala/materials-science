@@ -1,12 +1,52 @@
+import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
 import RightSidebar from '@/components/RightSidebar';
+import PageJsonLd from '@/components/PageJsonLd';
 import { PLACEHOLDER } from '@/lib/dummy-data';
-import { getCmsSpeakers, toSpeakerPhoto, getCurrentEditionYear, toSlug } from '@/lib/cms';
+import { getCmsSpeakers, getConferenceData, toSpeakerPhoto, getCurrentEditionYear, toSlug } from '@/lib/cms';
+import { buildMetadata } from '@/lib/seo';
 import Link from 'next/link';
 
 interface Props {
   params?: Promise<{ slug?: string }>;
   searchParams?: Promise<{ id?: string }>;
+}
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [p, sp, data, conf] = await Promise.all([
+    params ? params : Promise.resolve({} as { slug?: string }),
+    searchParams ? searchParams : Promise.resolve({} as { id?: string }),
+    getCmsSpeakers().catch(() => null),
+    getConferenceData().catch(() => null),
+  ]);
+  const slug = p.slug;
+  const targetId = sp.id ? parseInt(sp.id, 10) : null;
+  const speaker = slug
+    ? data?.speakers?.find((s) => toSlug(s.name) === slug)
+    : targetId
+      ? data?.speakers?.find((s) => s.speaker_id === targetId)
+      : null;
+  const shortname = data?.conference_shortname ?? 'CONF';
+  const fullname = data?.conference_fullname ?? '';
+  const canonical = slug ? `/speaker/${slug}` : '/speakers-profile';
+
+  if (!speaker) {
+    return buildMetadata({
+      title: 'Speaker Profile',
+      description: 'Conference speaker profile.',
+      canonical,
+      schemaCode: conf?.schema_code,
+    });
+  }
+  return buildMetadata({
+    title: speaker.meta_title || `${speaker.name} | Speaker | ${shortname}`,
+    description: speaker.meta_description || `${speaker.name} - ${[speaker.affiliation, speaker.country].filter(Boolean).join(', ')}`,
+    keywords: speaker.meta_keywords || undefined,
+    canonical,
+    ogImage: toSpeakerPhoto(speaker.photo) || undefined,
+    ogSiteName: fullname ? `${shortname} | ${fullname}` : undefined,
+    schemaCode: conf?.schema_code,
+  });
 }
 
 export default async function SpeakersProfilePage({ params, searchParams }: Props) {
@@ -35,7 +75,7 @@ export default async function SpeakersProfilePage({ params, searchParams }: Prop
   const speakerPhoto = hasData ? toSpeakerPhoto(cmsSpeaker.photo) : PLACEHOLDER.speaker;
   const speakerBio = hasData
     ? cmsSpeaker.biography
-    : "Dr. Wane has a PhD in Nursing Science as well as a master's degree from University of South Florida and is a Board-Certified Family Nurse Practitioner with undergraduate degrees in Nutrition and Nursing from Brooklyn College and Downstate Medical Center College of Nursing. After 32 years, Dr. Wane has retired from PHSC and now is focused on the role of Nurse Consultant. Functions as a SME and contributor to nursing textbooks, continues to serve as an editorial board member and peer reviewer for several journal publications, member of Sigma Theta Tau Nursing Honor society and a CCNE site evaluator.";
+    : "Dr. Wane has a PhD in Public Health Science as well as a master's degree from University of South Florida and is a Board-Certified Family Nurse Practitioner with undergraduate degrees in Nutrition and Public Health from Brooklyn College and Downstate Medical Center College of Public Health. After 32 years, Dr. Wane has retired from PHSC and now is focused on the role of Nurse Consultant. Functions as a SME and contributor to public health textbooks, continues to serve as an editorial board member and peer reviewer for several journal publications, member of Sigma Theta Tau Public Health Honor society and a CCNE site evaluator.";
 
   // All active program editions, newest year first
   const programEditions = hasData
@@ -66,7 +106,7 @@ export default async function SpeakersProfilePage({ params, searchParams }: Prop
               <div className="speakers-box-lg">
                 <div className="top">
                   <div className="icon">
-                    <img alt={`${speakerName}, Speaker at Nursing Conferences`} title={speakerName} src={speakerPhoto} className="img-responsive" />
+                    <img alt={`${speakerName}, Speaker at Public Health Conferences`} title={speakerName} src={speakerPhoto} className="img-responsive" />
                   </div>
                   <div className="titel">
                     <div className="name text-b-color">{speakerName}</div>
@@ -108,6 +148,13 @@ export default async function SpeakersProfilePage({ params, searchParams }: Prop
           </div>
         </div>
       </section>
+      <PageJsonLd
+        pathname={slug ? `/speaker/${slug}` : '/speakers-profile'}
+        title={speakerName}
+        breadcrumbTitle={speakerName}
+        confYear={currentYear}
+        parentBreadcrumb={slug ? { name: 'Speakers', pathname: `/speakers/${currentYear}` } : undefined}
+      />
     </>
   );
 }

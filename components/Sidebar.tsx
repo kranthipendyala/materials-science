@@ -6,7 +6,7 @@ const fallbackNavItems: NavItem[] = [
   { id: 2, href: '/scientific-committee', label: 'Scientific Committee' },
   {
     id: 5, href: '#', label: 'Speakers',
-    children: [{ id: 562, href: '/speakers', label: 'NURSING 2026' }],
+    children: [{ id: 562, href: '/speakers', label: 'IPHC 2026' }],
   },
   {
     id: 3, href: '#', label: 'Program',
@@ -67,7 +67,7 @@ export default async function Sidebar() {
                 <li key={item.id}>
                   {item.children && item.children.length > 0 ? (
                     <>
-                      <a href="#" title={item.label}>{item.label}</a>
+                      <a title={item.label} style={{ cursor: 'default' }}>{item.label}</a>
                       <ul>
                         {item.children.map((child) => (
                           <li key={child.id}>

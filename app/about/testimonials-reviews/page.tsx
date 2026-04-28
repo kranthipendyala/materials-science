@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import { getCmsSpeakers, getPastEvents, toSpeakerPhoto, extractYouTubeId, toSlug } from '@/lib/cms';
@@ -9,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'testimonials-reviews',
     canonical: '/about/testimonials-reviews',
     fallbackTitle: 'Testimonials / Reviews',
-    fallbackDescription: 'Read testimonials and reviews from past Nursing Research Conference attendees.',
+    fallbackDescription: 'Read testimonials and reviews from past Public Health Conference attendees.',
   });
 }
 
@@ -91,7 +92,7 @@ export default async function TestimonialsReviewsPage() {
                         .trim();
                       return (
                         <div className="testimonial-item p-10 m-b-10" key={index}>
-                          <img src={testimonial.photo} alt="Nursing Conferences" title={testimonial.name} />
+                          <img src={testimonial.photo} alt="Public Health Conferences" title={testimonial.name} />
                           <p style={{ textAlign: 'justify' }}>{plain}</p>
                           <span><a href={`/speaker/${testimonial.slug}`}><strong>{testimonial.name}</strong></a></span>
                           <span>{testimonial.institution}</span>
@@ -107,6 +108,7 @@ export default async function TestimonialsReviewsPage() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/about/testimonials-reviews" title="Testimonials / Reviews" breadcrumbTitle="Testimonials / Reviews" />
     </>
   );
 }

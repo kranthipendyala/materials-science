@@ -37,7 +37,7 @@ export default async function RightSidebar() {
               <li key={item.id}>
                 {item.children && item.children.length > 0 ? (
                   <>
-                    <a href="#" title={item.label}>{item.label}</a>
+                    <a title={item.label} style={{ cursor: 'default' }}>{item.label}</a>
                     <ul>
                       {item.children.map((child) => (
                         <li key={child.id}>

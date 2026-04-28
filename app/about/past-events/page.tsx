@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'past-events',
     canonical: '/about/past-events',
     fallbackTitle: 'Past Events',
-    fallbackDescription: 'Browse past editions of the Nursing Research Conference — books, programs, galleries, and speakers.',
+    fallbackDescription: 'Browse past editions of the Public Health Conference — books, programs, galleries, and speakers.',
   });
 }
 
@@ -68,7 +69,7 @@ export default async function PastEventsPage() {
                       events.map((event) => {
                         const { monthShort, days, formatted } = formatEventDates(event.start_dt, event.end_dt);
                         const title = `${event.prefix_title || ''}${event.main_title || event.conference_short_name || ''}`.trim();
-                        const location = [event.city_name, event.country_name].filter(Boolean).join(', ');
+                        const location = Array.from(new Set([event.city_name, event.country_name].filter(Boolean))).join(', ');
                         const bookHref = event.book_pdf ? toS3Url(event.book_pdf) : (event.book_link || '#');
                         const programHref = event.program_pdf ? toS3Url(event.program_pdf) : (event.program_link || '#');
                         const bookImg = event.book_img ? toS3Url(event.book_img) : '';
@@ -158,6 +159,7 @@ export default async function PastEventsPage() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/about/past-events" title="Past Events" breadcrumbTitle="Past Events" />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import AbstractFormClient from '@/components/AbstractFormClient';
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'submit-abstract',
     canonical: '/submit-abstract',
     fallbackTitle: 'Submit Abstract',
-    fallbackDescription: 'Submit your abstract for the Nursing Research Conference. Oral and poster presentations available in-person and virtual.',
+    fallbackDescription: 'Submit your abstract for the Public Health Conference. Oral and poster presentations available in-person and virtual.',
   });
 }
 
@@ -56,6 +57,7 @@ export default async function SubmitAbstractPage() {
           </div>
         </div>
       </section>
+      <PageJsonLd pathname="/submit-abstract" title="Submit Abstract" breadcrumbTitle="Submit Abstract" />
     </>
   );
 }

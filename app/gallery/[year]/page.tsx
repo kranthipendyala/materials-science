@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
 import { notFound } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
 import { buildMetadata } from '@/lib/seo';
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [confName, conf] = await Promise.all([getConfShortName(year).catch(() => site.siteName), getConferenceData().catch(() => null)]);
   return buildMetadata({
     title: `${year} Gallery | Photo Gallery | ${confName}`,
-    description: `Photo gallery from the ${year} edition of the Nursing Research Conference.`,
+    description: `Photo gallery from the ${year} edition of the Public Health Conference.`,
     canonical: `/gallery/${year}`,
     schemaCode: conf?.schema_code,
   });
@@ -60,9 +61,10 @@ export default async function GalleryYearPage({ params }: Props) {
         photos={photos.map((p) => ({
           src: p.image,
           alt: p.alt,
-          caption: `${p.title} - ${p.city}, ${p.country}`,
+          caption: `${p.title} - ${Array.from(new Set([p.city, p.country].filter(Boolean))).join(', ')}`,
         }))}
       />
+      <PageJsonLd pathname={`/gallery/${year}`} title={`${year} Gallery`} breadcrumbTitle={`${year} Gallery`} confYear={year} parentBreadcrumb={{ name: 'Gallery', pathname: '/gallery' }} />
     </>
   );
 }
