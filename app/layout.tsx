@@ -100,6 +100,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const headerEmail = ci?.general_queries?.email || confData?.conference_email || '';
   const headerPhone = ci?.general_queries?.phone || confData?.contact_phone || '';
   const headerWhatsapp = ci?.program_enquiry?.whatsapp || confData?.whatsapp_number || '';
+  const v = latest?.venue;
+  const headerVenueName = v?.name?.trim() || '';
+  const headerVenueAddress = [v?.street_address, v?.address_locality, v?.city_postal_code]
+    .map((s) => s?.trim())
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <html lang="en">
@@ -134,6 +140,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             email={headerEmail}
             phone={headerPhone}
             whatsapp={headerWhatsapp}
+            venueName={headerVenueName}
+            venueAddress={headerVenueAddress}
           />
           {children}
           <Footer footerLogoUrl={footerLogoUrl} socialIcons={socialIcons} />

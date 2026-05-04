@@ -24,9 +24,11 @@ interface HeaderProps {
   email?: string;
   phone?: string;
   whatsapp?: string;
+  venueName?: string;
+  venueAddress?: string;
 }
 
-export default function Header({ logoUrl, navItems, prefix, title, dateLine, fullTitle, email, phone, whatsapp }: HeaderProps) {
+export default function Header({ logoUrl, navItems, prefix, title, dateLine, fullTitle, email, phone, whatsapp, venueName, venueAddress }: HeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -44,14 +46,14 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
       </div>
 
       <section className="p-b-0 p-t-0 top-header">
-        <div className="container m-b-20 p-0">
+        <div className="container m-b-10">
           <div className="row">
             <div className="col-md-3 col-sm-5 col-xs-12 p-t-20">
-              <Link href="/" className="logo-text" title={fullTitle || '6th Edition of Singapore Nursing Research Conference'}>
+              <Link href="/" className="logo-text" title={fullTitle || ''}>
                 <img
                   src={logoUrl || "/images/logo-placeholder.svg"}
                   className="img-responsive top-logo"
-                  alt={fullTitle || '6th Edition of Singapore Nursing Research Conference'}
+                  alt={fullTitle || ''}
                 />
               </Link>
             </div>
@@ -62,28 +64,32 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
               {dateLine && <h4 className="m-0">{dateLine}</h4>}
             </div>
 
-            <div className="col-md-1 col-xs-12 p-t-20 text-center hidden-xs">
-              <Link href="/cpd-accreditation" title="CPD Accreditation">
-                <img
-                  src="/images/accreditation-placeholder.svg"
-                  className="img-responsive"
-                  alt="CPD Accredited"
-                />
-              </Link>
+            <div className="col-md-2 col-xs-6 hidden-xs">
+              <div style={{ textAlign: 'center', marginTop: '0px' }}>
+                <Link href="/cpd-accreditation" title="CPD Accreditation">
+                  <img
+                    src="https://magnusconferences.com/materials-science/assets-front/images/CPD-Accredited15.png"
+                    alt="CPD-Accredited"
+                    style={{ width: '140px', marginTop: '10px' }}
+                  />
+                </Link>
+              </div>
             </div>
 
-            <div className="col-md-4 col-xs-12 p-t-30 p-l-20 hidden-xs">
-              <div className="top-address-contact">
-                <div className="top-content">
-                  <div className="pull-left">
-                    <i className="fa fa-map-marker" aria-hidden="true"></i>
-                  </div>
-                  <div className="pull-left">
-                    Village Hotel Changi
-                    <br />1 Netheravon Rd, Singapore 508502
+            <div className="col-md-3 col-xs-12 p-t-20 hidden-xs hidden-sm">
+              {(venueName || venueAddress) && (
+                <div className="top-address-contact">
+                  <div className="top-content">
+                    <div className="pull-left">
+                      <i className="fa fa-map-marker" aria-hidden="true"></i>
+                    </div>
+                    <div className="pull-left">
+                      {venueName && <>{venueName}<br /></>}
+                      {venueAddress}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
               {(phone || whatsapp) && (
                 <div className="top-address-contact">
                   <div className="top-content">
@@ -101,9 +107,8 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
               {email && (
                 <div className="top-address-contact">
                   <div className="top-content">
-                    <a href={`mailto:${email}`} className="external">
-                      <i className="fa fa-envelope-o" aria-hidden="true"></i>
-                      {email}
+                    <a href={`mailto:${email}`} title={email} className="external">
+                      <i className="fa fa-envelope-o" aria-hidden="true"></i>{email}
                     </a>
                   </div>
                 </div>
