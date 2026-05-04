@@ -557,19 +557,8 @@ export default function RegisterFormClient({
       {/* Buttons */}
       <div className="row m-t-0 m-b-20">
         <div className="col-md-12 text-center">
-          <button
-            type="reset"
-            className="btn btn-outline-theme"
-            style={{ marginRight: 10, minWidth: 100, padding: '10px 20px' }}
-          >
-            Reset
-          </button>
-          <button
-            type="submit"
-            className="btn btn-dark-theme"
-            disabled={submitting}
-            style={{ minWidth: 280, padding: '14px 40px', fontSize: 16, fontWeight: 700 }}
-          >
+          <button type="reset" className="btn btn-outline-theme" style={{ marginRight: 10 }}>Reset</button>
+          <button type="submit" className="btn btn-dark-theme" disabled={submitting}>
             {submitting ? "Processing..." : "Proceed To Register"}
           </button>
         </div>

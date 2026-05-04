@@ -1,47 +1,22 @@
-import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
-import Sidebar from '@/components/Sidebar';
+import RightSidebar from '@/components/RightSidebar';
 import PageJsonLd from '@/components/PageJsonLd';
-import { getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug, decodeHtmlEntities } from '@/lib/cms';
-import { buildMetadata } from '@/lib/seo';
+import { getCmsSpeakers, toSpeakerPhoto, toSlug } from '@/lib/cms';
 
 type Props = { params: Promise<{ year: string; slug: string }> };
 
 async function findProgram(year: string, slug: string) {
   const data = await getCmsSpeakers().catch(() => null);
-  const shortname = data?.conference_shortname ?? 'CONF';
-  const fullname = data?.conference_fullname ?? '';
   for (const speaker of data?.speakers ?? []) {
     for (const pe of speaker.program_editions ?? []) {
       if (pe.conf_year === year && pe.status === 1 && pe.title && toSlug(pe.title) === slug) {
-        return { speaker, program: pe, shortname, fullname };
+        return { speaker, program: pe };
       }
     }
   }
   return null;
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { year, slug } = await params;
-  const [result, conf] = await Promise.all([findProgram(year, slug), getConferenceData().catch(() => null)]);
-  if (!result) {
-    return buildMetadata({
-      title: 'Abstract Not Found',
-      description: '',
-      canonical: `/program/scientific-program/${year}/${slug}`,
-    });
-  }
-  const { program, shortname, fullname } = result;
-  return buildMetadata({
-    title: program.meta_title || `${program.title} | Scientific Program ${year} | ${shortname}`,
-    description: program.meta_description || program.title,
-    keywords: program.meta_keywords || undefined,
-    canonical: `/program/scientific-program/${year}/${slug}`,
-    ogSiteName: fullname ? `${shortname} | ${fullname}` : undefined,
-    schemaCode: conf?.schema_code,
-  });
 }
 
 export default async function ProgramDetailPage({ params }: Props) {
@@ -56,27 +31,24 @@ export default async function ProgramDetailPage({ params }: Props) {
   return (
     <>
       <PageBanner
-        title="Scientific Program"
-        noH1
+        title={program.title}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Scientific Program', href: '/program/scientific-program' },
           { label: `Scientific Program ${year}`, href: `/program/scientific-program/${year}` },
-          { label: decodeHtmlEntities(program.title), small: true },
+          { label: program.title },
         ]}
       />
 
-      <section className="p-t-0 p-b-0 m-t_70">
-        <div className="container p-20">
+      <section className="">
+        <div className="container">
           <div className="row">
-            <div className="col-md-8 p-t-80">
+            <div className="col-md-8 col-xs-12">
               <div className="speakers-box-lg">
                 <div className="top">
-                  {photo && (
-                    <div className="icon">
-                      <img alt={`${speaker.name}, Conference Speaker`} title={program.title} src={photo} className="img-responsive" />
-                    </div>
-                  )}
+                  <div className="icon">
+                    <img alt={speaker.name} title={program.title} src={photo} className="img-responsive" />
+                  </div>
                   <div className="titel">
                     <div className="name text-b-color">
                       <Link href={`/speaker/${speakerSlug}`} title={speaker.name}>{speaker.name}</Link>
@@ -85,32 +57,25 @@ export default async function ProgramDetailPage({ params }: Props) {
                   </div>
                 </div>
 
-                <div className="text program-title-wrap">
-                  Title :{' '}
-                  <h1>
-                    <Link href={`/program/scientific-program/${year}/${slug}`} title={decodeHtmlEntities(program.title)}>
-                      {decodeHtmlEntities(program.title)}
-                    </Link>
-                  </h1>
-                </div>
+                <div className="text">
+                  <h5>Title: {program.title}</h5>
 
-                {program.abstract && (
-                  <div className="text">
-                    <h4 className="text-b-color">Abstract:</h4>
-                    <div
-                      className="lead"
-                      style={{ textAlign: 'justify' }}
-                      suppressHydrationWarning
-                      dangerouslySetInnerHTML={{ __html: program.abstract }}
-                    />
-                  </div>
-                )}
+                  {program.abstract && (
+                    <>
+                      <h4 className="text-b-color"> Abstract: </h4>
+                      <div
+                        style={{ textAlign: 'justify' }}
+                        suppressHydrationWarning
+                        dangerouslySetInnerHTML={{ __html: program.abstract }}
+                      />
+                    </>
+                  )}
+                </div>
 
                 {speaker.biography && (
                   <div className="text">
-                    <h4 className="text-b-color">Biography:</h4>
+                    <h4 className="text-b-color"> Biography: </h4>
                     <div
-                      className="lead"
                       style={{ textAlign: 'justify' }}
                       suppressHydrationWarning
                       dangerouslySetInnerHTML={{ __html: speaker.biography }}
@@ -119,7 +84,9 @@ export default async function ProgramDetailPage({ params }: Props) {
                 )}
               </div>
             </div>
-            <Sidebar />
+
+            <RightSidebar />
+
           </div>
         </div>
       </section>

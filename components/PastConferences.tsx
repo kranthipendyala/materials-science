@@ -76,7 +76,7 @@ export default function PastConferences({ pastEvents }: { pastEvents: PastEventP
                         <p style={{ fontStyle: 'italic', marginBottom: 10 }}>{pe.overview}</p>
                       )}
                       {(pe.city_name || pe.country_name) && (
-                        <p className="m-b-10"><strong>{[pe.city_name, pe.country_name].filter(Boolean).join(', ')}</strong></p>
+                        <p className="m-b-10"><strong>{Array.from(new Set([pe.city_name, pe.country_name].filter(Boolean))).join(', ')}</strong></p>
                       )}
 
                       {pe.short_descr && (

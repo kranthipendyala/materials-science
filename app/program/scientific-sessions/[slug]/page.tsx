@@ -1,1 +1,1 @@
-export { default, generateMetadata } from '../../../sessions-details/page';
+export { default } from '../../../sessions-details/page';

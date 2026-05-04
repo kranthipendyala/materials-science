@@ -1,21 +1,8 @@
-import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
-import PageJsonLd from '@/components/PageJsonLd';
 import RightSidebar from '@/components/RightSidebar';
 import { PLACEHOLDER } from '@/lib/dummy-data';
-import { getCmsSpeakers, getConferenceData, toSpeakerPhoto, getCurrentEditionYear, toSlug } from '@/lib/cms';
-import { buildMetadata } from '@/lib/seo';
+import { getCmsSpeakers, toSpeakerPhoto, getCurrentEditionYear, toSlug } from '@/lib/cms';
 import Link from 'next/link';
-
-export async function generateMetadata(): Promise<Metadata> {
-  const conf = await getConferenceData().catch(() => null);
-  return buildMetadata({
-    title: 'Speakers',
-    description: 'Conference speaker presentation details.',
-    canonical: '/speakers-title',
-    schemaCode: conf?.schema_code,
-  });
-}
 
 interface Props {
   params?: Promise<{ year?: string; slug?: string }>;
@@ -60,9 +47,9 @@ export default async function SpeakersTitlePage({ params, searchParams }: Props)
   const speakerPhoto = hasData ? toSpeakerPhoto(cmsSpeaker.photo) : PLACEHOLDER.speaker;
   const speakerBio = hasData
     ? cmsSpeaker.biography
-    : "Dr. Wane has a PhD in Public Health Science as well as a master's degree from University of South Florida and is a Board-Certified Family Nurse Practitioner with undergraduate degrees in Nutrition and Public Health from Brooklyn College and Downstate Medical Center College of Public Health. After 32 years, Dr. Wane has retired from PHSC and now is focused on the role of Nurse Consultant. Functions as a SME and contributor to public health textbooks, continues to serve as an editorial board member and peer reviewer for several journal publications, member of Sigma Theta Tau Public Health Honor society and a CCNE site evaluator.";
+    : "Dr. Wane has a PhD in Nursing Science as well as a master's degree from University of South Florida and is a Board-Certified Family Nurse Practitioner with undergraduate degrees in Nutrition and Nursing from Brooklyn College and Downstate Medical Center College of Nursing. After 32 years, Dr. Wane has retired from PHSC and now is focused on the role of Nurse Consultant. Functions as a SME and contributor to nursing textbooks, continues to serve as an editorial board member and peer reviewer for several journal publications, member of Sigma Theta Tau Nursing Honor society and a CCNE site evaluator.";
   const presentationTitle = programEdition?.title || 'Charting in the clinical setting: SOAP, COWs, AI, and beyond!';
-  const presentationAbstract = programEdition?.abstract || "We will explore the transition of charting in the clinical setting focusing on pre technology (Narrative + SOAP), emerging technology (COWs) and future technology (AI) during this conversation. While the integrity of the chart (medical record) continues to be paramount in terms of legal terms, there has been a noticeable adaptive change in how charting is done in the clinical setting. In preparing nurses for their role in maintaining accurate documentation, public health education has assisted students in development of what one used to categorize as a \"nurse's note.\" And yet, with technology comes great responsibility in helping to maintain both the accuracy and integrity of documentation in the clinical setting. Like other changes in education ranging from the transition of no longer teaching cursive writing, the \"nurse's note\" has become part of the missing conversation in clinical practice. We will first focus on the historical aspect of the \"nurse's note,\" then using a timeline approach enter the present day and finally consider what the future will hold for the \"nurse's note\" in the 21st century and beyond.";
+  const presentationAbstract = programEdition?.abstract || "We will explore the transition of charting in the clinical setting focusing on pre technology (Narrative + SOAP), emerging technology (COWs) and future technology (AI) during this conversation. While the integrity of the chart (medical record) continues to be paramount in terms of legal terms, there has been a noticeable adaptive change in how charting is done in the clinical setting. In preparing nurses for their role in maintaining accurate documentation, nursing education has assisted students in development of what one used to categorize as a \"nurse's note.\" And yet, with technology comes great responsibility in helping to maintain both the accuracy and integrity of documentation in the clinical setting. Like other changes in education ranging from the transition of no longer teaching cursive writing, the \"nurse's note\" has become part of the missing conversation in clinical practice. We will first focus on the historical aspect of the \"nurse's note,\" then using a timeline approach enter the present day and finally consider what the future will hold for the \"nurse's note\" in the 21st century and beyond.";
   const profileHref = hasData ? `/speaker/${toSlug(cmsSpeaker.name)}` : '/speakers';
 
   return (
@@ -83,7 +70,7 @@ export default async function SpeakersTitlePage({ params, searchParams }: Props)
               <div className="speakers-box-lg">
                 <div className="top">
                   <div className="icon">
-                    <img alt={`Speaker at International Public Health Conference 2026 - ${speakerName}`} title={presentationTitle} src={speakerPhoto} className="img-responsive" />
+                    <img alt={`Speaker at Singapore Nursing Research Conference 2026 - ${speakerName}`} title={presentationTitle} src={speakerPhoto} className="img-responsive" />
                   </div>
                   <div className="titel">
                     <div className="name text-b-color"><Link href={profileHref} title={speakerName}>{speakerName}</Link></div>
@@ -125,7 +112,6 @@ export default async function SpeakersTitlePage({ params, searchParams }: Props)
           </div>
         </div>
       </section>
-      <PageJsonLd pathname="/speakers-title" title="Speakers" breadcrumbTitle="Speakers" />
     </>
   );
 }

@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'video-gallery',
     canonical: '/video-gallery',
     fallbackTitle: 'Video Gallery',
-    fallbackDescription: 'Watch videos from past Public Health Conferences — keynotes, highlights, and reviews.',
+    fallbackDescription: 'Watch videos from past Nursing Research Conferences — keynotes, highlights, and reviews.',
   });
 }
 

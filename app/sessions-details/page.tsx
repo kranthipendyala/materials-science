@@ -1,56 +1,33 @@
-import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import PageJsonLd from '@/components/PageJsonLd';
 import { getScientificSessions, getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug } from '@/lib/cms';
 import { sessions as dummySessions } from '@/lib/dummy-data';
-import { buildMetadata } from '@/lib/seo';
-
-export async function generateMetadata({ params, searchParams }: { params?: Promise<{ slug?: string }>; searchParams?: Promise<{ slug?: string }> }): Promise<Metadata> {
-  const [p, sp, sessions, conf] = await Promise.all([
-    params ? params : Promise.resolve({} as { slug?: string }),
-    searchParams ? searchParams : Promise.resolve({} as { slug?: string }),
-    getScientificSessions().catch(() => null),
-    getConferenceData().catch(() => null),
-  ]);
-  const targetSlug = p.slug || sp.slug;
-  const session = targetSlug
-    ? sessions?.sessions?.find((s) => s.page_url === targetSlug)
-    : sessions?.sessions?.find((s) => s.status === 1);
-  const canonical = targetSlug ? `/program/scientific-sessions/${targetSlug}` : '/sessions-details';
-  return buildMetadata({
-    title: session?.meta_title || session?.title || 'Scientific Session Details',
-    description: session?.meta_descr || session?.description?.replace(/<[^>]*>/g, '').slice(0, 160) || 'Detailed information about the scientific session.',
-    keywords: session?.meta_keywords,
-    canonical,
-    schemaCode: conf?.schema_code,
-  });
-}
 
 const subTopics = [
-  'Public Health Ethics',
-  'Public Health Management',
-  'Public Health Leadership',
-  'Innovations in Public Health Education',
+  'Nursing Ethics',
+  'Nursing Management',
+  'Nursing Leadership',
+  'Innovations in Nursing Education',
   'Evidence-Based Teaching and Learning',
   'Health Education',
 ];
 
 const tags = [
-  'Public Health Education Conferences',
-  'Public Health Education Conferences',
-  'Public Health Education Conferences',
-  'Public Health Education Conferences',
-  'Public Health Education Conferences',
-  'Public Health Education Conferences',
-  'Public Health Education Conferences',
-  'Public Health Education Conferences',
+  'Nursing Education Conferences',
+  'Nursing Education Conferences',
+  'Nursing Education Conferences',
+  'Nursing Education Conferences',
+  'Nursing Education Conferences',
+  'Nursing Education Conferences',
+  'Nursing Education Conferences',
+  'Nursing Education Conferences',
 ];
 
 const fallbackProgramItems = [
   {
     type: 'Keynote Presentation (In-Person)',
-    title: 'Public Health competence: Building the public health interactive field in BSN students',
+    title: 'Nursing competence: Building the nursing interactive field in BSN students',
     name: 'Patricia M Burrell',
     designation: 'Hawaii Pacific University, United States',
     profileHref: '#',
@@ -58,7 +35,7 @@ const fallbackProgramItems = [
   },
   {
     type: 'Keynote Presentation (In-Person)',
-    title: 'Public Health competence: Building the public health interactive field in BSN students',
+    title: 'Nursing competence: Building the nursing interactive field in BSN students',
     name: 'Patricia M Burrell',
     designation: 'Hawaii Pacific University, United States',
     profileHref: '#',
@@ -151,11 +128,11 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
   return (
     <>
       <PageBanner
-        title={currentSession?.title || 'Public Health Education'}
+        title={currentSession?.title || 'Nursing Education'}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Scientific Sessions', href: '/program/scientific-sessions' },
-          { label: currentSession?.title || 'Public Health Education' },
+          { label: currentSession?.title || 'Nursing Education' },
         ]}
       />
 
@@ -168,12 +145,12 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 <div className="row">
                   <div className="col-md-12">
                     <div className="">
-                      <div className="s-titel">{currentSession?.title || 'Public Health Education'}</div>
+                      <div className="s-titel">{currentSession?.title || 'Nursing Education'}</div>
                       {currentSession?.description ? (
                         <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: currentSession.description }} />
                       ) : (
                         <p>
-                          <a href="#">Public Health education</a> refers to the study and practice of public health as a profession. This encompasses functions and responsibilities in patient physical care, as well as a blend of disciplines that both accelerates and assists the patient&#39;s return to health.
+                          <a href="#">Nursing education</a> refers to the study and practice of nursing as a profession. This encompasses functions and responsibilities in patient physical care, as well as a blend of disciplines that both accelerates and assists the patient&#39;s return to health.
                         </p>
                       )}
                       <ul>
@@ -224,7 +201,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                                     {item.name}, <span className="designation">  {item.designation} </span>
                                   </h5>
                                   <div className="btn-group">
-                                    <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={`International Public Health Conference2026 - ${item.name}`} href={item.profileHref}>	View Profile </a>
+                                    <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={`Singapore Nursing Research Conference2026 - ${item.name}`} href={item.profileHref}>	View Profile </a>
                                     <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={item.name} href={item.abstractHref}> HTML </a>
                                   </div>
                                 </div>

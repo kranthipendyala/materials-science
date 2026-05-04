@@ -1,20 +1,7 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
-import PageJsonLd from '@/components/PageJsonLd';
-import { getConferenceData, getPastEvents, toS3Url } from '@/lib/cms';
+import { getPastEvents, toS3Url } from '@/lib/cms';
 import { PLACEHOLDER } from '@/lib/dummy-data';
-import { buildMetadata } from '@/lib/seo';
-
-export async function generateMetadata(): Promise<Metadata> {
-  const conf = await getConferenceData().catch(() => null);
-  return buildMetadata({
-    title: 'Gallery Detail',
-    description: 'Detailed photo gallery from the conference.',
-    canonical: '/gallery-detail',
-    schemaCode: conf?.schema_code,
-  });
-}
 
 const fallbackGalleryItems = [
   'A memorable group photo',
@@ -26,7 +13,7 @@ const fallbackGalleryItems = [
   'Networking session highlights',
   'Conference registration desk',
   'Poster presentation session',
-  'Panel discussion on public health innovation',
+  'Panel discussion on nursing innovation',
   'Awards ceremony highlights',
   'Closing ceremony group photo',
 ];
@@ -38,7 +25,7 @@ export default async function GalleryDetailPage() {
 
   const heading = event
     ? `${event.conference_short_name} ${event.conf_year} | ${event.city_name}`
-    : 'Public Health Conference 2025 | Singapore';
+    : 'Nursing Research Conference 2025 | Singapore';
   const subheading = event
     ? `${event.start_dt} - ${event.end_dt} | ${event.city_name}`
     : 'March 24-26, 2025 | Singapore';
@@ -68,7 +55,7 @@ export default async function GalleryDetailPage() {
               ? cmsGallery.map((item, index) => (
                   <div className="grid-item img-zoom" key={index}>
                     <a title={item.title || item.alttitle} data-lightbox="gallery-item" href={toS3Url(item.image)}>
-                      <img src={toS3Url(item.image)} alt="Public Health Conferences" />
+                      <img src={toS3Url(item.image)} alt="Nursing Research Conferences" />
                     </a>
                     <div className="gallery__info">
                       <h3>{item.title || item.alttitle} </h3>
@@ -78,7 +65,7 @@ export default async function GalleryDetailPage() {
               : fallbackGalleryItems.map((caption, index) => (
                   <div className="grid-item img-zoom" key={index}>
                     <a title={caption} data-lightbox="gallery-item" href={PLACEHOLDER.gallery}>
-                      <img src={PLACEHOLDER.gallery} alt="Public Health Conferences" />
+                      <img src={PLACEHOLDER.gallery} alt="Nursing Research Conferences" />
                     </a>
                     <div className="gallery__info">
                       <h3>{caption} </h3>
@@ -94,7 +81,6 @@ export default async function GalleryDetailPage() {
           </div>
         </div>
       </section>
-      <PageJsonLd pathname="/gallery-detail" title="Gallery Detail" breadcrumbTitle="Gallery Detail" parentBreadcrumb={{ name: 'Gallery', pathname: '/gallery' }} />
     </>
   );
 }

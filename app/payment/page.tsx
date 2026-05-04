@@ -1,19 +1,4 @@
-import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
-import PageJsonLd from '@/components/PageJsonLd';
-import { getConferenceData } from '@/lib/cms';
-import { buildMetadata } from '@/lib/seo';
-
-export async function generateMetadata(): Promise<Metadata> {
-  const conf = await getConferenceData().catch(() => null);
-  return buildMetadata({
-    title: 'Registration / Payment',
-    description: 'Complete your conference registration payment.',
-    canonical: '/payment',
-    robots: 'noindex, nofollow',
-    schemaCode: conf?.schema_code,
-  });
-}
 
 export default function PaymentPage() {
   return (
@@ -161,7 +146,6 @@ export default function PaymentPage() {
           </div>
         </div>
       </section>
-      <PageJsonLd pathname="/payment" title="Registration / Payment" breadcrumbTitle="Registration / Payment" />
     </>
   );
 }

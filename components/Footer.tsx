@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { getMenuData, getInformationPages, getConferenceData, toNavItems } from '@/lib/cms';
-import contactDetailsFallback from '@/data/contact_details.json';
 import LiveChat from './LiveChat';
 
 interface SocialIcon {
@@ -53,12 +52,9 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
     : [];
   const termsPage = infoPages?.terms_conditions;
   const privacyPage = infoPages?.privacy_policy;
-  const programEnquiryEmail =
-    confData?.contact_information?.program_enquiry?.email ||
-    contactDetailsFallback.program_enquiry.email;
-  const generalQueriesEmail =
-    confData?.contact_information?.general_queries?.email ||
-    contactDetailsFallback.general_queries.email;
+  const ci = confData?.contact_information;
+  const enquiryEmail = ci?.program_enquiry?.email || '';
+  const generalEmail = ci?.general_queries?.email || confData?.conference_email || '';
 
   return (
     <>
@@ -78,16 +74,12 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                       <br />
                       Chicago, IL 60606, USA
                     </div>
-                    {confData?.contact_phone && (
-                      <div className="org-call">
-                        <strong>Phone:</strong> {confData.contact_phone}
-                      </div>
-                    )}
-                    {confData?.whatsapp_number && (
-                      <div className="org-call">
-                        <strong>Whatsapp:</strong> {confData.whatsapp_number}
-                      </div>
-                    )}
+                    <div className="org-call">
+                      <strong>Phone:</strong> +1 (702) 988-2320
+                    </div>
+                    <div className="org-call">
+                      <strong>Whatsapp:</strong> +1 (434) 264-7183
+                    </div>
                   </div>
                 </div>
               </div>
@@ -103,23 +95,25 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                   </ul>
                 </div>
 
-                <div className="text-left">
-                  <h4 style={{ color: '#FFF' }} className="m-b-5">Mail Us At</h4>
-                  <ul className="list-icon">
-                    <li className="m-l-0 m-b-0">
-                      <b>General Queries:</b>{' '}
-                      <a href={`mailto:${generalQueriesEmail}`}>
-                        {generalQueriesEmail}
-                      </a>
-                    </li>
-                    <li className="m-l-0 m-b-0">
-                      <b>Program Enquiry:</b>{' '}
-                      <a href={`mailto:${programEnquiryEmail}`}>
-                        {programEnquiryEmail}
-                      </a>
-                    </li>
-                  </ul>
-                </div>
+                {(enquiryEmail || generalEmail) && (
+                  <div className="text-left">
+                    <h4 style={{ color: '#FFF' }} className="m-b-5">Mail Us At</h4>
+                    <ul className="list-icon">
+                      {enquiryEmail && (
+                        <li className="m-l-0 m-b-0">
+                          <b>For Enquiry:</b>{' '}
+                          <a href={`mailto:${enquiryEmail}`}>{enquiryEmail}</a>
+                        </li>
+                      )}
+                      {generalEmail && (
+                        <li className="m-l-0 m-b-0">
+                          <b>General Queries:</b>{' '}
+                          <a href={`mailto:${generalEmail}`}>{generalEmail}</a>
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               <div className="col-md-3 col-xs-12 follw-us">

@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'scientific-sessions',
     canonical: '/program/scientific-sessions',
     fallbackTitle: 'Scientific Sessions',
-    fallbackDescription: 'Explore the scientific sessions covered at the Public Health Conference.',
+    fallbackDescription: 'Explore the scientific sessions covered at the Nursing Research Conference.',
   });
 }
 

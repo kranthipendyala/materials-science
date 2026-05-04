@@ -14,10 +14,6 @@
 .DS_Store
 *.pem
 Thumbs.db
-*.zip
-
-# local dev runtime state (file-store fallback when Redis isn't available)
-/data/trying-submissions.json
 
 # debug
 npm-debug.log*

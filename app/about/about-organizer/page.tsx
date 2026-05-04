@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'about-organizer',
     canonical: '/about/about-organizer',
     fallbackTitle: 'About Organizer',
-    fallbackDescription: 'Learn about Magnus Group, the organizer of the Public Health Conference.',
+    fallbackDescription: 'Learn about Magnus Group, the organizer of the Nursing Research Conference.',
   });
 }
 
@@ -144,7 +144,7 @@ export default async function AboutOrganizer() {
             videos={
               videoItems.length > 0
                 ? videoItems.map((v) => ({ id: extractYouTubeId(v.video_id), title: v.title }))
-                : [{ id: '4-rvi49hklA', title: 'Public Health Conference 2025 | Singapore' }]
+                : [{ id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' }]
             }
           />
           <div className="text-center m-t-20">
@@ -175,7 +175,7 @@ export default async function AboutOrganizer() {
                   })
                 : ['2025', '2024', '2023'].map((year) => ({
                     year,
-                    title: `Public Health Conference ${year}`,
+                    title: `Nursing Research Conference ${year}`,
                     location: 'Singapore',
                     image: PLACEHOLDER.gallery,
                     href: '#',

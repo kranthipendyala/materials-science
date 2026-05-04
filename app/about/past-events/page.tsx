@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'past-events',
     canonical: '/about/past-events',
     fallbackTitle: 'Past Events',
-    fallbackDescription: 'Browse past editions of the Public Health Conference — books, programs, galleries, and speakers.',
+    fallbackDescription: 'Browse past editions of the Nursing Research Conference — books, programs, galleries, and speakers.',
   });
 }
 

@@ -1,5 +1,6 @@
 /* Video Gallery Page — nursing theme (#42328f) */
 
+/* Reset global margins inside video-group (style.css sets large margins on p, h1-h6, etc.) */
 .video-group h1, .video-group h2, .video-group h3, .video-group h4, .video-group h5, .video-group h6,
 .video-group p, .video-group ul, .video-group ol {
   margin: 0;
@@ -17,7 +18,7 @@
 
 .video-group {
   margin-bottom: 32px;
-  padding: 0;
+  padding: 0; /* override global section { padding: 80px 0 } */
   background: #fff;
   border: 1px solid #ece9f7;
   border-radius: 12px;

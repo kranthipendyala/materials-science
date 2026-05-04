@@ -6,12 +6,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     pageUrl: 'home',
     canonical: '/',
-    fallbackTitle: 'Public Health Conferences 2026 | International Public Health Conference',
-    fallbackDescription: 'Public Health Conferences 2026 is a leading Public Health conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore and virtually.',
-    fallbackKeywords: 'Public Health Conferences 2026, Public Health Conferences, Public Health Congress, Singapore Public Health Conference',
+    fallbackTitle: 'Nursing Conferences 2026 | Singapore Nursing Research Conference',
+    fallbackDescription: 'Nursing Conferences 2026 is a leading Nursing conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore and virtually.',
+    fallbackKeywords: 'Nursing Conferences 2026, Nursing Research Conferences, Nursing Congress, Singapore Nursing Conference',
   });
 }
-import { getConferenceData, getCmsSpeakers, getScientificSessions, getPastEvents, getInformationPages, getEditions, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug, toRelativePath } from '@/lib/cms';
+import { getConferenceData, getCmsSpeakers, getScientificSessions, getPastEvents, getInformationPages, getEditions, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug, toRelativePath, CMS_CONF_PC_ID } from '@/lib/cms';
 import SignUpForm from '@/components/SignUpForm';
 import PastConferences from '@/components/PastConferences';
 import ScheduleTabs from '@/components/ScheduleTabs';
@@ -32,10 +32,10 @@ export default async function HomePage() {
   ]);
 
   const latest = confData?.conferences?.find(c => c.is_latest);
-  const pcId = confData?.pc_id ?? 226;
+  const pcId = confData?.pc_id ?? CMS_CONF_PC_ID;
   const conferenceId = latest?.conference_id ?? 0;
 
-  // --- Speakers (CURRENT edition, home_display=1) ---
+  // --- Speakers (CURRENT edition, home_display=1; hide unless >6) ---
   const latestYear = latest?.conf_year;
   const currentEditionSpeakers = speakersData?.speakers
     ?.filter(s => s.is_speaker === true && s.speaker_editions?.some(
@@ -111,7 +111,7 @@ export default async function HomePage() {
   }
 
   // --- About section (from editions API) ---
-  const shortname = confData?.shortname ?? 'Public Health';
+  const shortname = confData?.shortname ?? 'Nursing';
   const confYear = latest?.conf_year ?? '2026';
   const eventMode = latest?.event_mode ?? 'Hybrid Event';
   const aboutHeading = `About ${shortname.toUpperCase()} ${confYear} | ${eventMode.toUpperCase()}`;
@@ -246,8 +246,10 @@ export default async function HomePage() {
   const totalPastCountries = pastCountries.size;
   const totalPastUniversities = pastAffiliations.size;
 
-  // --- Photo gallery from past events ---
-  const galleryEvents = pastConfs?.filter(pe => pe.gallery_link || (pe.gallery && pe.gallery.length > 0)) ?? [];
+  // --- Photo gallery from past events (matches /gallery overview page) ---
+  const galleryEvents = pastConfs?.filter(
+    pe => pe.status === 1 && pe.gallery && pe.gallery.length > 0
+  ) ?? [];
 
   // --- Flash links (home page only) ---
   const flashLinks = confData?.common_links?.flash?.filter(l => l.status === 1 && l.home_display === 1) ?? [];
@@ -272,7 +274,7 @@ export default async function HomePage() {
                 <div className="owl-bg-img" key={i}>
                   <img
                     src={url}
-                    alt="Public Health Conferences 2026"
+                    alt="Nursing Research Conferences 2026"
                     className="img-responsive"
                   />
                 </div>
@@ -330,11 +332,11 @@ export default async function HomePage() {
               ) : (
                 <>
                   <p style={{ textAlign: 'justify' }}>
-                    We are pleased to invite you to the <strong>6th Edition of Singapore Public Health Research
+                    We are pleased to invite you to the <strong>6th Edition of Singapore Nursing Research
                     Conference</strong>, set to take place from <strong>March 19-21, 2026</strong>, in{' '}
                     <strong>Singapore</strong> and <strong>Virtually</strong>. Focused on the theme{' '}
-                    <strong><em>&ldquo;Public Health Without Borders: Innovation, Collaboration, and Holistic
-                    Care&rdquo;</em></strong>, this conference will provide a global stage for public health
+                    <strong><em>&ldquo;Nursing Without Borders: Innovation, Collaboration, and Holistic
+                    Care&rdquo;</em></strong>, this conference will provide a global stage for nursing
                     professionals to explore new developments, share research, and engage in meaningful
                     conversations that advance healthcare and patient outcomes.
                   </p>
@@ -345,8 +347,8 @@ export default async function HomePage() {
                   </p>
                   <p style={{ textAlign: 'justify' }}>
                     Sessions will cover a broad spectrum of topics, including community and home health
-                    public health, intensive and critical care, occupational health public health, public health education,
-                    public health informatics and the integration of artificial intelligence in public health
+                    nursing, intensive and critical care, occupational health nursing, nursing education,
+                    nursing informatics and the integration of artificial intelligence in nursing
                     practice.
                   </p>
                 </>
@@ -398,7 +400,7 @@ export default async function HomePage() {
       </section>
 
       {/* Scientific Committee Members */}
-      {committeeList.length > 0 && (
+      {committeeList.length > 4 && (
         <section className="p-t-0 p-b-0">
           <div className="container p-t-20 p-b-20">
             <div className="heading whiteBg_heading m-b-20">
@@ -431,7 +433,7 @@ export default async function HomePage() {
       )}
 
       {/* SPEAKERS */}
-      {speakersList.length > 0 && (
+      {speakersList.length > 6 && (
         <section id="section4" className="p-t-20 m-t-20 background-grey">
           <div className="container">
             <div className="heading m-b-20">
@@ -532,7 +534,7 @@ export default async function HomePage() {
                       </div>
                     ))
                   ) : (
-                    ['IPHC 2025', 'IPHC 2024', 'IPHC 2023', 'IPHC 2022', 'IPHC 2021'].map(
+                    ['NURSING 2025', 'NURSING 2024', 'NURSING 2023', 'NURSING 2022', 'NURSING 2021'].map(
                       (conf, i) => (
                         <div key={i} className="past-info-row">
                           <div className="title">
@@ -628,11 +630,11 @@ export default async function HomePage() {
             videos={
               videoItems.length > 0
                 ? videoItems.map((v) => ({ id: extractYouTubeId(v.video_id), title: v.title }))
-                : [{ id: '4-rvi49hklA', title: 'Public Health Conference 2025 | Singapore' }]
+                : [{ id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' }]
             }
           />
           <div className="text-center m-t-20">
-            <a href="/video-gallery" className="btn btn-outline-theme btn-sm" style={{ borderColor: '#fff', color: '#fff' }}>MORE CONFERENCE REVIEWS</a>
+            <a href="/video-gallery" className="btn btn-outline-theme" style={{ borderColor: '#fff', color: '#fff' }}>MORE CONFERENCE REVIEWS</a>
           </div>
         </div>
       </section>
@@ -647,28 +649,28 @@ export default async function HomePage() {
             albums={
               galleryEvents.length > 0
                 ? galleryEvents.map((pe) => {
-                    const cover = pe.gallery?.find((g) => g.home_image === 1)?.image || pe.gallery?.[0]?.image;
+                    const cover =
+                      pe.gallery.find((g) => g.mark_banner === 1) ??
+                      pe.gallery.find((g) => g.home_display === 1) ??
+                      pe.gallery[0];
                     return {
                       year: String(pe.conf_year),
                       title: pe.conference_short_name,
-                      location: pe.city_name,
-                      image: cover ? toS3Url(cover) : PLACEHOLDER.gallery,
+                      location: Array.from(new Set([pe.city_name, pe.country_name].filter(Boolean))).join(', '),
+                      image: toS3Url(cover.image),
                       href: pe.gallery_link || `/gallery/${pe.conf_year}`,
-                      photoCount: pe.gallery?.length,
+                      photoCount: pe.gallery.length,
                     };
                   })
                 : ['2025', '2024', '2023'].map((year) => ({
                     year,
-                    title: `Public Health Conference ${year}`,
+                    title: `Nursing Research Conference ${year}`,
                     location: 'Singapore',
                     image: PLACEHOLDER.gallery,
                     href: '#',
                   }))
             }
           />
-          <div className="text-center m-t-20">
-            <a href="/gallery" className="btn btn-outline-theme btn-sm" style={{ borderColor: '#fff', color: '#fff' }}>MORE GALLERY</a>
-          </div>
         </div>
       </section>
 

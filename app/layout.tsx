@@ -4,7 +4,6 @@ import ScriptLoader from '@/components/ScriptLoader';
 import RouteChangeHandler from '@/components/RouteChangeHandler';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { getConferenceData, getMenuData, toS3Url, toNavItems } from '@/lib/cms';
-import contactDetailsFallback from '@/data/contact_details.json';
 import { site } from '@/content/site';
 import type { Metadata, Viewport } from 'next';
 
@@ -97,14 +96,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const headerCity = latest?.city_name?.trim() || '';
   const headerDateLine = [headerDateRange, headerCity].filter(Boolean).join(' | ');
   const headerFullTitle = [headerPrefix, headerTitle].filter(Boolean).join(' ');
-  const headerContactEmail =
-    confData?.contact_information?.general_queries?.email ||
-    contactDetailsFallback.general_queries.email;
-  const headerContactPhone = confData?.contact_phone || '';
-  const headerWhatsapp = confData?.whatsapp_number || '';
-  const headerEventMode = latest?.event_mode || '';
-  const headerEventCity = latest?.city_name || '';
-  const headerVenue = latest?.venue;
+  const ci = confData?.contact_information;
+  const headerEmail = ci?.general_queries?.email || confData?.conference_email || '';
+  const headerPhone = ci?.general_queries?.phone || confData?.contact_phone || '';
+  const headerWhatsapp = ci?.program_enquiry?.whatsapp || confData?.whatsapp_number || '';
 
   return (
     <html lang="en">
@@ -127,7 +122,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="/css/videos_gallery.css" rel="stylesheet" />
         <script src="/js/jquery.js" />
       </head>
-      <body className="no-page-loader" suppressHydrationWarning>
+      <body className="no-page-loader">
         <div id="wrapper">
           <Header
             logoUrl={logoUrl}
@@ -136,12 +131,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             title={headerTitle}
             dateLine={headerDateLine}
             fullTitle={headerFullTitle}
-            contactEmail={headerContactEmail}
-            contactPhone={headerContactPhone}
-            whatsappNumber={headerWhatsapp}
-            eventMode={headerEventMode}
-            eventCity={headerEventCity}
-            venue={headerVenue}
+            email={headerEmail}
+            phone={headerPhone}
+            whatsapp={headerWhatsapp}
           />
           {children}
           <Footer footerLogoUrl={footerLogoUrl} socialIcons={socialIcons} />

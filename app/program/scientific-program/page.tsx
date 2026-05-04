@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     canonical: '/program/scientific-program',
     fallbackTitle: 'Scientific Program',
     fallbackDescription:
-      'Browse scientific programs across all editions of the Public Health Conference.',
+      'Browse scientific programs across all editions of the Nursing Research Conference.',
   });
 }
 
@@ -59,7 +59,7 @@ export default async function ScientificProgramPage() {
         ]}
       />
 
-      <div className="container m-t-70">
+      <div className="container m-t_70">
         <main className="gallery-grid edition-grid" id="program-editions">
           {editions.map((edition, i) => (
             <Link

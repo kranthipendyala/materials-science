@@ -1,1 +1,1 @@
-export { default, generateMetadata } from '../../speakers-profile/page';
+export { default } from '../../speakers-profile/page';

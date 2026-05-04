@@ -5,7 +5,7 @@
 
 export const site = {
   /** Display name shown in headers, footers, and metadata */
-  siteName: "Public Health Conferences 2026",
+  siteName: "Nursing Conferences 2026",
 
   /** Short acronym used in breadcrumbs and year labels (e.g. "IDC", "ICML") */
   acronym: "NURS",
@@ -17,13 +17,13 @@ export const site = {
   tagline: "Share \u2022 Collaborate \u2022 Innovate",
 
   /** Full conference title used in hero banner and metadata */
-  conferenceTitle: "International Conference on\nPublic Health",
+  conferenceTitle: "International Conference on\nNursing Research",
 
   /** Discipline / topic label shown in banner highlight */
-  disciplineHighlight: "Public Health Research",
+  disciplineHighlight: "Nursing Research",
 
   /** Conference theme (shown in About section) */
-  theme: "Advancing Public Health: Bridging Research and Practice",
+  theme: "Advancing Nursing: Bridging Research and Practice",
 
   /** Event format label */
   eventFormat: "Hybrid Event",
@@ -76,10 +76,10 @@ export const site = {
 
   /** Default SEO fields */
   seo: {
-    title: "Public Health Conferences 2026 | International Public Health Conference",
-    description: "Public Health Conferences 2026 is the largest Public Health conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore.",
-    keywords: "Public Health Conferences 2026, Public Health Conferences, Public Health Congress, Singapore Public Health Conference",
-    ogSiteName: "Public Health Conferences 2026",
+    title: "Nursing Conferences 2026 | Singapore Nursing Research Conference",
+    description: "Nursing Conferences 2026 is the largest Nursing conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore.",
+    keywords: "Nursing Conferences 2026, Nursing Research Conferences, Nursing Congress, Singapore Nursing Conference",
+    ogSiteName: "Nursing Conferences 2026",
     /** Default OG image URL (1200×628). Override per-page via buildMetadata({ ogImage }) */
     ogImage: "",
     /** Twitter handle e.g. "@myconf" */

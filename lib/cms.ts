@@ -7,6 +7,9 @@ const CMS_CONF = /^pc_/i.test(_CMS_CONF_RAW) ? _CMS_CONF_RAW : `pc_${_CMS_CONF_R
 /** Numeric conference ID (strip "pc_" prefix) — used for endpoints like /past-events/1 */
 const CMS_CONF_ID = CMS_CONF.replace(/^pc_/, "");
 
+/** Numeric form of the configured conference ID (e.g. "pc_228" → 228). 0 if unparsable. */
+export const CMS_CONF_PC_ID = parseInt(CMS_CONF_ID, 10) || 0;
+
 // --- Token cache (in-memory, survives across requests in the same process) ---
 let cachedToken: string | null = null;
 let tokenExpiresAt = 0;

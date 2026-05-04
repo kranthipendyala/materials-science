@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [confName, conf] = await Promise.all([getConfShortName(year).catch(() => site.siteName), getConferenceData().catch(() => null)]);
   return buildMetadata({
     title: `${year} Gallery | Photo Gallery | ${confName}`,
-    description: `Photo gallery from the ${year} edition of the Public Health Conference.`,
+    description: `Photo gallery from the ${year} edition of the Nursing Research Conference.`,
     canonical: `/gallery/${year}`,
     schemaCode: conf?.schema_code,
   });

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import PageBanner from "@/components/PageBanner";
-import PageJsonLd from "@/components/PageJsonLd";
 import PayPalCaptureClient from "@/components/PayPalCaptureClient";
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/content/site";
@@ -33,7 +32,6 @@ export default async function PayPalReturnPage() {
           <PayPalCaptureClient />
         </div>
       </section>
-      <PageJsonLd pathname="/register/payment/paypal-return" title="Processing Payment" breadcrumbTitle="Processing Payment" parentBreadcrumb={{ name: 'Registration', pathname: '/register' }} />
     </>
   );
 }

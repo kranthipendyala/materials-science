@@ -1,19 +1,6 @@
-import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
-import PageJsonLd from '@/components/PageJsonLd';
-import { getConferenceData, getPastEvents, toS3Url } from '@/lib/cms';
+import { getPastEvents, toS3Url } from '@/lib/cms';
 import { PLACEHOLDER } from '@/lib/dummy-data';
-import { buildMetadata } from '@/lib/seo';
-
-export async function generateMetadata(): Promise<Metadata> {
-  const conf = await getConferenceData().catch(() => null);
-  return buildMetadata({
-    title: 'Gallery 2025',
-    description: 'Photo gallery from the 2025 edition of the conference.',
-    canonical: '/gallery-2025',
-    schemaCode: conf?.schema_code,
-  });
-}
 
 const fallbackGalleryItems = [
   'A memorable group photo',
@@ -31,7 +18,7 @@ export default async function Gallery2025() {
 
   const bannerTitle = event
     ? `${event.conference_short_name} ${event.conf_year} | ${event.city_name}`
-    : 'Public Health Conference 2025 | Singapore';
+    : 'Nursing Research Conference 2025 | Singapore';
 
   return (
     <>
@@ -65,7 +52,7 @@ export default async function Gallery2025() {
               ? cmsGallery.map((item, index) => (
                   <div className="grid-item img-zoom" key={index}>
                     <a title={item.title || item.alttitle} data-lightbox="gallery-item" href={toS3Url(item.image)}>
-                      <img src={toS3Url(item.image)} alt="Public Health Conferences" />
+                      <img src={toS3Url(item.image)} alt="Nursing Research Conferences" />
                     </a>
                     <div className="gallery__info">
                       <h3>{item.title || item.alttitle} </h3>
@@ -75,7 +62,7 @@ export default async function Gallery2025() {
               : fallbackGalleryItems.map((caption, index) => (
                   <div className="grid-item img-zoom" key={index}>
                     <a title={caption} data-lightbox="gallery-item" href={PLACEHOLDER.gallery}>
-                      <img src={PLACEHOLDER.gallery} alt="Public Health Conferences" />
+                      <img src={PLACEHOLDER.gallery} alt="Nursing Research Conferences" />
                     </a>
                     <div className="gallery__info">
                       <h3>{caption} </h3>
@@ -97,7 +84,6 @@ export default async function Gallery2025() {
           </div>
         </div>
       </section>
-      <PageJsonLd pathname="/gallery-2025" title="Gallery 2025" breadcrumbTitle="Gallery 2025" parentBreadcrumb={{ name: 'Gallery', pathname: '/gallery' }} />
     </>
   );
 }

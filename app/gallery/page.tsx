@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'gallery',
     canonical: '/gallery',
     fallbackTitle: 'Photo Gallery',
-    fallbackDescription: 'Browse photo galleries from past editions of the Public Health Conference.',
+    fallbackDescription: 'Browse photo galleries from past editions of the Nursing Research Conference.',
   });
 }
 
@@ -48,7 +48,7 @@ export default async function GalleryPage() {
         ]}
       />
 
-      <div className="container m-t-30 m-b-50">
+      <div className="container m-t_70">
         <main className="gallery-grid" id="gallery">
           {albums.map((album, i) => (
             <Link

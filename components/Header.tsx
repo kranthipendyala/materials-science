@@ -14,13 +14,6 @@ const buttonItems = [
 // Menu items to exclude from main nav (they appear as buttons)
 const BUTTON_NAMES = new Set(['Submit Abstract', 'Register']);
 
-interface VenueInfo {
-  name?: string;
-  street_address?: string;
-  city_postal_code?: string;
-  address_locality?: string;
-}
-
 interface HeaderProps {
   logoUrl?: string;
   navItems?: NavItem[] | null;
@@ -28,47 +21,24 @@ interface HeaderProps {
   title?: string;
   dateLine?: string;
   fullTitle?: string;
-  contactEmail?: string;
-  contactPhone?: string;
-  whatsappNumber?: string;
-  eventMode?: string;
-  eventCity?: string;
-  venue?: VenueInfo;
+  email?: string;
+  phone?: string;
+  whatsapp?: string;
 }
 
-export default function Header({
-  logoUrl,
-  navItems,
-  prefix,
-  title,
-  dateLine,
-  fullTitle,
-  contactEmail,
-  contactPhone,
-  whatsappNumber,
-  eventMode,
-  eventCity,
-  venue,
-}: HeaderProps) {
+export default function Header({ logoUrl, navItems, prefix, title, dateLine, fullTitle, email, phone, whatsapp }: HeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const items = (navItems ?? []).filter(item => !BUTTON_NAMES.has(item.label));
 
-  const eventModeLabel = (eventMode || 'HYBRID EVENT').toUpperCase();
-  const venueLine1 = venue?.name?.trim();
-  const venueLine2 = [
-    venue?.street_address?.trim(),
-    [venue?.address_locality?.trim(), venue?.city_postal_code?.trim()].filter(Boolean).join(' '),
-  ].filter(Boolean).join(', ');
-
   return (
     <>
       <div className="container-fluid hybrid-text">
         <div>
-          <span style={{ color: '#fbbc05' }}>{eventModeLabel}:</span> You can
+          <span style={{ color: '#fbbc05' }}>HYBRID EVENT:</span> You can
           participate in person at{' '}
-          <span style={{ color: '#fbbc05' }}>{eventCity || 'the Venue'} or Virtually</span> from
+          <span style={{ color: '#fbbc05' }}>Singapore or Virtually</span> from
           your home or work.
         </div>
       </div>
@@ -76,12 +46,12 @@ export default function Header({
       <section className="p-b-0 p-t-0 top-header">
         <div className="container m-b-20 p-0">
           <div className="row">
-            <div className="col-md-4 col-sm-5 col-xs-12 p-t-20">
-              <Link href="/" className="logo-text" title={fullTitle || 'Conference Home'}>
+            <div className="col-md-3 col-sm-5 col-xs-12 p-t-20">
+              <Link href="/" className="logo-text" title={fullTitle || '6th Edition of Singapore Nursing Research Conference'}>
                 <img
                   src={logoUrl || "/images/logo-placeholder.svg"}
                   className="img-responsive top-logo"
-                  alt={fullTitle || 'Conference Logo'}
+                  alt={fullTitle || '6th Edition of Singapore Nursing Research Conference'}
                 />
               </Link>
             </div>
@@ -92,41 +62,48 @@ export default function Header({
               {dateLine && <h4 className="m-0">{dateLine}</h4>}
             </div>
 
+            <div className="col-md-1 col-xs-12 p-t-20 text-center hidden-xs">
+              <Link href="/cpd-accreditation" title="CPD Accreditation">
+                <img
+                  src="/images/accreditation-placeholder.svg"
+                  className="img-responsive"
+                  alt="CPD Accredited"
+                />
+              </Link>
+            </div>
+
             <div className="col-md-4 col-xs-12 p-t-30 p-l-20 hidden-xs">
-              {(venueLine1 || venueLine2) && (
-                <div className="top-address-contact">
-                  <div className="top-content">
-                    <div className="pull-left">
-                      <i className="fa fa-map-marker" aria-hidden="true"></i>
-                    </div>
-                    <div className="pull-left">
-                      {venueLine1}
-                      {venueLine1 && venueLine2 && <br />}
-                      {venueLine2}
-                    </div>
+              <div className="top-address-contact">
+                <div className="top-content">
+                  <div className="pull-left">
+                    <i className="fa fa-map-marker" aria-hidden="true"></i>
+                  </div>
+                  <div className="pull-left">
+                    Village Hotel Changi
+                    <br />1 Netheravon Rd, Singapore 508502
                   </div>
                 </div>
-              )}
-              {(contactPhone || whatsappNumber) && (
+              </div>
+              {(phone || whatsapp) && (
                 <div className="top-address-contact">
                   <div className="top-content">
                     <div className="pull-left">
                       <i className="fa fa-phone" aria-hidden="true"></i>
                     </div>
                     <div className="pull-left">
-                      {contactPhone && <>Phone: {contactPhone}{whatsappNumber && ','}</>}
-                      {contactPhone && whatsappNumber && <br />}
-                      {whatsappNumber && <>Whatsapp: {whatsappNumber}</>}
+                      {phone && <>Phone: {phone}{whatsapp ? ',' : ''}</>}
+                      {phone && whatsapp && <br />}
+                      {whatsapp && <>Whatsapp: {whatsapp}</>}
                     </div>
                   </div>
                 </div>
               )}
-              {contactEmail && (
+              {email && (
                 <div className="top-address-contact">
                   <div className="top-content">
-                    <a href={`mailto:${contactEmail}`} className="external">
+                    <a href={`mailto:${email}`} className="external">
                       <i className="fa fa-envelope-o" aria-hidden="true"></i>
-                      {contactEmail}
+                      {email}
                     </a>
                   </div>
                 </div>

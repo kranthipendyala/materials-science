@@ -217,30 +217,15 @@ border-radius: 4px; font-size: 12px; cursor: pointer; }
 /** google translater end **/
 
 
-.col-container-members{display: flex; flex-wrap: wrap; /* equal height of the children */}
+.col-container-members{display: flex; /* equal height of the children */}
 .col-members {
   flex: 1; /* additionally, equal width */
    padding:1px;
   margin:10px;
       /*border: 1px solid #c4c4c4;*/
-
+  
  background:#42328f;
 }
-
-/* Scientific committee year page: cards mirror diabetes reference (themed border, uniform photo, equal height) */
-.SCMembers_all .col-members { background: transparent !important; padding: 0 !important; margin: 8px !important; }
-.SCMembers_all .home-sc .team-member { background: #fff !important; border: 1px solid #42328f !important; border-radius: 4px !important; height: 100% !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; transition: box-shadow .2s ease !important; }
-.SCMembers_all .home-sc .team-member:hover { box-shadow: 0 4px 16px rgba(66, 50, 143, 0.25) !important; }
-.SCMembers_all .home-sc .team-image { width: 100% !important; }
-.SCMembers_all .home-sc .team-image img { width: 100% !important; height: 220px !important; object-fit: cover !important; display: block !important; }
-.SCMembers_all .home-sc .team-desc { flex: 1 !important; display: flex !important; flex-direction: column !important; padding: 12px 10px !important; }
-.SCMembers_all .home-sc .team-desc > h3 { margin: 0 0 6px !important; }
-.SCMembers_all .home-sc .team-desc > h3,
-.SCMembers_all .home-sc .team-desc > h3 a { color: #42328f !important; font-size: 15px !important; font-weight: 600 !important; }
-.SCMembers_all .home-sc .team-desc > h3 a:hover { color: #ff6410 !important; }
-.SCMembers_all .home-sc .team-desc > span { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px !important; margin-bottom: 10px !important; color: #333 !important; font-size: 13px !important; line-height: 18px !important; }
-.SCMembers_all .home-sc .team-desc > div.m-t-20 { margin-top: auto !important; padding: 8px 0 0 !important; text-align: center !important; display: block !important; width: 100% !important; }
-.SCMembers_all .home-sc .team-desc > div.m-t-20 .btn { display: inline-block !important; width: auto !important; min-width: 0 !important; padding: 6px 18px !important; font-size: 12px !important; line-height: 16px !important; font-weight: 500 !important; text-transform: none !important; border-width: 1px !important; margin: 0 auto !important; float: none !important; }
 
 
 
@@ -1072,9 +1057,7 @@ display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overf
 .speakers-box-lg .text > p:empty{display: none;}
 .speakers-box-lg .text > p:blank {display: none;}
 
-.speakers-box-lg .text .lead{display:block;}
-.program-title-wrap{font-size:18px; font-style:italic;}
-.program-title-wrap h1{font-size:18px; font-style:italic; display:inline;}
+.speakers-box-lg .text .lead{display:none;}
 .speakers-box-lg .text h4{margin-bottom:0px;}
 .speakers-box-lg .text:nth-child(3) {
  margin-top:30px
@@ -1084,7 +1067,7 @@ display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overf
 .speakers-box{background:#FFF;border:solid 1px #dddddb;padding:8px;margin:0 0px 20px 0px;display:inline-block;width:100%;}
 .speakers-box:hover{box-shadow:0 0 10px #000;}
 .speakers-box .top{position:relative;}
-.speakers-box .text{display:block;margin-top:20px;}
+.speakers-box .text{display:block;margin-top:60px;}
 .speakers-box .text p{color:#222;font-size:14px;}
 .speakers-box .icon{width:25%;float:left; margin-bottom:0px;}
 .speakers-box .icon img { overflow: hidden;width:100%;}

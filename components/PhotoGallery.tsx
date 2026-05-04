@@ -72,7 +72,9 @@ export default function PhotoGallery({ albums }: PhotoGalleryProps) {
                 <img
                   src={album.image}
                   alt={album.title}
-                  className="album-image img-responsive"
+                  className="album-image"
+                  width={640}
+                  height={180}
                   loading={i < 3 ? "eager" : "lazy"}
                 />
                 <div className="album-overlay"></div>
@@ -80,9 +82,6 @@ export default function PhotoGallery({ albums }: PhotoGalleryProps) {
                 <div className="album-info">
                   <h3 className="album-title">{album.title}</h3>
                   {album.location && <p className="album-location">{album.location}</p>}
-                  {typeof album.photoCount === "number" && (
-                    <div className="album-stats">{album.photoCount} photos</div>
-                  )}
                 </div>
               </div>
             </a>

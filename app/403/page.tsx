@@ -1,16 +1,13 @@
 import { getConferenceData } from "@/lib/cms";
 import { site } from "@/content/site";
 import { buildMetadata } from "@/lib/seo";
-import PageJsonLd from "@/components/PageJsonLd";
 
 export async function generateMetadata() {
-  const conf = await getConferenceData().catch(() => null);
   return buildMetadata({
     title: "403 - Access Denied",
     description: "You do not have permission to access this page.",
     canonical: "/403",
     robots: "noindex, nofollow",
-    schemaCode: conf?.schema_code,
   });
 }
 
@@ -84,7 +81,6 @@ export default async function ForbiddenPage() {
           You do not have permission to access this page.
         </p>
       </section>
-      <PageJsonLd pathname="/403" title="403 - Access Denied" breadcrumbTitle="Access Denied" />
     </>
   );
 }
