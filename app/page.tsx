@@ -671,6 +671,9 @@ export default async function HomePage() {
                   }))
             }
           />
+          <div className="text-center m-t-20">
+            <a href="/gallery" className="btn btn-outline-theme" style={{ borderColor: '#fff', color: '#fff' }}>VIEW GALLERY</a>
+          </div>
         </div>
       </section>
 

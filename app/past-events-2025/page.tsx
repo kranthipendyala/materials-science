@@ -66,16 +66,6 @@ export default async function PastEvents2025Page({ params }: Props) {
   const cityName = event?.city_name || 'Singapore';
   const overview = event?.short_descr || event?.past_descr || event?.overview || 'The <strong>5th Edition of\u00a0Singapore Nursing Research Conference</strong> was successfully held as a hybrid event from <strong>March 24-26, 2025</strong>. This flexible format, blending in-person and virtual participation, enabled us to connect with a global audience. The conference brought together healthcare professionals worldwide to share research, exchange ideas, and collaborate on enhancing nursing practices and patient care. It played a vital role in advancing the nursing profession, identifying knowledge gaps, and promoting evidence-based strategies to elevate care quality.';
 
-  // Speakers
-  const cmsSpeakers = (event?.speakers ?? []).map((s) => ({
-    name: s.name,
-    institution: `${s.affiliation}, ${s.country}`,
-    photo: toSpeakerPhoto(s.photo),
-  }));
-  const speakersList = cmsSpeakers.length > 0
-    ? cmsSpeakers
-    : dummySpeakers.slice(0, 8).map((s) => ({ ...s, photo: PLACEHOLDER.speaker }));
-
   // Committee
   const cmsCommittee = (event?.committee ?? []).map((c) => ({
     name: c.name,
@@ -87,35 +77,57 @@ export default async function PastEvents2025Page({ params }: Props) {
     ? cmsCommittee
     : committeeMembers.slice(0, 5).map((m) => ({ ...m, photo: PLACEHOLDER.speaker }));
 
-  // Program
-  const cmsProgram = (event?.program ?? []).map((p) => ({
-    type: p.presentation || 'Presentation',
-    title: p.title || '',
-    name: p.name,
-    designation: `${p.affiliation}, ${p.country}`,
-  }));
+  // Speakers — exclude anyone already shown in the committee list
+  const committeeSpeakerIds = new Set((event?.committee ?? []).map((c) => c.speaker_id));
+  const cmsSpeakers = (event?.speakers ?? [])
+    .filter((s) => !committeeSpeakerIds.has(s.speaker_id))
+    .map((s) => ({
+      name: s.name,
+      institution: `${s.affiliation}, ${s.country}`,
+      photo: toSpeakerPhoto(s.photo),
+    }));
+  const speakersList = cmsSpeakers.length > 0
+    ? cmsSpeakers
+    : dummySpeakers.slice(0, 8).map((s) => ({ ...s, photo: PLACEHOLDER.speaker }));
+
+  // Program — only active entries
+  const cmsProgram = (event?.program ?? [])
+    .filter((p) => p.status === 1)
+    .map((p) => ({
+      type: p.presentation || 'Presentation',
+      title: p.title || '',
+      name: p.name,
+      designation: `${p.affiliation}, ${p.country}`,
+    }));
   const scientificProgram = cmsProgram.length > 0 ? cmsProgram : fallbackScientificProgram;
 
   const pageYear = event?.conf_year || requestedYear || '2025';
 
-  // Gallery sidebar links from past events (dedupe by year, skip current edition)
+  // Gallery sidebar links — every active edition with at least one active gallery photo
+  // (matches /gallery index filter so links never point to a 404'd year)
   const seenYears = new Set<string>();
   const pastGalleries = useCms && pastEvents && pastEvents.length > 0
     ? pastEvents
         .filter((e) => {
-          if (e.conf_year === pageYear) return false;
+          if (e.status !== 1) return false;
+          const activePhotos = (e.gallery ?? []).filter((g) => g.status === 1);
+          if (activePhotos.length === 0) return false;
           if (seenYears.has(e.conf_year)) return false;
           seenYears.add(e.conf_year);
           return true;
         })
-        .slice(0, 3)
         .map((e) => {
           const shortName = e.conference_short_name || 'Nursing Research Conference';
           const label = shortName.includes(e.conf_year) ? shortName : `${shortName} ${e.conf_year}`;
+          const activePhotos = e.gallery.filter((g) => g.status === 1);
+          const cover =
+            activePhotos.find((g) => g.mark_banner === 1) ??
+            activePhotos.find((g) => g.home_display === 1) ??
+            activePhotos[0];
           return {
             title: `${label} | ${e.city_name}`,
             href: `/gallery/${e.conf_year}`,
-            image: e.gallery.length > 0 ? toS3Url(e.gallery[0].image) : PLACEHOLDER.gallery,
+            image: toS3Url(cover.image),
           };
         })
     : fallbackPastGalleries.map((g) => ({ ...g, image: PLACEHOLDER.gallery }));
