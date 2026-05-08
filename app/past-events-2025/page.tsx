@@ -77,10 +77,20 @@ export default async function PastEvents2025Page({ params }: Props) {
     ? cmsCommittee
     : committeeMembers.slice(0, 5).map((m) => ({ ...m, photo: PLACEHOLDER.speaker }));
 
-  // Speakers — exclude anyone already shown in the committee list
-  const committeeSpeakerIds = new Set((event?.committee ?? []).map((c) => c.speaker_id));
+  // Speakers — exclude anyone already in the committee list (match by speaker_id or normalized name)
+  const normalizeName = (n: string) => (n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const committeeSpeakerIds = new Set(
+    (event?.committee ?? []).map((c) => c.speaker_id).filter((id) => id && id > 0)
+  );
+  const committeeNames = new Set(
+    (event?.committee ?? []).map((c) => normalizeName(c.name)).filter(Boolean)
+  );
   const cmsSpeakers = (event?.speakers ?? [])
-    .filter((s) => !committeeSpeakerIds.has(s.speaker_id))
+    .filter((s) => {
+      if (s.speaker_id && committeeSpeakerIds.has(s.speaker_id)) return false;
+      if (committeeNames.has(normalizeName(s.name))) return false;
+      return true;
+    })
     .map((s) => ({
       name: s.name,
       institution: `${s.affiliation}, ${s.country}`,
@@ -90,28 +100,28 @@ export default async function PastEvents2025Page({ params }: Props) {
     ? cmsSpeakers
     : dummySpeakers.slice(0, 8).map((s) => ({ ...s, photo: PLACEHOLDER.speaker }));
 
-  // Program — only active entries
+  // Program — only active keynote entries
   const cmsProgram = (event?.program ?? [])
-    .filter((p) => p.status === 1)
+    .filter((p) => p.status === 1 && /keynote/i.test(p.presentation || ''))
     .map((p) => ({
       type: p.presentation || 'Presentation',
       title: p.title || '',
       name: p.name,
       designation: `${p.affiliation}, ${p.country}`,
     }));
-  const scientificProgram = cmsProgram.length > 0 ? cmsProgram : fallbackScientificProgram;
+  const fallbackKeynotes = fallbackScientificProgram.filter((p) => /keynote/i.test(p.type));
+  const scientificProgram = cmsProgram.length > 0 ? cmsProgram : fallbackKeynotes;
 
   const pageYear = event?.conf_year || requestedYear || '2025';
 
-  // Gallery sidebar links — every active edition with at least one active gallery photo
-  // (matches /gallery index filter so links never point to a 404'd year)
+  // Gallery sidebar links — every active edition that has any gallery photos
+  // (matches /gallery index filter so the same years appear in both places)
   const seenYears = new Set<string>();
   const pastGalleries = useCms && pastEvents && pastEvents.length > 0
     ? pastEvents
         .filter((e) => {
           if (e.status !== 1) return false;
-          const activePhotos = (e.gallery ?? []).filter((g) => g.status === 1);
-          if (activePhotos.length === 0) return false;
+          if (!e.gallery || e.gallery.length === 0) return false;
           if (seenYears.has(e.conf_year)) return false;
           seenYears.add(e.conf_year);
           return true;
@@ -119,11 +129,10 @@ export default async function PastEvents2025Page({ params }: Props) {
         .map((e) => {
           const shortName = e.conference_short_name || 'Nursing Research Conference';
           const label = shortName.includes(e.conf_year) ? shortName : `${shortName} ${e.conf_year}`;
-          const activePhotos = e.gallery.filter((g) => g.status === 1);
           const cover =
-            activePhotos.find((g) => g.mark_banner === 1) ??
-            activePhotos.find((g) => g.home_display === 1) ??
-            activePhotos[0];
+            e.gallery.find((g) => g.mark_banner === 1) ??
+            e.gallery.find((g) => g.home_display === 1) ??
+            e.gallery[0];
           return {
             title: `${label} | ${e.city_name}`,
             href: `/gallery/${e.conf_year}`,
@@ -143,7 +152,7 @@ export default async function PastEvents2025Page({ params }: Props) {
   const bookPdf = event?.book_pdf || event?.book_link || '#';
   const programImg = event?.program_img ? toS3Url(event.program_img) : PLACEHOLDER.gallery;
   const programPdf = event?.program_pdf || event?.program_link || '#';
-  const galleryLink = `/gallery/${pageYear}`;
+  const galleryLink = '/gallery';
 
   const bannerLabel = `${confTitle.includes(pageYear) ? confTitle : `${confTitle} ${pageYear}`} | ${cityName}`;
 
@@ -308,7 +317,7 @@ export default async function PastEvents2025Page({ params }: Props) {
                   ))}
                   <div className="row m-t-10">
                     <div className="text-center">
-                      <Link href={galleryLink} target="_blank" rel="noopener noreferrer" title={`${event?.conf_year || '2025'} Gallery`} className="btn past-btn-dark"> View All Gallery </Link>
+                      <Link href={galleryLink} title="Photo Gallery" className="btn past-btn-dark"> View All Gallery </Link>
                     </div>
                   </div>
                 </div>

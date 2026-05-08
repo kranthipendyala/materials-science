@@ -24,25 +24,6 @@ const tags = [
   'Nursing Education Conferences',
 ];
 
-const fallbackProgramItems = [
-  {
-    type: 'Keynote Presentation (In-Person)',
-    title: 'Nursing competence: Building the nursing interactive field in BSN students',
-    name: 'Patricia M Burrell',
-    designation: 'Hawaii Pacific University, United States',
-    profileHref: '#',
-    abstractHref: '#',
-  },
-  {
-    type: 'Keynote Presentation (In-Person)',
-    title: 'Nursing competence: Building the nursing interactive field in BSN students',
-    name: 'Patricia M Burrell',
-    designation: 'Hawaii Pacific University, United States',
-    profileHref: '#',
-    abstractHref: '#',
-  },
-];
-
 interface Props {
   params?: Promise<{ slug?: string }>;
   searchParams?: Promise<{ slug?: string }>;
@@ -109,21 +90,21 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
       href: `/speaker/${toSlug(s.name)}`,
     }));
 
-  // Program items from CMS speakers with program_editions
-  const cmsProgramSpeakers = speakersData?.speakers?.filter(s => s.is_program && s.program_editions?.length > 0) ?? [];
-  const programItems = cmsProgramSpeakers.length > 0
-    ? cmsProgramSpeakers.slice(0, 2).map(s => {
-        const pe = s.program_editions[0];
-        return {
-          type: pe.presentation || 'Presentation',
-          title: pe.title || '',
-          name: s.name,
-          designation: `${s.affiliation || ''}, ${s.country || ''}`.replace(/^, |, $/g, ''),
-          profileHref: `/speaker/${toSlug(s.name)}`,
-          abstractHref: `/speaker/${toSlug(s.name)}`,
-        };
-      })
-    : fallbackProgramItems;
+  // Program items from CMS speakers with program_editions for the current edition year only
+  const cmsProgramSpeakers = (speakersData?.speakers ?? []).filter(
+    s => s.is_program && s.program_editions?.some(e => e.conf_year === currentYear && e.status === 1)
+  );
+  const programItems = cmsProgramSpeakers.slice(0, 2).map(s => {
+    const pe = s.program_editions.find(e => e.conf_year === currentYear && e.status === 1) ?? s.program_editions[0];
+    return {
+      type: pe.presentation || 'Presentation',
+      title: pe.title || '',
+      name: s.name,
+      designation: `${s.affiliation || ''}, ${s.country || ''}`.replace(/^, |, $/g, ''),
+      profileHref: `/speaker/${toSlug(s.name)}`,
+      abstractHref: `/speaker/${toSlug(s.name)}`,
+    };
+  });
 
   return (
     <>
@@ -179,48 +160,50 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 </div>
 
                 {/* Scientific Program */}
-                <div className="row">
-                  <div className="col-md-12 related-sessions">
-                    <div className="heading"> Scientific Program  </div>
-                    <div className="s-programs">
-                      <div className="row">
-                        <div className="col-md-12">
-                          <div className="comments">
-                            {programItems.map((item, index) => (
-                              <div key={index} className="comment border-bottom">
-                                <div className="text">
-                                  <span className="m-b-10 point">{item.type}</span>
-                                  <div className="text_holder">
-                                    <h5>
-                                      {' '}<a href={item.abstractHref} target="_blank" rel="noopener noreferrer" title="" className="title-link">
-                                        Title : {item.title}
-                                      </a>
+                {programItems.length > 0 && (
+                  <div className="row">
+                    <div className="col-md-12 related-sessions">
+                      <div className="heading"> Scientific Program  </div>
+                      <div className="s-programs">
+                        <div className="row">
+                          <div className="col-md-12">
+                            <div className="comments">
+                              {programItems.map((item, index) => (
+                                <div key={index} className="comment border-bottom">
+                                  <div className="text">
+                                    <span className="m-b-10 point">{item.type}</span>
+                                    <div className="text_holder">
+                                      <h5>
+                                        {' '}<a href={item.abstractHref} target="_blank" rel="noopener noreferrer" title="" className="title-link">
+                                          Title : {item.title}
+                                        </a>
+                                      </h5>
+                                    </div>
+                                    <h5 className="name">
+                                      {item.name}, <span className="designation">  {item.designation} </span>
                                     </h5>
-                                  </div>
-                                  <h5 className="name">
-                                    {item.name}, <span className="designation">  {item.designation} </span>
-                                  </h5>
-                                  <div className="btn-group">
-                                    <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={`Singapore Nursing Research Conference2026 - ${item.name}`} href={item.profileHref}>	View Profile </a>
-                                    <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={item.name} href={item.abstractHref}> HTML </a>
+                                    <div className="btn-group">
+                                      <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={`${editionShortName} - ${item.name}`} href={item.profileHref}>	View Profile </a>
+                                      <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={item.name} href={item.abstractHref}> HTML </a>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            ))}
+                              ))}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="row m-t-20">
-                        <div className="text-center">
-                          <a href="#" target="_blank" rel="noopener noreferrer" title="Scientific Program" className="btn-1 btn-rounded btn-reveal">
-                            <span> View Full Scientific Program </span>
-                            <i className="fa fa-arrow-right"></i>
-                          </a>
+                        <div className="row m-t-20">
+                          <div className="text-center">
+                            <a href={`/program/scientific-program/${currentYear ?? ''}`} title="Scientific Program" className="btn-1 btn-rounded btn-reveal">
+                              <span> View Full Scientific Program </span>
+                              <i className="fa fa-arrow-right"></i>
+                            </a>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
 
                 {/* Committee Members */}
                 {committeeList.length > 0 && (

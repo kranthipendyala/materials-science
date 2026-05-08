@@ -100,6 +100,8 @@ export default async function GuidelinesPage() {
                       <li style={{ textAlign: 'justify' }}>Co-authors not attending the conference will not receive the certificate.</li>
                     </ul>
 
+                    </>)}
+
                     <div className="row m-t-40">
                       <div className="text-center">
                         <div className="center">
@@ -108,7 +110,6 @@ export default async function GuidelinesPage() {
                         </div>
                       </div>
                     </div>
-                    </>)}
                   </div>
                 </div>
               </div>
