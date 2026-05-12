@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { toS3Url } from "@/lib/cms";
-import PastConferenceAccordions from "@/components/PastConferenceAccordions";
+import { toS3Url, toSlug } from "@/lib/cms";
 
 interface PastEventPerson {
   id: number;
@@ -36,93 +35,200 @@ interface PastEventProps {
   program: PastEventPerson[];
 }
 
-export default function PastConferences({ pastEvents }: { pastEvents: PastEventProps[] }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
-  if (!pastEvents || pastEvents.length === 0) return null;
-  if (!mounted) return <section className="p-t-20 p-b-20 background-grey" />;
+function AccordionSection({
+  title,
+  count,
+  people,
+  isOpen,
+  onToggle,
+}: {
+  title: string;
+  count: number;
+  people: readonly { name: string; affiliation: string; country?: string; page_url?: string }[];
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  if (count === 0) return null;
+  return (
+    <div className="pc-accordion">
+      <button type="button" className="pc-accordion-header" onClick={onToggle} aria-expanded={isOpen}>
+        <span>{title} ({count})</span>
+        <svg
+          className={`pc-chevron ${isOpen ? "pc-chevron-open" : ""}`}
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <polyline points="6,9 12,15 18,9"></polyline>
+        </svg>
+      </button>
+      {isOpen && (
+        <div className="pc-accordion-content">
+          <div className="pc-person-grid">
+            {people.map((person, i) => {
+              const href = person.page_url
+                ? `/speaker/${person.page_url}`
+                : person.name
+                ? `/speaker/${toSlug(person.name)}`
+                : "#";
+              const inst = (person.affiliation || "").trim();
+              const ctry = (person.country || "").trim();
+              const same = inst && ctry && inst.toLowerCase() === ctry.toLowerCase();
+              return (
+                <div key={i} className="pc-person">
+                  <Link href={href} className="pc-person-link">{person.name}</Link>
+                  <p className="pc-person-affiliation">{[inst, same ? "" : ctry].filter(Boolean).join(", ")}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function joinLocation(city?: string, country?: string): string {
+  const c = (city || "").trim();
+  const cy = (country || "").trim();
+  const same = c && cy && c.toLowerCase() === cy.toLowerCase();
+  return [c, same ? "" : cy].filter(Boolean).join(", ");
+}
+
+export default function PastConferences({ pastEvents }: { pastEvents?: PastEventProps[] }) {
+  const hasData = pastEvents && pastEvents.length > 0;
+  const tabs = hasData
+    ? pastEvents.map((pe) => {
+        const loc = joinLocation(pe.city_name, pe.country_name);
+        return {
+          key: pe.conf_year,
+          label: [pe.conf_year, loc].filter(Boolean).join(" - "),
+        };
+      })
+    : [];
+
+  const [activeKey, setActiveKey] = useState<string>(tabs[0]?.key || "");
+  const [openAccordion, setOpenAccordion] = useState<string | null>(null);
+
+  if (!hasData) return null;
+
+  const active = pastEvents.find((pe) => pe.conf_year === activeKey) || pastEvents[0];
+  const committee = (active.committee?.filter((p) => p.status === 1) ?? [])
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+  const speakers = (active.speakers?.filter((p) => p.status === 1) ?? [])
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+  const program = (active.program?.filter((p) => p.status === 1) ?? [])
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+  const locationParts = joinLocation(active.city_name, active.country_name);
+
+  const handleAccordionToggle = (section: string) =>
+    setOpenAccordion(openAccordion === section ? null : section);
 
   return (
     <section className="p-t-20 p-b-20 background-grey">
       <div className="container">
-        <div className="row">
-          <div className="col-md-12 col-xs-12">
-            <div className="heading whiteBg_heading m-b-20">
-              <h2>Past Conference Information</h2>
+        <div className="pc-container">
+          <div className="pc-header heading whiteBg_heading m-b-20">
+            <h2>Past Conference Information</h2>
+          </div>
+
+          <div className="pc-tab-nav">
+            <div className="pc-tab-list">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className={`pc-tab-button ${activeKey === tab.key ? "active" : ""}`}
+                  onClick={() => { setActiveKey(tab.key); setOpenAccordion(null); }}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
-            <div className="tabs linetriangle pciTabs" suppressHydrationWarning>
-              <ul className="tabs-navigation">
-                {pastEvents.map((pe, i) => (
-                  <li key={pe.id} className={i === 0 ? "active" : ""}>
-                    <a href={`#conf_${pe.id}`}>{pe.conference_short_name}</a>
-                  </li>
-                ))}
-              </ul>
-              <div className="tabs-content scrollTab" suppressHydrationWarning>
-                {pastEvents.map((pe, i) => {
-                  const committee = (pe.committee?.filter(p => p.status === 1) ?? [])
-                    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
-                  const speakers = (pe.speakers?.filter(p => p.status === 1) ?? [])
-                    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
-                  const program = (pe.program?.filter(p => p.status === 1) ?? [])
-                    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+          </div>
 
-                  return (
-                    <div key={pe.id} className={`tab-pane${i === 0 ? " active" : ""}`} id={`conf_${pe.id}`} suppressHydrationWarning>
-                      {pe.overview_heading && (
-                        <h3 className="text-b-color m-b-5">{pe.overview_heading}</h3>
-                      )}
-                      {pe.overview && (
-                        <p style={{ fontStyle: 'italic', marginBottom: 10 }}>{pe.overview}</p>
-                      )}
-                      {(pe.city_name || pe.country_name) && (
-                        <p className="m-b-10"><strong>{Array.from(new Set([pe.city_name, pe.country_name].filter(Boolean))).join(', ')}</strong></p>
-                      )}
-
-                      {pe.short_descr && (
-                        <div
-                          style={{ textAlign: 'justify' }}
-                          suppressHydrationWarning
-                          dangerouslySetInnerHTML={{ __html: pe.short_descr }}
-                        />
-                      )}
-
-                      {pe.hashtags?.length > 0 && (
-                        <div className="pci-hashtags">
-                          {pe.hashtags.map((tag, j) =>
-                            tag.url_action === 1 ? (
-                              <a key={j} href={tag.rdlink} target="_blank" rel="noopener noreferrer" className="pci-hashtag">{tag.hashtag}</a>
-                            ) : (
-                              <span key={j} className="pci-hashtag">{tag.hashtag}</span>
-                            )
-                          )}
-                        </div>
-                      )}
-
-                      {(committee.length > 0 || speakers.length > 0 || program.length > 0) && (
-                        <PastConferenceAccordions
-                          committee={committee}
-                          speakers={speakers}
-                          program={program}
-                        />
-                      )}
-
-                      <div className="pci-actions m-t-20">
-                        {pe.book_pdf && (
-                          <a href={toS3Url(pe.book_pdf)} target="_blank" rel="noopener noreferrer" className="btn btn-outline-theme">Abstract Book</a>
-                        )}
-                        {pe.program_pdf && (
-                          <a href={toS3Url(pe.program_pdf)} target="_blank" rel="noopener noreferrer" className="btn btn-outline-theme">Program PDF</a>
-                        )}
-                        {(pe.gallery_link || (pe.gallery && pe.gallery.length > 0)) && (
-                          <a href={pe.gallery_link || `/gallery/${pe.conf_year}`} className="btn btn-outline-theme" target={pe.gallery_link ? '_blank' : undefined} rel={pe.gallery_link ? 'noopener noreferrer' : undefined}>Full Gallery</a>
-                        )}
-                        <Link href={`/speakers/${pe.conf_year}`} className="btn btn-outline-theme">Speakers</Link>
-                      </div>
-                    </div>
-                  );
-                })}
+          <div className="pc-tab-content">
+            {(active.overview_heading || active.overview || locationParts) && (
+              <div className="pc-overview">
+                {active.overview_heading && (
+                  <h3 className="pc-overview-heading text-b-color">{active.overview_heading}</h3>
+                )}
+                {active.overview && (
+                  <p className="pc-overview-theme">{active.overview}</p>
+                )}
+                {locationParts && (
+                  <p className="pc-overview-location"><strong>{locationParts}</strong></p>
+                )}
               </div>
+            )}
+
+            {active.short_descr && (
+              <div
+                className="pc-description"
+                suppressHydrationWarning
+                dangerouslySetInnerHTML={{ __html: active.short_descr }}
+              />
+            )}
+
+            {active.hashtags?.length > 0 && (
+              <div className="pc-hashtags">
+                {active.hashtags.map((tag, i) =>
+                  tag.url_action === 1 ? (
+                    <a key={i} href={tag.rdlink} className="pc-hashtag" target="_blank" rel="noopener noreferrer">{tag.hashtag}</a>
+                  ) : (
+                    <span key={i} className="pc-hashtag">{tag.hashtag}</span>
+                  )
+                )}
+              </div>
+            )}
+
+            {(committee.length > 0 || speakers.length > 0 || program.length > 0) && (
+              <div className="pc-accordions">
+                <AccordionSection
+                  title="Organizing Committee"
+                  count={committee.length}
+                  people={committee}
+                  isOpen={openAccordion === "committee"}
+                  onToggle={() => handleAccordionToggle("committee")}
+                />
+                <AccordionSection
+                  title="Speakers"
+                  count={speakers.length}
+                  people={speakers}
+                  isOpen={openAccordion === "speakers"}
+                  onToggle={() => handleAccordionToggle("speakers")}
+                />
+                <AccordionSection
+                  title="Poster Presenters"
+                  count={program.length}
+                  people={program}
+                  isOpen={openAccordion === "program"}
+                  onToggle={() => handleAccordionToggle("program")}
+                />
+              </div>
+            )}
+
+            <div className="pc-action-links">
+              {active.book_pdf && (
+                <a href={toS3Url(active.book_pdf)} className="btn btn-outline-theme pc-action-btn" target="_blank" rel="noopener noreferrer">Abstract Book</a>
+              )}
+              {active.program_pdf && (
+                <a href={toS3Url(active.program_pdf)} className="btn btn-outline-theme pc-action-btn" target="_blank" rel="noopener noreferrer">Program PDF</a>
+              )}
+              {(active.gallery_link || (active.gallery && active.gallery.length > 0)) && (
+                <a
+                  href={active.gallery_link || `/gallery/${active.conf_year}`}
+                  className="btn btn-outline-theme pc-action-btn"
+                  target={active.gallery_link ? "_blank" : undefined}
+                  rel={active.gallery_link ? "noopener noreferrer" : undefined}
+                >
+                  Full Gallery
+                </a>
+              )}
+              <Link href={`/speakers/${active.conf_year}`} className="btn btn-outline-theme pc-action-btn">Speakers</Link>
             </div>
           </div>
         </div>

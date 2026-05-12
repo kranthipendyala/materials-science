@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 interface Item {
   name: string;
   institution?: string;
+  country?: string;
   quote: string;
   photo: string;
 }
@@ -69,7 +70,14 @@ export default function TestimonialSlider({ items }: { items: Item[] }) {
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ textAlign: "justify", margin: 0, marginBottom: 10 }}>{plain}</p>
               <span style={{ color: "#42328f", display: "block", fontWeight: 600 }}>{item.name}</span>
-              <span style={{ color: "#222", display: "block" }}>{item.institution}</span>
+              <span style={{ color: "#222", display: "block" }}>
+                {(() => {
+                  const inst = (item.institution || "").trim();
+                  const ctry = (item.country || "").trim();
+                  const same = inst && ctry && inst.toLowerCase() === ctry.toLowerCase();
+                  return [inst, same ? "" : ctry].filter(Boolean).join(", ");
+                })()}
+              </span>
             </div>
           </div>
         );

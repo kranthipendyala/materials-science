@@ -90,22 +90,7 @@ export default async function ImportantDatesPage() {
                 </div>
 
                 <div className="col-md-4">
-                  <h4 className="imp-b-head2"> Abstract Deadline </h4>
-                  <div className="imp-content-box">
-                    {hasAbstractDeadlines ? (
-                      abstractDeadlines.map((d) => (
-                        <p key={d.deadline_id}> <b> {d.title}:</b> <br />{formatDate(d.deadline_dt)}</p>
-                      ))
-                    ) : (
-                      fallback.abstractDeadlines.map((d, i) => (
-                        <p key={i}> <b> {d.title}:</b> <br />{d.date}</p>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <h4 className="imp-b-head3"> Registrations Deadline </h4>
+                  <h4 className="imp-b-head2"> Registrations Deadline </h4>
                   <div className="imp-content-box">
                     {hasRegistrationDeadlines ? (
                       registrationDeadlines.map((d) => (
@@ -113,6 +98,21 @@ export default async function ImportantDatesPage() {
                       ))
                     ) : (
                       fallback.registrationDeadlines.map((d, i) => (
+                        <p key={i}> <b> {d.title}:</b> <br />{d.date}</p>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                <div className="col-md-4">
+                  <h4 className="imp-b-head3"> Abstract Deadline </h4>
+                  <div className="imp-content-box">
+                    {hasAbstractDeadlines ? (
+                      abstractDeadlines.map((d) => (
+                        <p key={d.deadline_id}> <b> {d.title}:</b> <br />{formatDate(d.deadline_dt)}</p>
+                      ))
+                    ) : (
+                      fallback.abstractDeadlines.map((d, i) => (
                         <p key={i}> <b> {d.title}:</b> <br />{d.date}</p>
                       ))
                     )}

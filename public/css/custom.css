@@ -2454,3 +2454,35 @@ a.pci-hashtag:hover{background:#42328f;color:#fff;}
 .upcoming-event-card .event-info .date-range{color:#333;font-size:14px;line-height:1.4;margin-bottom:6px;}
 .upcoming-event-card .event-info .event-title{color:#42328f;font-weight:600;font-size:16px;line-height:1.4;text-decoration:none;}
 .upcoming-event-card .event-info .event-title:hover{text-decoration:underline;}
+
+/* ── Past Conference Information (nursing-style tabs + accordions) ── */
+.pc-container{padding:10px 0 20px;}
+.pc-header h2{margin-bottom:10px;}
+.pc-tab-nav{margin-bottom:20px;}
+.pc-tab-list{display:flex;flex-wrap:wrap;gap:8px;}
+.pc-tab-button{padding:8px 16px;border:1px solid #42328f;background:#fff;color:#42328f;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;}
+.pc-tab-button:hover{background:#f2eff9;}
+.pc-tab-button.active{background:#42328f;color:#fff;border-color:#42328f;}
+.pc-tab-content{padding:15px 0;}
+.pc-overview{margin-bottom:16px;}
+.pc-overview-heading{font-size:18px;font-weight:600;color:#222;margin-bottom:4px;}
+.pc-overview-theme{font-size:14px;color:#555;margin-bottom:2px;font-style:italic;}
+.pc-overview-location{font-size:13px;color:#777;}
+.pc-description{font-size:14px;line-height:1.7;color:#333;margin-bottom:20px;text-align:justify;}
+.pc-hashtags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.pc-hashtag{display:inline-block;padding:6px 16px;font-size:12px;color:#333;background:#fff;border:1px solid #ccc;border-radius:20px;text-decoration:none;}
+.pc-accordions{margin-bottom:20px;}
+.pc-accordion{margin-bottom:8px;border:1px solid #e5e7eb;border-radius:4px;overflow:hidden;}
+.pc-accordion-header{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 16px;background:#f2eff9;border:none;cursor:pointer;font-size:14px;font-weight:600;color:#333;transition:background .2s;}
+.pc-accordion-header:hover{background:#e6deff;}
+.pc-chevron{transition:transform .2s ease;}
+.pc-chevron-open{transform:rotate(180deg);}
+.pc-accordion-content{padding:16px;background:#fff;border-top:1px solid #e5e7eb;max-height:320px;overflow-y:auto;}
+.pc-person-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+.pc-person{padding:6px 0;}
+.pc-person-link{color:#42328f;font-weight:600;font-size:14px;text-decoration:none;}
+.pc-person-link:hover{color:#5c4baa;text-decoration:underline;}
+.pc-person-affiliation{font-size:12px;color:#6b7280;margin-top:2px;}
+.pc-action-links{display:flex;flex-wrap:wrap;gap:10px;padding-top:10px;}
+.pc-action-btn{padding:8px 20px !important;font-size:13px !important;min-width:auto !important;}
+@media(max-width:767px){.pc-person-grid{grid-template-columns:1fr;}.pc-tab-list{gap:6px;}.pc-tab-button{font-size:12px;padding:6px 12px;}}
