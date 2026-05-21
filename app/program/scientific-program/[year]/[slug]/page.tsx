@@ -1,11 +1,43 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import RightSidebar from '@/components/RightSidebar';
 import PageJsonLd from '@/components/PageJsonLd';
-import { getCmsSpeakers, toSpeakerPhoto, toSlug } from '@/lib/cms';
+import { getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug, decodeHtmlEntities } from '@/lib/cms';
+import { buildMetadata } from '@/lib/seo';
 
 type Props = { params: Promise<{ year: string; slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { year, slug } = await params;
+  const [result, conf] = await Promise.all([
+    findProgram(year, slug),
+    getConferenceData().catch(() => null),
+  ]);
+  const shortname = conf?.shortname || '';
+  if (!result) {
+    return buildMetadata({
+      title: 'Program Not Found',
+      description: '',
+      canonical: `/program/scientific-program/${year}/${slug}`,
+    });
+  }
+  const { speaker, program } = result;
+  const cleanTitle = decodeHtmlEntities(program.title || '');
+  const cleanAbstract = decodeHtmlEntities((program.abstract || '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+  const fallbackDescription = cleanAbstract.length > 0
+    ? (cleanAbstract.length > 160 ? cleanAbstract.slice(0, 157) + '...' : cleanAbstract)
+    : `${speaker.name}${speaker.affiliation ? `, ${speaker.affiliation}` : ''} — Scientific Program ${year}${shortname ? ` at ${shortname}` : ''}.`;
+
+  return buildMetadata({
+    title: program.meta_title || `${cleanTitle} | Scientific Program ${year}${shortname ? ` | ${shortname}` : ''}`,
+    description: program.meta_description || fallbackDescription,
+    keywords: program.meta_keywords || undefined,
+    canonical: `/program/scientific-program/${year}/${slug}`,
+    schemaCode: conf?.schema_code,
+  });
+}
 
 async function findProgram(year: string, slug: string) {
   const data = await getCmsSpeakers().catch(() => null);

@@ -1,23 +1,27 @@
+﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
 import PageJsonLd from '@/components/PageJsonLd';
 import { PLACEHOLDER, speakers as dummySpeakers, committeeMembers } from '@/lib/dummy-data';
-import { getPastEvents, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug } from '@/lib/cms';
+import { getCmsSpeakers, getPastEvents, getConferenceData, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug } from '@/lib/cms';
+import { buildMetadata } from '@/lib/seo';
 
-const fallbackScientificProgram = [
-  { type: 'Keynote Presentation (In-Person)', title: 'Self-care and caring: Bringing it together in nursing', name: 'Patricia M Burrell', designation: 'Hawaii Pacific University, United States' },
-  { type: 'Keynote Presentation (In-Person)', title: 'Using props when caring for people with moderate to severe dementia; Supporting personhood or elaborate lies?', name: 'Jane Murray', designation: 'Northumbria University, United Kingdom' },
-  { type: 'Keynote Presentation (In-Person)', title: 'The impact of AI and immersive technologies on nursing futures', name: 'David John Wortley', designation: 'World Lifestyle Medicine Education Services, United Kingdom' },
-  { type: 'Keynote Presentation (In-Person)', title: "Embracing medical robots in today's highly interconnected world", name: 'Elvessa Narvasa', designation: 'Quebec CCN, Canada' },
-  { type: 'Oral Presentation (In-Person)', title: 'Navigating the "intersectionality" of Australian home care', name: 'Jenny Mee', designation: 'Federation University Australia, Australia' },
-  { type: 'Keynote Presentation (In-Person)', title: "Exploring the healthcare professionals' experiences with patient's death", name: 'Ismat Mikky', designation: 'Bloomfield College of Montclair State University, United States' },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const conf = await getConferenceData().catch(() => null);
+  const confName = conf?.shortname || '';
+  return buildMetadata({
+    title: `Past Event 2025${confName ? ` | ${confName}` : ''}`,
+    description: `View the 2025 past edition of the International Conference on Materials Science and Engineering.`,
+    canonical: '/past-events-2025',
+    schemaCode: conf?.schema_code,
+  });
+}
 
 const fallbackPastGalleries = [
-  { title: 'Nursing Research Conference 2025 | Singapore', href: '#' },
-  { title: 'Nursing Research Conference 2024 | Singapore', href: '#' },
-  { title: 'Nursing Research Conference 2023 | Singapore', href: '#' },
+  { title: 'International Conference on Materials Science and Engineering 2025 | Singapore', href: '#' },
+  { title: 'International Conference on Materials Science and Engineering 2024 | Singapore', href: '#' },
+  { title: 'International Conference on Materials Science and Engineering 2023 | Singapore', href: '#' },
 ];
 
 function parseDDMMYYYY(s: string): Date | null {
@@ -50,7 +54,10 @@ interface Props {
 export default async function PastEvents2025Page({ params }: Props) {
   const resolvedParams = params ? await params : {};
   const requestedYear = resolvedParams.year;
-  const pastEvents = await getPastEvents();
+  const [pastEvents, speakersData] = await Promise.all([
+    getPastEvents(),
+    getCmsSpeakers().catch(() => null),
+  ]);
 
   // Find event by year (from URL) or use most recent
   const event = requestedYear
@@ -59,12 +66,12 @@ export default async function PastEvents2025Page({ params }: Props) {
   if (requestedYear && !event) notFound();
   const useCms = !!event;
 
-  const confTitle = event?.conference_short_name || 'Singapore Nursing Research Conference';
-  const prefixTitle = event?.prefix_title || '5th Edition of';
-  const mainTitle = event?.main_title || 'Singapore Nursing Research Conference';
+  const confTitle = event?.conference_short_name || 'International Conference on Materials Science and Engineering';
+  const prefixTitle = event?.prefix_title || '9th Edition of';
+  const mainTitle = event?.main_title || 'International Conference on Materials Science and Engineering';
   const dateRange = event ? formatDateRange(event.start_dt, event.end_dt) : 'March 24-26, 2025';
   const cityName = event?.city_name || 'Singapore';
-  const overview = event?.short_descr || event?.past_descr || event?.overview || 'The <strong>5th Edition of\u00a0Singapore Nursing Research Conference</strong> was successfully held as a hybrid event from <strong>March 24-26, 2025</strong>. This flexible format, blending in-person and virtual participation, enabled us to connect with a global audience. The conference brought together healthcare professionals worldwide to share research, exchange ideas, and collaborate on enhancing nursing practices and patient care. It played a vital role in advancing the nursing profession, identifying knowledge gaps, and promoting evidence-based strategies to elevate care quality.';
+  const overview = event?.short_descr || event?.past_descr || event?.overview || 'The <strong>9th Edition of\u00a0International Conference on Materials Science and Engineering</strong> was successfully held as a hybrid event from <strong>March 24-26, 2025</strong>. This flexible format, blending in-person and virtual participation, enabled us to connect with a global audience. The conference brought together researchers, scientists, and industry professionals worldwide to share research, exchange ideas, and collaborate on enhancing materials science and engineering practice. It played a vital role in advancing the materials science profession, identifying knowledge gaps, and promoting evidence-based strategies to elevate research quality.';
 
   // Committee
   const cmsCommittee = (event?.committee ?? []).map((c) => ({
@@ -77,20 +84,10 @@ export default async function PastEvents2025Page({ params }: Props) {
     ? cmsCommittee
     : committeeMembers.slice(0, 5).map((m) => ({ ...m, photo: PLACEHOLDER.speaker }));
 
-  // Speakers — exclude anyone already in the committee list (match by speaker_id or normalized name)
-  const normalizeName = (n: string) => (n || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  const committeeSpeakerIds = new Set(
-    (event?.committee ?? []).map((c) => c.speaker_id).filter((id) => id && id > 0)
-  );
-  const committeeNames = new Set(
-    (event?.committee ?? []).map((c) => normalizeName(c.name)).filter(Boolean)
-  );
+  // Speakers — exclude anyone already shown in the committee list
+  const committeeSpeakerIds = new Set((event?.committee ?? []).map((c) => c.speaker_id));
   const cmsSpeakers = (event?.speakers ?? [])
-    .filter((s) => {
-      if (s.speaker_id && committeeSpeakerIds.has(s.speaker_id)) return false;
-      if (committeeNames.has(normalizeName(s.name))) return false;
-      return true;
-    })
+    .filter((s) => !committeeSpeakerIds.has(s.speaker_id))
     .map((s) => ({
       name: s.name,
       institution: `${s.affiliation}, ${s.country}`,
@@ -100,19 +97,34 @@ export default async function PastEvents2025Page({ params }: Props) {
     ? cmsSpeakers
     : dummySpeakers.slice(0, 8).map((s) => ({ ...s, photo: PLACEHOLDER.speaker }));
 
-  // Program — only active keynote entries
-  const cmsProgram = (event?.program ?? [])
-    .filter((p) => p.status === 1 && /keynote/i.test(p.presentation || ''))
-    .map((p) => ({
-      type: p.presentation || 'Presentation',
-      title: p.title || '',
-      name: p.name,
-      designation: `${p.affiliation}, ${p.country}`,
-    }));
-  const fallbackKeynotes = fallbackScientificProgram.filter((p) => /keynote/i.test(p.type));
-  const scientificProgram = cmsProgram.length > 0 ? cmsProgram : fallbackKeynotes;
-
   const pageYear = event?.conf_year || requestedYear || '2025';
+
+  // Program — drive from the speakers endpoint's program_editions (same
+  // source as /program/scientific-program/[year]) so the sidebar matches
+  // the full program page and stays populated even on years where the
+  // past-events endpoint's `event.program` array is empty (e.g. 2022).
+  // Sort by priority, dedupe on (speaker_id, title), cap at 5.
+  const seenProgram = new Set<string>();
+  const scientificProgram = (speakersData?.speakers ?? [])
+    .flatMap((s) =>
+      (s.program_editions ?? [])
+        .filter((pe) => pe.conf_year === pageYear && pe.status === 1 && pe.title)
+        .map((pe) => ({ speaker: s, program: pe }))
+    )
+    .sort((a, b) => (a.program.priority ?? 0) - (b.program.priority ?? 0))
+    .filter(({ speaker: s, program: pe }) => {
+      const key = `${s.speaker_id}|${(pe.title || '').trim().toLowerCase()}`;
+      if (seenProgram.has(key)) return false;
+      seenProgram.add(key);
+      return true;
+    })
+    .slice(0, 5)
+    .map(({ speaker: s, program: pe }) => ({
+      type: pe.presentation?.trim() || 'Presentation',
+      title: pe.title || '',
+      name: s.name,
+      designation: [s.affiliation, s.country].filter(Boolean).join(', '),
+    }));
 
   // Gallery sidebar links — every active edition that has any gallery photos
   // (matches /gallery index filter so the same years appear in both places)
@@ -127,7 +139,7 @@ export default async function PastEvents2025Page({ params }: Props) {
           return true;
         })
         .map((e) => {
-          const shortName = e.conference_short_name || 'Nursing Research Conference';
+          const shortName = e.conference_short_name || 'International Conference on Materials Science and Engineering';
           const label = shortName.includes(e.conf_year) ? shortName : `${shortName} ${e.conf_year}`;
           const cover =
             e.gallery.find((g) => g.mark_banner === 1) ??
@@ -214,27 +226,29 @@ export default async function PastEvents2025Page({ params }: Props) {
                   </ul>
                 </div>
 
-                <div className="past-program">
-                  <h4 className="text-center"> Scientific Program </h4>
-                  <div className="comments">
-                    {scientificProgram.map((item, index) => (
-                      <div className="comment border-bottom" key={index}>
-                        <div className="text">
-                          <div className="point">{item.type}</div>
-                          <div className="text_holder">
-                            <h5>Title : {item.title ? (<Link href={`/program/scientific-program/${pageYear}/${toSlug(item.title)}`} title={item.title} className="title-link">{item.title}</Link>) : (<span className="title-link">{item.title}</span>)}</h5>
+                {scientificProgram.length > 0 && (
+                  <div className="past-program">
+                    <h4 className="text-center"> Scientific Program </h4>
+                    <div className="comments">
+                      {scientificProgram.map((item, index) => (
+                        <div className="comment border-bottom" key={index}>
+                          <div className="text">
+                            <div className="point">{item.type}</div>
+                            <div className="text_holder">
+                              <h5>Title : {item.title ? (<Link href={`/program/scientific-program/${pageYear}/${toSlug(item.title)}`} title={item.title} className="title-link">{item.title}</Link>) : (<span className="title-link">{item.title}</span>)}</h5>
+                            </div>
+                            <h5 className="name"> {item.name}, <span className="designation"> {item.designation} </span> </h5>
                           </div>
-                          <h5 className="name"> {item.name}, <span className="designation"> {item.designation} </span> </h5>
                         </div>
-                      </div>
-                    ))}
-                    <div className="row m-t-10">
-                      <div className="text-center">
-                        <Link href={`/program/scientific-program/${pageYear}`} title={`${pageYear} Program`} className="btn past-btn-dark"> View All Program </Link>
+                      ))}
+                      <div className="row m-t-10">
+                        <div className="text-center">
+                          <Link href={`/program/scientific-program/${pageYear}`} title={`${pageYear} Program`} className="btn past-btn-dark"> View All Program </Link>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -307,8 +321,8 @@ export default async function PastEvents2025Page({ params }: Props) {
                   <h4 className="text-center"> Gallery </h4>
                   {pastGalleries.map((gallery, index) => (
                     <div className="photo-box" key={index}>
-                      <Link href={gallery.href} target="_blank" rel="noopener noreferrer" title={gallery.title}>
-                        <img src={gallery.image} title={gallery.title} alt="Nursing Research Conferences" />
+                      <Link href={gallery.href} title={gallery.title}>
+                        <img src={gallery.image} title={gallery.title} alt="International Conference on Materials Science and Engineerings" />
                       </Link>
                       <div className="photo__title">
                         {gallery.title}
@@ -317,7 +331,7 @@ export default async function PastEvents2025Page({ params }: Props) {
                   ))}
                   <div className="row m-t-10">
                     <div className="text-center">
-                      <Link href={galleryLink} title="Photo Gallery" className="btn past-btn-dark"> View All Gallery </Link>
+                      <Link href={galleryLink} title="View All Gallery" className="btn past-btn-dark"> View All Gallery </Link>
                     </div>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'past-events',
     canonical: '/about/past-events',
     fallbackTitle: 'Past Events',
-    fallbackDescription: 'Browse past editions of the Nursing Research Conference — books, programs, galleries, and speakers.',
+    fallbackDescription: 'Browse past editions of the International Conference on Materials Science and Engineering — books, programs, galleries, and speakers.',
   });
 }
 

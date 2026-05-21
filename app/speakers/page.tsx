@@ -1,127 +1,108 @@
 import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
-import { notFound } from 'next/navigation';
-import PageBanner from '@/components/PageBanner';
 import Link from 'next/link';
-import { getCmsSpeakers, getCurrentEditionYear, getConfShortName, getConferenceData, toSpeakerPhoto, toSlug } from '@/lib/cms';
+import PageBanner from '@/components/PageBanner';
+import { getCmsSpeakers, getConferenceData, getPastEvents } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     pageUrl: 'speakers',
     canonical: '/speakers',
     fallbackTitle: 'Speakers',
-    fallbackDescription: 'Meet the distinguished speakers of the Nursing Research Conference.',
+    fallbackDescription:
+      'Browse speakers across all editions of the International Conference on Materials Science and Engineering.',
   });
 }
 
-interface Props {
-  params?: Promise<{ year?: string }>;
-}
-
-export default async function SpeakersPage({ params }: Props) {
-  const resolvedParams = params ? await params : {};
-  const [speakersData, latestYear, shortName, confData] = await Promise.all([
-    getCmsSpeakers(),
-    getCurrentEditionYear(),
-    getConfShortName(),
-    getConferenceData(),
+export default async function SpeakersPage() {
+  const [speakersData, confData, pastEvents] = await Promise.all([
+    getCmsSpeakers().catch(() => null),
+    getConferenceData().catch(() => null),
+    getPastEvents().catch(() => null),
   ]);
-  const year = resolvedParams.year || latestYear;
 
-  // 404 only if the requested year isn't a known conference edition
-  if (resolvedParams.year) {
-    const validYears = new Set((confData?.conferences ?? []).map((c) => String(c.conf_year)));
-    if (!validYears.has(String(resolvedParams.year))) notFound();
+  const yearSet = new Set<string>();
+  for (const s of speakersData?.speakers ?? []) {
+    for (const e of s.speaker_editions ?? []) {
+      if (e.status === 1 && e.conf_year) yearSet.add(e.conf_year);
+    }
   }
 
-  const speakers = (speakersData?.speakers ?? [])
-    .filter(
-      (s) =>
-        s.is_speaker === true &&
+  const conferences = confData?.conferences ?? [];
+
+  const editions = Array.from(yearSet)
+    .sort((a, b) => b.localeCompare(a))
+    .map((year) => {
+      const conf = conferences.find((c) => c.conf_year === year);
+      const past = (pastEvents ?? []).find((e) => e.conf_year === year);
+      const speakerCount = (speakersData?.speakers ?? []).filter((s) =>
         s.speaker_editions?.some((e) => e.conf_year === year && e.status === 1)
-    )
-    .sort((a, b) => {
-      const ae = a.speaker_editions?.find((e) => e.conf_year === year);
-      const be = b.speaker_editions?.find((e) => e.conf_year === year);
-      return (ae?.priority ?? 0) - (be?.priority ?? 0);
+      ).length;
+      const city = (conf?.city_name || past?.city_name || '').trim();
+      const country = (conf?.country_name || past?.country_name || '').trim();
+      const sameLocale = city && country && city.toLowerCase() === country.toLowerCase();
+      return {
+        year,
+        title: conf?.conference_short_name || past?.conference_short_name || `Edition ${year}`,
+        location: [city, sameLocale ? '' : country].filter(Boolean).join(', '),
+        speakerCount,
+      };
     });
-
-  const rows: typeof speakers[] = [];
-  for (let i = 0; i < speakers.length; i += 3) {
-    rows.push(speakers.slice(i, i + 3));
-  }
-
-  const editionShortName = confData?.conferences?.find(c => String(c.conf_year) === String(year))?.conference_short_name;
-  const title = (editionShortName || [shortName, year].filter(Boolean).join(' ') || 'NURSING').trim().toUpperCase();
 
   return (
     <>
       <PageBanner
-        title={title}
+        title="Speakers"
         breadcrumbs={[
           { label: 'Home', href: '/' },
-          { label: 'Speakers', href: '#' },
-          { label: title },
+          { label: 'Speakers' },
         ]}
       />
 
-      <section className="p-20">
-        <div className="container p-t-20">
-          {speakers.length > 0 ? (
-            rows.map((row, rowIndex) => (
-              <div className="row" key={rowIndex}>
-                {row.map((s, index) => {
-                  const program = s.program_editions?.find((e) => e.conf_year === year && e.status === 1);
-                  return (
-                    <div className="col-md-4" key={index}>
-                      <div className="speakers-box">
-                        <div className="icon">
-                          <img
-                            src={toSpeakerPhoto(s.photo)}
-                            title={s.name}
-                            alt={`${s.name}, Speaker at Nursing Conferences`}
-                            className="img-responsive"
-                          />
-                        </div>
-                        <div className="titel">
-                          <div className="name">
-                            <Link href={`/speaker/${toSlug(s.name)}`} title={s.name}>
-                              {s.name}
-                            </Link>
-                          </div>
-                          <div className="sub">{[s.affiliation, s.country].filter(Boolean).join(', ')}</div>
-                          <p>
-                            <strong>Title: </strong>
-                            {program?.title ? (
-                              <Link href={`/program/scientific-program/${year}/${toSlug(program.title)}`} title={program.title}>
-                                {program.title}
-                              </Link>
-                            ) : (
-                              'Will be Updated Soon....'
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+      <div className="container m-t_70">
+        <main className="gallery-grid edition-grid" id="speaker-editions">
+          {editions.map((edition, i) => (
+            <Link
+              href={`/speakers/${edition.year}`}
+              className="album-card fade-in visible"
+              style={{ animationDelay: `${i * 0.1}s` }}
+              aria-label={`View speakers: ${edition.title}`}
+              key={edition.year}
+            >
+              <div
+                className="album-image-container"
+                style={{ background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)' }}
+              >
+                <div className="album-overlay"></div>
+                <div className="album-year">{edition.year}</div>
+                <div className="album-info">
+                  <h3 className="album-title">{edition.title}</h3>
+                  {edition.location && <p className="album-location">{edition.location}</p>}
+                </div>
               </div>
-            ))
-          ) : (
-            <div className="row SCMembers_all">
-              <div className="alert alert-danger">Will be Updated Soon...!</div>
+            </Link>
+          ))}
+        </main>
+
+        {editions.length > 0 && (
+          <section className="stats">
+            <div className="stats-grid">
+              <div>
+                <div className="stat-number">{editions.length}</div>
+                <div className="stat-label">Editions</div>
+              </div>
+              <div>
+                <div className="stat-number">{editions.reduce((sum, e) => sum + e.speakerCount, 0)}</div>
+                <div className="stat-label">Total Speakers</div>
+              </div>
             </div>
-          )}
-        </div>
-      </section>
-      <PageJsonLd
-        pathname={resolvedParams.year ? `/speakers/${year}` : '/speakers'}
-        title={resolvedParams.year ? `Speakers ${year}` : 'Speakers'}
-        breadcrumbTitle={resolvedParams.year ? `Speakers ${year}` : 'Speakers'}
-        confYear={resolvedParams.year ? year : undefined}
-        parentBreadcrumb={resolvedParams.year ? { name: 'Speakers', pathname: '/speakers' } : undefined}
-      />
+          </section>
+        )}
+      </div>
+      <PageJsonLd pathname="/speakers" title="Speakers" breadcrumbTitle="Speakers" />
     </>
   );
 }

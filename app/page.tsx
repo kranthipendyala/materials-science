@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 import { PLACEHOLDER, sessions as dummySessions, scheduleData as dummySchedule } from '@/lib/dummy-data';
 
@@ -6,12 +6,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     pageUrl: 'home',
     canonical: '/',
-    fallbackTitle: 'Nursing Conferences 2026 | Singapore Nursing Research Conference',
-    fallbackDescription: 'Nursing Conferences 2026 is a leading Nursing conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore and virtually.',
-    fallbackKeywords: 'Nursing Conferences 2026, Nursing Research Conferences, Nursing Congress, Singapore Nursing Conference',
+    fallbackTitle: 'Materials Science Conferences 2027 | Singapore Materials Science Conference',
+    fallbackDescription: 'Materials Science Conferences 2027 (ICMSE 2027) is a leading Materials Science conference in the Asia Pacific Region, held March 18-20, 2027 in Singapore and virtually.',
+    fallbackKeywords: 'Materials Science Conferences 2027, Materials Science Conference, Materials Conferences, ICMSE 2027, Singapore Materials Science Conference',
   });
 }
-import { getConferenceData, getCmsSpeakers, getScientificSessions, getPastEvents, getInformationPages, getEditions, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug, toRelativePath, CMS_CONF_PC_ID } from '@/lib/cms';
+import { getConferenceData, getCmsSpeakers, getScientificSessions, getPastEvents, getInformationPages, getEditions, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug, toRelativePath, toWebPSiblingUrl } from '@/lib/cms';
+import S3Image from '@/components/S3Image';
 import SignUpForm from '@/components/SignUpForm';
 import PastConferences from '@/components/PastConferences';
 import ScheduleTabs from '@/components/ScheduleTabs';
@@ -32,7 +33,7 @@ export default async function HomePage() {
   ]);
 
   const latest = confData?.conferences?.find(c => c.is_latest);
-  const pcId = confData?.pc_id ?? CMS_CONF_PC_ID;
+  const pcId = confData?.pc_id ?? 228;
   const conferenceId = latest?.conference_id ?? 0;
 
   // --- Speakers (CURRENT edition, home_display=1; hide unless >6) ---
@@ -111,8 +112,8 @@ export default async function HomePage() {
   }
 
   // --- About section (from editions API) ---
-  const shortname = confData?.shortname ?? 'Nursing';
-  const confYear = latest?.conf_year ?? '2026';
+  const shortname = confData?.shortname ?? 'ICMSE';
+  const confYear = latest?.conf_year ?? '2027';
   const eventMode = latest?.event_mode ?? 'Hybrid Event';
   const aboutHeading = `About ${shortname.toUpperCase()} ${confYear} | ${eventMode.toUpperCase()}`;
   const editionsList = editionsData?.editions ?? [];
@@ -153,9 +154,9 @@ export default async function HomePage() {
   // Fallback to dummy if no CMS schedule
   if (scheduleDays.length === 0) {
     scheduleDays.push(
-      { label: "Day-01", date: "March 19, 2026", items: dummySchedule.day1.map(i => ({ time: i.time, event: i.event })) },
-      { label: "Day-02", date: "March 20, 2026", items: dummySchedule.day2.map(i => ({ time: i.time, event: i.event })) },
-      { label: "Day-03", date: "March 21, 2026", items: dummySchedule.day3.map(i => ({ time: i.time, event: i.event })) },
+      { label: "Day-01", date: "March 18, 2027", items: dummySchedule.day1.map(i => ({ time: i.time, event: i.event })) },
+      { label: "Day-02", date: "March 19, 2027", items: dummySchedule.day2.map(i => ({ time: i.time, event: i.event })) },
+      { label: "Day-03", date: "March 20, 2027", items: dummySchedule.day3.map(i => ({ time: i.time, event: i.event })) },
     );
   }
 
@@ -164,7 +165,7 @@ export default async function HomePage() {
 
   // --- Past conferences ---
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  /** Format "DD-MM-YYYY" start & end as e.g. "March 19-21, 2026" or "March 29-April 2, 2026" */
+  /** Format "DD-MM-YYYY" start & end as e.g. "March 15-17, 2027" or "March 29-April 2, 2026" */
   function formatDateRange(startStr: string, endStr: string): string {
     const [dS, mS, yS] = startStr.split('-').map(Number);
     const [dE, mE, yE] = endStr.split('-').map(Number);
@@ -264,6 +265,29 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* LCP preload: emit a high-priority preload link for the first banner so
+          the browser starts fetching the LCP image ahead of CSS/fonts. Prefer
+          the .webp sibling when available (smaller, modern-browser default);
+          fall back to the original jpg/png for any S3 URL we didn't generate
+          a webp for. Next.js auto-hoists <link rel="preload"> tags to <head>. */}
+      {bannerUrls[0] && (
+        toWebPSiblingUrl(bannerUrls[0]) ? (
+          <link
+            rel="preload"
+            as="image"
+            href={toWebPSiblingUrl(bannerUrls[0])!}
+            type="image/webp"
+            fetchPriority="high"
+          />
+        ) : (
+          <link
+            rel="preload"
+            as="image"
+            href={bannerUrls[0]}
+            fetchPriority="high"
+          />
+        )
+      )}
       <FlashBar flashLinks={flashLinks} />
       {/* SLIDER */}
       <section className="no-padding m-t-20 m-b-20 m-margin-0">
@@ -272,10 +296,15 @@ export default async function HomePage() {
             <div className="carousel boxed-slider arrows-visibile" data-items="1">
               {bannerUrls.map((url, i) => (
                 <div className="owl-bg-img" key={i}>
-                  <img
+                  <S3Image
                     src={url}
-                    alt="Nursing Research Conferences 2026"
+                    alt={`${shortname.toUpperCase()} ${confYear} ${eventMode} — Banner ${i + 1}`}
                     className="img-responsive"
+                    width={883}
+                    height={470}
+                    {...(i === 0
+                      ? { fetchPriority: 'high', loading: 'eager', decoding: 'async' as const }
+                      : { loading: 'lazy' as const, decoding: 'async' as const })}
                   />
                 </div>
               ))}
@@ -332,24 +361,24 @@ export default async function HomePage() {
               ) : (
                 <>
                   <p style={{ textAlign: 'justify' }}>
-                    We are pleased to invite you to the <strong>6th Edition of Singapore Nursing Research
-                    Conference</strong>, set to take place from <strong>March 19-21, 2026</strong>, in{' '}
+                    We are pleased to invite you to the <strong>10th Edition of the International Conference
+                    on Materials Science and Engineering</strong>, set to take place from <strong>March 18-20, 2027</strong>, in{' '}
                     <strong>Singapore</strong> and <strong>Virtually</strong>. Focused on the theme{' '}
-                    <strong><em>&ldquo;Nursing Without Borders: Innovation, Collaboration, and Holistic
-                    Care&rdquo;</em></strong>, this conference will provide a global stage for nursing
-                    professionals to explore new developments, share research, and engage in meaningful
-                    conversations that advance healthcare and patient outcomes.
+                    <strong><em>&ldquo;Innovations in Materials Science and Engineering for Future
+                    Technologies&rdquo;</em></strong>, this conference will provide a global stage for materials
+                    scientists and engineers to explore new developments, share research, and engage in
+                    meaningful conversations that advance materials innovation across industry and academia.
                   </p>
                   <p style={{ textAlign: 'justify' }}>
-                    Bringing together nurses, educators, researchers, healthcare executives,
-                    policymakers, and students, this event will serve as a vital platform for
+                    Bringing together materials scientists, engineers, researchers, industry professionals,
+                    innovators, and students, this event will serve as a vital platform for
                     professional development and knowledge exchange.
                   </p>
                   <p style={{ textAlign: 'justify' }}>
-                    Sessions will cover a broad spectrum of topics, including community and home health
-                    nursing, intensive and critical care, occupational health nursing, nursing education,
-                    nursing informatics and the integration of artificial intelligence in nursing
-                    practice.
+                    Sessions will cover a broad spectrum of topics, including nanomaterials, biomaterials,
+                    polymer science, advanced composites, electronic and magnetic materials, energy
+                    materials, sustainable materials, metallurgy, and materials characterization
+                    techniques.
                   </p>
                 </>
               )}
@@ -388,7 +417,7 @@ export default async function HomePage() {
             </div>
             <div className="col-md-4 p-20 p-t-20">
               <div className="m-t-10">
-                <h3 className="m-b-0" style={{ fontSize: '24px' }}>SIGN UP FOR UPDATES</h3>
+                <p className="m-b-0 signup-label" style={{ fontSize: '24px', fontWeight: 700, color: 'inherit' }}>SIGN UP FOR UPDATES</p>
                 <p className="m-b-0" style={{ fontSize: '13px' }}>
                   Get news, updates, and more from the Conference.
                 </p>
@@ -400,7 +429,7 @@ export default async function HomePage() {
       </section>
 
       {/* Scientific Committee Members */}
-      {committeeList.length > 4 && (
+      {committeeList.length > 0 && (
         <section className="p-t-0 p-b-0">
           <div className="container p-t-20 p-b-20">
             <div className="heading whiteBg_heading m-b-20">
@@ -411,7 +440,7 @@ export default async function HomePage() {
                 <div key={i} className="col-md-3 col-sm-4 col-xs-6 home-sc col-members">
                   <div className="team-member">
                     <div className="team-image">
-                      <img src={member.photo} title={member.name} alt={`${member.name}, Speaker`} />
+                      <S3Image src={member.photo} title={member.name} alt={`${member.name}, Speaker`} width={300} height={300} loading="lazy" decoding="async" />
                     </div>
                     <div className="team-desc">
                       <h3><a href={member.href} title={member.name}>{member.name}</a></h3>
@@ -444,7 +473,7 @@ export default async function HomePage() {
                 <div key={i} className="col-md-2 col-sm-4 col-xs-6 col">
                   <div className="team-member">
                     <div className="team-image">
-                      <img src={speaker.photo} title={speaker.name} alt={`${speaker.name}, Speaker`} />
+                      <S3Image src={speaker.photo} title={speaker.name} alt={`${speaker.name}, Speaker`} width={300} height={300} loading="lazy" decoding="async" />
                     </div>
                     <div className="team-desc">
                       <h3><a href={speaker.href} title={speaker.name}>{speaker.name}</a></h3>
@@ -460,7 +489,7 @@ export default async function HomePage() {
                   <div key={i} className="col-md-2 col-sm-4 col-xs-6 col">
                     <div className="team-member">
                       <div className="team-image">
-                        <img src={speaker.photo} title={speaker.name} alt={`${speaker.name}, Speaker`} />
+                        <S3Image src={speaker.photo} title={speaker.name} alt={`${speaker.name}, Speaker`} width={300} height={300} loading="lazy" decoding="async" />
                       </div>
                       <div className="team-desc">
                         <h3><a href={speaker.href} title={speaker.name}>{speaker.name}</a></h3>
@@ -492,7 +521,10 @@ export default async function HomePage() {
             <div className="col-md-6 center">
               <div className="publishing_partner">
                 <a href="/cpd-accreditation">
-                  <img src="/images/MCPN.png" alt="MCPN Accreditation" />
+                  <picture>
+                    <source type="image/webp" srcSet="/images/MCPN.webp" />
+                    <img src="/images/MCPN.png" alt="MCPN Accreditation" width={540} height={185} loading="lazy" decoding="async" />
+                  </picture>
                 </a>
               </div>
               <div className="partner-links">
@@ -523,10 +555,18 @@ export default async function HomePage() {
                         </div>
                         <div className="past-links">
                           <ul>
-                            {pe.book_pdf && <li><a href={toS3Url(pe.book_pdf)}>Book</a></li>}
-                            {pe.program_pdf && <li><a href={toS3Url(pe.program_pdf)}>Program</a></li>}
+                            {pe.book_pdf && <li><a href={toS3Url(pe.book_pdf)} target="_blank" rel="noopener noreferrer">Book</a></li>}
+                            {pe.program_pdf && <li><a href={toS3Url(pe.program_pdf)} target="_blank" rel="noopener noreferrer">Program</a></li>}
                             {(pe.gallery_link || (pe.gallery && pe.gallery.length > 0)) && (
-                              <li><a href={pe.gallery_link || `/gallery/${pe.conf_year}`} className="bg1">Gallery</a></li>
+                              <li>
+                                <a
+                                  href={pe.gallery_link || `/gallery/${pe.conf_year}`}
+                                  className="bg1"
+                                  {...(pe.gallery_link ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                >
+                                  Gallery
+                                </a>
+                              </li>
                             )}
                             <li><a href={`/speakers/${pe.conf_year}`} className="bg2">Speakers</a></li>
                           </ul>
@@ -534,11 +574,11 @@ export default async function HomePage() {
                       </div>
                     ))
                   ) : (
-                    ['NURSING 2025', 'NURSING 2024', 'NURSING 2023', 'NURSING 2022', 'NURSING 2021'].map(
+                    ['Materials 2026', 'Materials 2025', 'Materials 2024', 'Materials 2023', 'Materials 2022'].map(
                       (conf, i) => (
                         <div key={i} className="past-info-row">
                           <div className="title">
-                            <span>{conf}</span> | March 24-26, {2025 - i}
+                            <span>{conf}</span> | March 16-18, {2026 - i}
                           </div>
                           <div className="past-links">
                             <ul>
@@ -562,7 +602,7 @@ export default async function HomePage() {
                 </div>
                 <div className="highlights-box">
                   <div className="icon">
-                    <img src={PLACEHOLDER.speakerIcon} alt="Speakers" />
+                    <img src={PLACEHOLDER.speakerIcon} alt="Speakers" width={64} height={64} loading="lazy" decoding="async" />
                   </div>
                   <div className="text">
                     <span>{totalPastSpeakers > 0 ? `${totalPastSpeakers}+` : '286'}</span> Speakers Participated
@@ -573,12 +613,12 @@ export default async function HomePage() {
                     <span>{totalPastCountries > 0 ? `${totalPastCountries}+` : '46'}</span> Countries Involved
                   </div>
                   <div className="icon">
-                    <img src={PLACEHOLDER.countriesIcon} alt="Countries" />
+                    <img src={PLACEHOLDER.countriesIcon} alt="Countries" width={64} height={64} loading="lazy" decoding="async" />
                   </div>
                 </div>
                 <div className="highlights-box">
                   <div className="icon">
-                    <img src={PLACEHOLDER.universitiesIcon} alt="Universities" />
+                    <img src={PLACEHOLDER.universitiesIcon} alt="Universities" width={64} height={64} loading="lazy" decoding="async" />
                   </div>
                   <div className="text">
                     <span>{totalPastUniversities > 0 ? `${totalPastUniversities}+` : '236'}</span> Universities/Institutes
@@ -630,7 +670,7 @@ export default async function HomePage() {
             videos={
               videoItems.length > 0
                 ? videoItems.map((v) => ({ id: extractYouTubeId(v.video_id), title: v.title }))
-                : [{ id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' }]
+                : [{ id: '4-rvi49hklA', title: 'Materials Science Conference 2026 | Singapore' }]
             }
           />
           <div className="text-center m-t-20">
@@ -662,9 +702,9 @@ export default async function HomePage() {
                       photoCount: pe.gallery.length,
                     };
                   })
-                : ['2025', '2024', '2023'].map((year) => ({
+                : ['2026', '2025', '2024'].map((year) => ({
                     year,
-                    title: `Nursing Research Conference ${year}`,
+                    title: `International Conference on Materials Science and Engineering ${year}`,
                     location: 'Singapore',
                     image: PLACEHOLDER.gallery,
                     href: '#',

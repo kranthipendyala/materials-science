@@ -71,9 +71,9 @@ export async function GET() {
     if (confData?.web_banner) {
       try {
         const banners: string[] = JSON.parse(confData.web_banner);
-        for (const b of banners) {
-          if (b) images.push(imageEntry(toS3Url(b)));
-        }
+        banners.forEach((b, i) => {
+          if (b) images.push(imageEntry(toS3Url(b), `${confData.fullname} Banner ${i + 1}`));
+        });
       } catch { /* ignore malformed JSON */ }
     }
 

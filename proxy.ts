@@ -17,11 +17,9 @@ const TRACKING_PARAMS = ['fbclid', 'utm_source', 'utm_medium', 'utm_campaign', '
 
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone()
-  const { pathname } = url
 
   const host = request.headers.get('host') || ''
   const isLocalhost = host.startsWith('localhost') || host.startsWith('127.0.0.1')
-  const isLocalIP = isLocalhost || host.startsWith('192.168.') || host.startsWith('10.') || host.startsWith('172.')
 
   // ── 1) Force HTTPS (production only, skip for localhost) ──
   if (!isLocalhost && CANONICAL_HOST && request.headers.get('x-forwarded-proto') === 'http') {
@@ -47,31 +45,6 @@ export function proxy(request: NextRequest) {
   }
   if (hasTracking) {
     return NextResponse.redirect(url, 301)
-  }
-
-  // ── 4) Access control ──
-  const PUBLIC_PREFIXES = ['/login-access', '/403', '/api/access', '/register/payment', '/api/payments', '/api/form-submissions', '/api/trying-local']
-
-  if (PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) {
-    return NextResponse.next()
-  }
-
-  // Silence unused-var warning (isLocalIP retained for future use)
-  void isLocalIP
-
-  const accessToken = request.cookies.get('site_access')?.value
-  if (!accessToken) {
-    if (pathname.startsWith('/api/')) {
-      return NextResponse.json(
-        { success: false, message: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
-    const redirectUrl = request.nextUrl.clone()
-    redirectUrl.pathname = '/403'
-    redirectUrl.search = ''
-    return NextResponse.redirect(redirectUrl)
   }
 
   return NextResponse.next()

@@ -6,9 +6,9 @@
 export const registerContent = {
   /** Registration pricing table */
   pricingTable: {
-    earlyBirdDeadline: "Before March 17, 2026",
-    midTermDeadline: "Before March 16, 2026",
-    onSpotDeadline: "On/Before June 22, 2026",
+    earlyBirdDeadline: "Before March 13, 2027",
+    midTermDeadline: "Before March 12, 2027",
+    onSpotDeadline: "On/Before June 22, 2027",
     types: [
       { id: "presenter_inperson", label: "Presenter (In-Person)", prices: ["$739", "$839", "$939"] },
       { id: "presenter_virtual", label: "Presenter (Virtual)", prices: ["$439", "$539", "$639"] },
@@ -26,25 +26,25 @@ export const registerContent = {
 
   /** Check-in date options */
   checkinDates: [
-    { value: "20-06-2026", label: "20th June 2026" },
-    { value: "21-06-2026", label: "21st June 2026" },
-    { value: "22-06-2026", label: "22nd June 2026" },
-    { value: "23-06-2026", label: "23rd June 2026" },
-    { value: "24-06-2026", label: "24th June 2026" },
+    { value: "13-03-2027", label: "13th March 2027" },
+    { value: "14-03-2027", label: "14th March 2027" },
+    { value: "15-03-2027", label: "15th March 2027" },
+    { value: "16-03-2027", label: "16th March 2027" },
+    { value: "17-03-2027", label: "17th March 2027" },
   ],
 
   /** Check-out date options */
   checkoutDates: [
-    { value: "22-06-2026", label: "22nd June 2026" },
-    { value: "23-06-2026", label: "23rd June 2026" },
-    { value: "24-06-2026", label: "24th June 2026" },
-    { value: "25-06-2026", label: "25th June 2026" },
-    { value: "26-06-2026", label: "26th June 2026" },
+    { value: "15-03-2027", label: "15th March 2027" },
+    { value: "16-03-2027", label: "16th March 2027" },
+    { value: "17-03-2027", label: "17th March 2027" },
+    { value: "18-03-2027", label: "18th March 2027" },
+    { value: "19-03-2027", label: "19th March 2027" },
   ],
 
   /** Accompanying person price */
   accompanyingPrice: 200,
 
   /** Transfer deadline for cancellation policy */
-  transferDeadline: "June 22, 2026",
+  transferDeadline: "March 18, 2027",
 } as const;

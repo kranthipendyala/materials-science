@@ -1,10 +1,10 @@
 {
   "general_queries": {
-    "email": "materials@magnusconference.com",
+    "email": "materials@magnusconferences.org",
     "phone": "+1 (702) 988-2320"
   },
   "program_enquiry": {
-    "email": "materials@magnusconferences.org",
+    "email": "materials@magnusconference.com",
     "whatsapp": "+1 (640) 666-9566"
   },
   "finance": {
@@ -13,7 +13,7 @@
     "extension": "23"
   },
   "conference_secretariat": {
-    "email": "secretary2019@magnusconference.com",
+    "email": "secretary@magnusconference.com",
     "phone": "+1 (702) 988-2320",
     "extension": "22"
   },

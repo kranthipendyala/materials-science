@@ -3,7 +3,7 @@ import Sidebar from '@/components/Sidebar';
 import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import BrochureFormClient from '@/components/BrochureFormClient';
-import { getFormIds, getInformationPages } from '@/lib/cms';
+import { getConferenceData, getInformationPages, toS3Url } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,8 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ConferenceBrochure() {
-  const [{ pcId, conferenceId }, data] = await Promise.all([getFormIds(), getInformationPages()]);
+  const [conf, data] = await Promise.all([getConferenceData(), getInformationPages()]);
   const page = data?.pages?.find((p) => p.page_url === 'conference-brochure');
+  const latest = conf?.conferences?.find((c) => c.is_latest);
+  const pcId = conf?.pc_id ?? 0;
+  const conferenceId = latest?.conference_id ?? 0;
+  const brochureFile = latest?.brochure_file ? toS3Url(latest.brochure_file) : null;
 
   return (
     <>
@@ -51,7 +55,7 @@ export default async function ConferenceBrochure() {
                   <h3 className="text-b-color m-b-0"> Enter Your Details </h3>
                   <p> Please feel free to contact us for any information, all the queries will be answered by the conference secretariat <br />within 24 hrs. </p>
 
-                  <BrochureFormClient pcId={pcId} conferenceId={conferenceId} />
+                  <BrochureFormClient pcId={pcId} conferenceId={conferenceId} brochureFile={brochureFile} />
                 </div>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'gallery',
     canonical: '/gallery',
     fallbackTitle: 'Photo Gallery',
-    fallbackDescription: 'Browse photo galleries from past editions of the Nursing Research Conference.',
+    fallbackDescription: 'Browse photo galleries from past editions of the International Conference on Materials Science and Engineering.',
   });
 }
 

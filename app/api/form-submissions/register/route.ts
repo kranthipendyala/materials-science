@@ -82,18 +82,34 @@ export async function PUT(req: NextRequest) {
     }
 
     const id = fields.id;
-    const result = await cmsPut(`/form-submissions/doc/${id}`, fields);
 
     const isSuccess = fields.payment_status === "completed" || fields.pay_status === "1";
     const isFailed = fields.payment_status === "failed" || fields.pay_status === "0";
+
+    // Normalise pay_status / pay_type into the CMS document so the backend
+    // can query by these canonical fields regardless of what the client sent.
+    const resolvedPayType = fields.payment_type || fields.pay_type || fields.payment_gateway || "";
+    if (isSuccess || isFailed) {
+      fields.pay_status = isSuccess ? "1" : "0";
+      fields.pay_type = resolvedPayType;
+    }
+
+    const result = await cmsPut(`/form-submissions/doc/${id}`, fields);
 
     if (isSuccess || isFailed) {
       const payLogBase = { form_type: "payment_status", pc_id: fields.pc_id, conference_id: fields.conference_id, email: fields.email };
       const paymentFields = {
         pay_status: isSuccess ? "1" : "0",
-        pay_type: fields.payment_type || fields.pay_type || "",
-        web_token: fields.web_token || String(id),
+        pay_type: resolvedPayType,
+        web_token: fields.register_id || fields.web_token || String(id),
         transaction_id: fields.transaction_id || "",
+        email: fields.email || "",
+        name: fields.name || "",
+        amount: fields.total_price || fields.amount || "",
+        currency: fields.currency || "USD",
+        pc_id: fields.pc_id || "",
+        conference_id: fields.conference_id || "",
+        register_id: fields.register_id || String(id),
       };
 
       // Run in background after response is sent

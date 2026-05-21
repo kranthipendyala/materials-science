@@ -42,6 +42,12 @@ export async function GET() {
   ]);
 
   const entries: string[] = [];
+  const seenLocs = new Set<string>();
+  const pushEntry = (loc: string, priority: string) => {
+    if (seenLocs.has(loc)) return;
+    seenLocs.add(loc);
+    entries.push(urlEntry(loc, today, priority));
+  };
   const events = (pastEvents ?? []).filter((e) => e.status === 1);
 
   /* ── 1. Main Pages ────────────────────────────────────────────── */
@@ -66,26 +72,29 @@ export async function GET() {
     { path: "/program/scientific-program", priority: "0.8" },
     { path: "/scientific-committee", priority: "0.8" },
     { path: "/speakers", priority: "0.8" },
+    { path: "/terms-and-conditions", priority: "0.5" },
+    { path: "/privacy-policy", priority: "0.5" },
+    { path: "/cpd-accreditation", priority: "0.5" },
   ];
 
   for (const p of mainPages) {
-    entries.push(urlEntry(`${SITE_URL}${p.path}`, today, p.priority));
+    pushEntry(`${SITE_URL}${p.path}`, p.priority);
   }
 
   /* ── 2. Edition Specific Pages ────────────────────────────────── */
   for (const e of events) {
-    entries.push(urlEntry(`${SITE_URL}/${e.conf_year}`, today, "0.8"));
+    pushEntry(`${SITE_URL}/${e.conf_year}`, "0.8");
   }
 
   for (const e of events) {
-    entries.push(urlEntry(`${SITE_URL}/scientific-committee/${e.conf_year}`, today, "0.8"));
+    pushEntry(`${SITE_URL}/scientific-committee/${e.conf_year}`, "0.8");
   }
-  if (year) entries.push(urlEntry(`${SITE_URL}/scientific-committee/${year}`, today, "0.8"));
+  if (year) pushEntry(`${SITE_URL}/scientific-committee/${year}`, "0.8");
 
   for (const e of events) {
-    entries.push(urlEntry(`${SITE_URL}/speakers/${e.conf_year}`, today, "0.8"));
+    pushEntry(`${SITE_URL}/speakers/${e.conf_year}`, "0.8");
   }
-  if (year) entries.push(urlEntry(`${SITE_URL}/speakers/${year}`, today, "0.8"));
+  if (year) pushEntry(`${SITE_URL}/speakers/${year}`, "0.8");
 
   /* ── 3. Speaker Pages ─────────────────────────────────────────── */
   const allSpeakers = speakersData?.speakers ?? [];
@@ -93,23 +102,27 @@ export async function GET() {
     (sp) => sp.is_speaker && sp.speaker_editions?.some((e) => e.status === 1)
   );
   for (const sp of activeSpeakers) {
-    entries.push(urlEntry(`${SITE_URL}/speaker/${toSlug(sp.name)}`, today, "0.8"));
+    pushEntry(`${SITE_URL}/speaker/${toSlug(sp.name)}`, "0.8");
   }
 
   /* ── 4. Scientific Program Year Pages ────────────────────────── */
   for (const e of events) {
-    entries.push(urlEntry(`${SITE_URL}/program/scientific-program/${e.conf_year}`, today, "0.8"));
+    pushEntry(`${SITE_URL}/program/scientific-program/${e.conf_year}`, "0.8");
   }
-  if (year) entries.push(urlEntry(`${SITE_URL}/program/scientific-program/${year}`, today, "0.8"));
+  if (year) pushEntry(`${SITE_URL}/program/scientific-program/${year}`, "0.8");
 
   /* ── 5. Individual Program Pages ─────────────────────────────── */
+  // CMS often carries duplicate program_editions rows for the same talk
+  // (different `presentation` modes — Keynote In-Person + Poster Virtual,
+  // etc.). The slug derived from title collapses them, so pushEntry's
+  // global dedupe set drops the duplicates.
   const programSpeakers = allSpeakers.filter(
     (sp) => sp.is_program && sp.program_editions?.some((e) => e.status === 1)
   );
   for (const sp of programSpeakers) {
     for (const pe of sp.program_editions ?? []) {
       if (pe.status !== 1 || !pe.title) continue;
-      entries.push(urlEntry(`${SITE_URL}/program/scientific-program/${pe.conf_year}/${toSlug(pe.title)}`, today, "0.8"));
+      pushEntry(`${SITE_URL}/program/scientific-program/${pe.conf_year}/${toSlug(pe.title)}`, "0.8");
     }
   }
 
@@ -122,13 +135,13 @@ export async function GET() {
     return true;
   });
   for (const s of sessions) {
-    entries.push(urlEntry(`${SITE_URL}/program/scientific-sessions/${s.page_url}`, today, "0.9"));
+    pushEntry(`${SITE_URL}/program/scientific-sessions/${s.page_url}`, "0.9");
   }
 
   /* ── 7. Gallery Year Pages ────────────────────────────────────── */
   const galleryEvents = events.filter((e) => e.gallery && e.gallery.length > 0);
   for (const e of galleryEvents) {
-    entries.push(urlEntry(`${SITE_URL}/gallery/${e.conf_year}`, today, "0.8"));
+    pushEntry(`${SITE_URL}/gallery/${e.conf_year}`, "0.8");
   }
 
   const xml = [

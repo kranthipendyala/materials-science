@@ -27,7 +27,7 @@ export default function ScheduleTabs({ days }: { days: ScheduleDay[] }) {
                   <div className="time">{item.time}</div>
                 </div>
                 <div className="col-md-9 col-sm-6 col-xs-12">
-                  <div className="text"><h4>{item.event}</h4></div>
+                  <div className="text"><h3>{item.event}</h3></div>
                 </div>
               </div>
             ))}

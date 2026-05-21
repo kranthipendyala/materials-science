@@ -1,0 +1,15 @@
+# Target modern browsers only — drops core-js polyfills for Baseline features
+# (Array.at, Array.flat, Array.flatMap, Object.fromEntries, Object.hasOwn,
+# String.trimStart/trimEnd). Mirror package.json#browserslist as backup since
+# Next.js's SWC transform reads .browserslistrc if package.json is ignored.
+chrome >= 91
+edge >= 91
+firefox >= 90
+safari >= 15
+ios_saf >= 15
+and_chr >= 91
+and_ff >= 90
+samsung >= 16
+not dead
+not ie 11
+not op_mini all

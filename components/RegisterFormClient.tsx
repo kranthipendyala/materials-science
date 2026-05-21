@@ -44,6 +44,14 @@ interface DateOption {
   label: string;
 }
 
+interface DiscountEntry {
+  id: number;
+  email: string;
+  percRegister: number;
+  percAccom: number;
+  customAmount: number;
+}
+
 interface RegisterFormClientProps {
   pcId: number;
   conferenceId: number;
@@ -57,6 +65,7 @@ interface RegisterFormClientProps {
   checkoutDates: readonly DateOption[];
   accompanyingPrice: number;
   pageDescription?: string;
+  discounts?: DiscountEntry[];
 }
 
 function parsePrice(priceStr: string): number {
@@ -83,6 +92,7 @@ export default function RegisterFormClient({
   checkoutDates,
   accompanyingPrice,
   pageDescription,
+  discounts = [],
 }: RegisterFormClientProps) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
@@ -150,13 +160,35 @@ export default function RegisterFormClient({
     return idx >= 0 ? idx : pricingTable.deadlines.length - 1;
   }, [pricingTable.deadlines]);
 
-  const regPrice = selectedPricing ? parsePrice(selectedPricing.prices[activeDeadlineIndex]) : 0;
+  const baseRegPrice = selectedPricing ? parsePrice(selectedPricing.prices[activeDeadlineIndex]) : 0;
   const nights = calcNights(checkin, checkout);
   const accomOption = accommodation.find((a) => a.value === selectedAccom);
-  const accomPrice = accomOption && nights > 0 ? accomOption.price * nights : 0;
-  const totalRegPrice = regPrice * participants;
+  const accomBase = accomOption && nights > 0 ? accomOption.price * nights : 0;
+
+  const matchedDiscount = useMemo(() => {
+    const e = formEmail.trim().toLowerCase();
+    if (!e) return null;
+    return discounts.find((d) => d.email === e) ?? null;
+  }, [discounts, formEmail]);
+
+  const regPrice = matchedDiscount && matchedDiscount.customAmount > 0
+    ? matchedDiscount.customAmount
+    : baseRegPrice;
+
+  const totalRegBeforeDiscount = regPrice * participants;
+  const regDiscountAmount = matchedDiscount && matchedDiscount.customAmount === 0 && matchedDiscount.percRegister > 0
+    ? Math.round(totalRegBeforeDiscount * matchedDiscount.percRegister) / 100
+    : 0;
+  const totalRegPrice = totalRegBeforeDiscount - regDiscountAmount;
+
+  const accomDiscountAmount = matchedDiscount && matchedDiscount.percAccom > 0
+    ? Math.round(accomBase * matchedDiscount.percAccom) / 100
+    : 0;
+  const totalAccomPrice = accomBase - accomDiscountAmount;
+  const accomPrice = accomBase;
+
   const totalAccompanying = accompanying * accompanyingPrice;
-  const totalPrice = totalRegPrice + accomPrice + totalAccompanying;
+  const totalPrice = totalRegPrice + totalAccomPrice + totalAccompanying;
 
   const categoryLabel = selectedPricing
     ? selectedPricing.label.toLowerCase().replace("(", "").replace(")", "")
@@ -203,7 +235,7 @@ export default function RegisterFormClient({
       whatsapp: formData.get("whatsapp"),
       institution: formData.get("institution"),
       country: formData.get("country"),
-      participation_type: selectedType,
+      participation_type: selectedPricing?.label || selectedType,
       accommodation: selectedAccom || "",
       checkin_date: checkin,
       checkout_date: checkout,
@@ -214,6 +246,15 @@ export default function RegisterFormClient({
       total_price: totalPrice,
       pc_id: pcId,
       conference_id: conferenceId,
+      ...(matchedDiscount && {
+        discount_id: matchedDiscount.id,
+        discount_email: matchedDiscount.email,
+        discount_perc_register: matchedDiscount.percRegister,
+        discount_perc_accom: matchedDiscount.percAccom,
+        discount_custom_amount: matchedDiscount.customAmount,
+        discount_register_amount: regDiscountAmount,
+        discount_accom_amount: accomDiscountAmount,
+      }),
     };
 
     try {
@@ -244,7 +285,7 @@ export default function RegisterFormClient({
           accompanying,
           accompanyingTotal: totalAccompanying,
           accomLabel: accomOption?.label || "",
-          accomPrice: accomPrice,
+          accomPrice: totalAccomPrice,
           total: totalPrice,
           pc_id: pcId,
           conference_id: conferenceId,
@@ -264,7 +305,7 @@ export default function RegisterFormClient({
   }
 
   return (
-    <form ref={formRef} className="widget-subscribe-form" onSubmit={handleSubmit} autoComplete="off" noValidate>
+    <form ref={formRef} className="widget-subscribe-form" method="post" action="/register" onSubmit={handleSubmit} autoComplete="off">
 
       <div className="p-0">
         <div className="row center">
@@ -312,12 +353,19 @@ export default function RegisterFormClient({
                     <div className="form-group">
                       <label className="upper" htmlFor="reg-email"> Email<span className="star">*</span>: </label>
                       <input type="email" className="form-control required" name="email" placeholder="Enter Email" id="reg-email" required value={formEmail} onChange={(e) => setFormEmail(e.target.value)} onBlur={(e) => trackField("email", e.target.value)} />
+                      {matchedDiscount && (
+                        <small style={{ color: "#2d6a3f", fontWeight: 600, display: "block", marginTop: 4 }}>
+                          {matchedDiscount.customAmount > 0
+                            ? `Special rate applied: $${matchedDiscount.customAmount} per participant`
+                            : `Discount applied${matchedDiscount.percRegister > 0 ? ` — ${matchedDiscount.percRegister}% off registration` : ""}${matchedDiscount.percAccom > 0 ? `, ${matchedDiscount.percAccom}% off accommodation` : ""}`}
+                        </small>
+                      )}
                     </div>
                   </div>
                   <div className="col-md-6 col-sm-6 col-xs-12">
                     <div className="form-group">
                       <label className="upper" htmlFor="reg-alt-email"> Alternative Email </label>
-                      <input type="text" className="form-control" name="alt_email" placeholder="Enter Alternative Email" id="reg-alt-email" value={formAltEmail} onChange={(e) => setFormAltEmail(e.target.value)} />
+                      <input type="email" className="form-control" name="alt_email" placeholder="Enter Alternative Email" id="reg-alt-email" value={formAltEmail} onChange={(e) => setFormAltEmail(e.target.value)} />
                     </div>
                   </div>
                 </div>
@@ -326,13 +374,13 @@ export default function RegisterFormClient({
                   <div className="col-md-6 col-sm-6 col-xs-12">
                     <div className="form-group">
                       <label className="upper" htmlFor="reg-phone"> Phone<span className="star">*</span>: </label>
-                      <input type="text" className="form-control required" name="phone" placeholder="Enter Phone" id="reg-phone" required value={formPhone} onChange={(e) => setFormPhone(e.target.value)} />
+                      <input type="tel" className="form-control required" name="phone" placeholder="Enter Phone" id="reg-phone" required value={formPhone} onChange={(e) => setFormPhone(e.target.value)} />
                     </div>
                   </div>
                   <div className="col-md-6 col-sm-6 col-xs-12">
                     <div className="form-group">
                       <label className="upper" htmlFor="reg-whatsapp"> WhatsApp Number: </label>
-                      <input type="text" className="form-control" name="whatsapp" placeholder="Enter WhatsApp Number" id="reg-whatsapp" value={formWhatsapp} onChange={(e) => setFormWhatsapp(e.target.value)} />
+                      <input type="tel" className="form-control" name="whatsapp" placeholder="Enter WhatsApp Number" id="reg-whatsapp" value={formWhatsapp} onChange={(e) => setFormWhatsapp(e.target.value)} />
                     </div>
                   </div>
                 </div>
@@ -456,8 +504,8 @@ export default function RegisterFormClient({
         <div className="row m-b-10">
           <div className="col-md-4">
             <div className="form-group">
-              <label className="upper">Check In</label>
-              <select className="form-control" name="checkin_date" value={checkin} onChange={(e) => { setCheckin(e.target.value); setCheckout(""); }}>
+              <label className="upper" htmlFor="checkin-date">Check In</label>
+              <select id="checkin-date" className="form-control" name="checkin_date" value={checkin} onChange={(e) => { setCheckin(e.target.value); setCheckout(""); }}>
                 <option value="">Select Check In</option>
                 {checkinDates.map((d) => (
                   <option key={d.value} value={d.value}>{d.label}</option>
@@ -467,8 +515,8 @@ export default function RegisterFormClient({
           </div>
           <div className="col-md-4">
             <div className="form-group">
-              <label className="upper">Check Out</label>
-              <select className="form-control" name="checkout_date" value={checkout} onChange={(e) => setCheckout(e.target.value)}>
+              <label className="upper" htmlFor="checkout-date">Check Out</label>
+              <select id="checkout-date" className="form-control" name="checkout_date" value={checkout} onChange={(e) => setCheckout(e.target.value)}>
                 <option value="">Select Check Out</option>
                 {checkoutDates.map((d) => {
                   let disabled = true;
@@ -484,8 +532,8 @@ export default function RegisterFormClient({
           </div>
           <div className="col-md-4">
             <div className="form-group">
-              <label className="upper">Nights</label>
-              <input type="text" className="form-control" value={nights || ""} readOnly />
+              <label className="upper" htmlFor="num-nights">Nights</label>
+              <input id="num-nights" type="text" className="form-control" value={nights || ""} readOnly />
             </div>
           </div>
         </div>
@@ -495,8 +543,8 @@ export default function RegisterFormClient({
       <div className="row m-t-10">
         <div className="col-md-6">
           <div className="form-group">
-            <label>No. of Participants ( ${regPrice} each under <strong>{categoryLabel}</strong> category ):</label>
-            <select className="form-control" name="participants" value={participants} onChange={(e) => setParticipants(Number(e.target.value))}>
+            <label htmlFor="num-participants">No. of Participants ( ${regPrice} each under <strong>{categoryLabel}</strong> category ):</label>
+            <select id="num-participants" className="form-control" name="participants" value={participants} onChange={(e) => setParticipants(Number(e.target.value))}>
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>{n}</option>
               ))}
@@ -505,8 +553,8 @@ export default function RegisterFormClient({
         </div>
         <div className="col-md-6">
           <div className="form-group">
-            <label>No of Accompanying Persons ( ${accompanyingPrice} each )</label>
-            <select className="form-control" name="accompanying" value={accompanying} onChange={(e) => setAccompanying(Number(e.target.value))}>
+            <label htmlFor="accompanying-persons">No of Accompanying Persons ( ${accompanyingPrice} each )</label>
+            <select id="accompanying-persons" className="form-control" name="accompanying" value={accompanying} onChange={(e) => setAccompanying(Number(e.target.value))}>
               {Array.from({ length: 11 }, (_, i) => i).map((n) => (
                 <option key={n} value={n}>{n}</option>
               ))}
@@ -523,14 +571,26 @@ export default function RegisterFormClient({
             <tbody>
               <tr><td><strong>Registration Price:</strong></td><td className="text-right">${regPrice}</td></tr>
               <tr><td><strong>Participants:</strong></td><td className="text-right">{participants}</td></tr>
-              <tr style={{ backgroundColor: "#ddd" }}><td><strong>Total Registration Price:</strong></td><td className="text-right">${totalRegPrice}</td></tr>
+              {regDiscountAmount > 0 && (
+                <tr style={{ color: "#2d6a3f" }}>
+                  <td><strong>Registration Discount ({matchedDiscount?.percRegister}%):</strong></td>
+                  <td className="text-right">-${regDiscountAmount.toFixed(2)}</td>
+                </tr>
+              )}
+              <tr style={{ backgroundColor: "#ddd" }}><td><strong>Total Registration Price:</strong></td><td className="text-right">${totalRegPrice.toFixed(2)}</td></tr>
               {accompanying > 0 && (
                 <tr><td><strong>Accompanying Persons ({accompanying} x ${accompanyingPrice}):</strong></td><td className="text-right">${totalAccompanying}</td></tr>
               )}
               {accomPrice > 0 && (
-                <tr><td><strong>Accommodation ({nights} night{nights > 1 ? "s" : ""} x ${accomOption!.price}):</strong></td><td className="text-right">${accomPrice}</td></tr>
+                <tr><td><strong>Accommodation ({nights} night{nights > 1 ? "s" : ""} x ${accomOption!.price}):</strong></td><td className="text-right">${accomBase.toFixed(2)}</td></tr>
               )}
-              <tr><td><strong>Total Price:</strong></td><td className="text-right"><span className="lead" style={{ fontWeight: 700 }}>${totalPrice}</span></td></tr>
+              {accomDiscountAmount > 0 && (
+                <tr style={{ color: "#2d6a3f" }}>
+                  <td><strong>Accommodation Discount ({matchedDiscount?.percAccom}%):</strong></td>
+                  <td className="text-right">-${accomDiscountAmount.toFixed(2)}</td>
+                </tr>
+              )}
+              <tr><td><strong>Total Price:</strong></td><td className="text-right"><span className="lead" style={{ fontWeight: 700 }}>${totalPrice.toFixed(2)}</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -557,28 +617,8 @@ export default function RegisterFormClient({
       {/* Buttons */}
       <div className="row m-t-0 m-b-20">
         <div className="col-md-12 text-center">
-          <button
-            type="reset"
-            className="btn"
-            style={{
-              marginRight: 10,
-              backgroundColor: '#2c2c2c',
-              borderColor: '#2c2c2c',
-              color: '#ffffff',
-              padding: '12px 24px',
-              borderRadius: 0,
-              minWidth: 120,
-              fontWeight: 600,
-            }}
-          >
-            Reset
-          </button>
-          <button
-            type="submit"
-            className="btn btn-dark-theme"
-            disabled={submitting}
-            style={{ minWidth: 220, fontWeight: 600 }}
-          >
+          <button type="reset" className="btn" style={{ marginRight: 10, padding: "12px 22px", fontSize: 15, backgroundColor: "#222", borderColor: "#222", color: "#fff", borderRadius: 0 }}>Reset</button>
+          <button type="submit" className="btn btn-dark-theme" disabled={submitting} style={{ padding: "12px 28px", fontSize: 16 }}>
             {submitting ? "Processing..." : "Proceed To Register"}
           </button>
         </div>

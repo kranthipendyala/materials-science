@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'about-organizer',
     canonical: '/about/about-organizer',
     fallbackTitle: 'About Organizer',
-    fallbackDescription: 'Learn about Magnus Group, the organizer of the Nursing Research Conference.',
+    fallbackDescription: 'Learn about Magnus Group, the organizer of the International Conference on Materials Science and Engineering.',
   });
 }
 
@@ -144,7 +144,7 @@ export default async function AboutOrganizer() {
             videos={
               videoItems.length > 0
                 ? videoItems.map((v) => ({ id: extractYouTubeId(v.video_id), title: v.title }))
-                : [{ id: '4-rvi49hklA', title: 'Nursing Conference 2025 | Singapore' }]
+                : [{ id: '4-rvi49hklA', title: 'Materials Science Conference 2026 | Singapore' }]
             }
           />
           <div className="text-center m-t-20">
@@ -175,7 +175,7 @@ export default async function AboutOrganizer() {
                   })
                 : ['2025', '2024', '2023'].map((year) => ({
                     year,
-                    title: `Nursing Research Conference ${year}`,
+                    title: `International Conference on Materials Science and Engineering ${year}`,
                     location: 'Singapore',
                     image: PLACEHOLDER.gallery,
                     href: '#',

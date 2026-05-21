@@ -8,9 +8,15 @@ import countries from "@/data/countries.json";
 interface BrochureFormClientProps {
   pcId: number;
   conferenceId: number;
+  /**
+   * URL to the conference brochure PDF (from CMS `latest.brochure_file`).
+   * When present, a Download / View Brochure pair is rendered on successful
+   * submit so users get the file directly instead of waiting for an email.
+   */
+  brochureFile?: string | null;
 }
 
-export default function BrochureFormClient({ pcId, conferenceId }: BrochureFormClientProps) {
+export default function BrochureFormClient({ pcId, conferenceId, brochureFile }: BrochureFormClientProps) {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const captchaRef = useRef<ImageCaptchaHandle>(null);
@@ -55,9 +61,34 @@ export default function BrochureFormClient({ pcId, conferenceId }: BrochureFormC
 
       if (res.ok && data.success) {
         cleanup();
-        setStatus({ type: "success", message: "Thank you! The brochure has been sent to your email." });
+        setStatus({
+          type: "success",
+          message: brochureFile
+            ? "Thank you for your interest. Your download has started — use the links below if it didn't."
+            : "Thank you! The brochure has been sent to your email.",
+        });
         form.reset();
         captchaRef.current?.refresh();
+
+        // Auto-trigger the download in a new tab. The synthetic anchor click
+        // is the safest cross-browser way to do this after an async fetch —
+        // window.open() is often popup-blocked when fired after a network
+        // round-trip (user-gesture token expired). The visible Download /
+        // View links in the success banner still work as a fallback.
+        if (brochureFile && typeof window !== "undefined") {
+          try {
+            const a = document.createElement("a");
+            a.href = brochureFile;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.download = "";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          } catch {
+            // Browser blocked the auto-download — the banner links remain available.
+          }
+        }
       } else {
         setStatus({ type: "error", message: data.message || "Something went wrong. Please try again." });
         captchaRef.current?.refresh();
@@ -136,7 +167,31 @@ export default function BrochureFormClient({ pcId, conferenceId }: BrochureFormC
             ) : (
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#991b1b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
             )}
-            <span style={{ flex: 1 }}><strong>{status.type === "success" ? "Success: " : "Error: "}</strong>{status.message}</span>
+            <span style={{ flex: 1 }}>
+              <strong>{status.type === "success" ? "Success: " : "Error: "}</strong>{status.message}
+              {status.type === "success" && brochureFile && (
+                <>
+                  {" "}
+                  <a
+                    href={brochureFile}
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "#2d6a3f", fontWeight: 600, textDecoration: "underline", marginRight: 12 }}
+                  >
+                    Download Brochure
+                  </a>
+                  <a
+                    href={brochureFile}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "#2d6a3f", fontWeight: 600, textDecoration: "underline" }}
+                  >
+                    View Brochure
+                  </a>
+                </>
+              )}
+            </span>
             <button onClick={() => setStatus(null)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, lineHeight: 1, color: "inherit", padding: "0 4px" }} aria-label="Dismiss">&times;</button>
           </div>
         )}

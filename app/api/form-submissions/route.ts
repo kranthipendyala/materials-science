@@ -37,8 +37,11 @@ export async function POST(req: NextRequest) {
 
     const logBase = { form_type, pc_id: fields.pc_id, conference_id: fields.conference_id, email: fields.email };
 
-    // Submit to CMS first (response drives frontend — must be fast)
-    const finalResult = await upsertFormSubmission(`/form-submissions/${form_type}`, fields);
+    // Submit to CMS first (response drives frontend — must be fast).
+    // CMS only accepts a fixed enum of form_type segments; signup_for_updates
+    // maps to the "signup" segment server-side.
+    const cmsFormType = form_type === "signup_for_updates" ? "signup" : form_type;
+    const finalResult = await upsertFormSubmission(`/form-submissions/${cmsFormType}`, fields);
 
     // Run email, Teams, webhook in background after response is sent
     after(async () => {

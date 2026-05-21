@@ -62,6 +62,15 @@ export function buildMetadata({
   const cleanDescription = decodeEntities(description);
   const cleanKeywords = keywords ? decodeEntities(keywords) : undefined;
   const image = toS3Url(ogImage || schemaCode?.og_image || site.seo.ogImage || "") || undefined;
+  const imageType = image
+    ? image.toLowerCase().endsWith(".png")
+      ? "image/png"
+      : image.toLowerCase().endsWith(".webp")
+        ? "image/webp"
+        : image.toLowerCase().endsWith(".gif")
+          ? "image/gif"
+          : "image/jpeg"
+    : undefined;
   const imageWidth = schemaCode?.og_image_width || 1200;
   const imageHeight = schemaCode?.og_image_height || 628;
   const siteName = ogSiteName || schemaCode?.og_site_name || site.seo.ogSiteName;
@@ -76,7 +85,7 @@ export function buildMetadata({
     title: cleanTitle,
     description: cleanDescription,
     keywords: cleanKeywords,
-    robots: robots || "max-image-preview:large",
+    robots: robots || "index, follow, max-image-preview:large",
     ...(author ? { authors: [{ name: author }] } : {}),
     alternates: {
       canonical: canonicalUrl,
@@ -96,6 +105,7 @@ export function buildMetadata({
                 secureUrl: image,
                 width: imageWidth,
                 height: imageHeight,
+                type: imageType,
                 ...(ogImageAlt ? { alt: ogImageAlt } : {}),
               },
             ],
@@ -108,6 +118,9 @@ export function buildMetadata({
       description: cleanDescription,
       ...(twitterHandle ? { site: twitterHandle, creator: twitterHandle } : {}),
       ...(image ? { images: [image] } : {}),
+    },
+    other: {
+      "twitter:url": canonicalUrl,
     },
   };
 }

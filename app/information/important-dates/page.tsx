@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -29,19 +29,19 @@ function formatDate(dateStr: string): string {
 
 // Hardcoded fallback data
 const fallback = {
-  conferenceDates: 'March 19-21, 2026',
-  abstractOpens: 'March 27, 2025',
-  registrationOpens: 'March 28, 2025',
-  earlyBird: 'February 28, 2026',
+  conferenceDates: 'March 18-20, 2027',
+  abstractOpens: 'March 27, 2026',
+  registrationOpens: 'March 28, 2026',
+  earlyBird: 'February 27, 2027',
   abstractDeadlines: [
-    { title: 'First Round Submission', date: 'November 26, 2025' },
-    { title: 'Second Round Submission', date: 'January 29, 2026' },
-    { title: 'Final Round Submission', date: 'February 26, 2026' },
+    { title: 'First Round Submission', date: 'November 26, 2026' },
+    { title: 'Second Round Submission', date: 'January 29, 2027' },
+    { title: 'Final Round Submission', date: 'February 26, 2027' },
   ],
   registrationDeadlines: [
-    { title: 'Early Bird Registration', date: 'February 28, 2026' },
-    { title: 'Mid Term Registration', date: 'March 10, 2026' },
-    { title: 'On Spot Registration', date: 'March 19, 2026' },
+    { title: 'Early Bird Registration', date: 'February 27, 2027' },
+    { title: 'Mid Term Registration', date: 'March 6, 2027' },
+    { title: 'On Spot Registration', date: 'March 18, 2027' },
   ],
 };
 
@@ -90,22 +90,7 @@ export default async function ImportantDatesPage() {
                 </div>
 
                 <div className="col-md-4">
-                  <h4 className="imp-b-head2"> Registrations Deadline </h4>
-                  <div className="imp-content-box">
-                    {hasRegistrationDeadlines ? (
-                      registrationDeadlines.map((d) => (
-                        <p key={d.deadline_id}> <b> {d.title}:</b> <br />{formatDate(d.deadline_dt)}</p>
-                      ))
-                    ) : (
-                      fallback.registrationDeadlines.map((d, i) => (
-                        <p key={i}> <b> {d.title}:</b> <br />{d.date}</p>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <h4 className="imp-b-head3"> Abstract Deadline </h4>
+                  <h4 className="imp-b-head2"> Abstract Deadline </h4>
                   <div className="imp-content-box">
                     {hasAbstractDeadlines ? (
                       abstractDeadlines.map((d) => (
@@ -113,6 +98,21 @@ export default async function ImportantDatesPage() {
                       ))
                     ) : (
                       fallback.abstractDeadlines.map((d, i) => (
+                        <p key={i}> <b> {d.title}:</b> <br />{d.date}</p>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                <div className="col-md-4">
+                  <h4 className="imp-b-head3"> Registrations Deadline </h4>
+                  <div className="imp-content-box">
+                    {hasRegistrationDeadlines ? (
+                      registrationDeadlines.map((d) => (
+                        <p key={d.deadline_id}> <b> {d.title}:</b> <br />{formatDate(d.deadline_dt)}</p>
+                      ))
+                    ) : (
+                      fallback.registrationDeadlines.map((d, i) => (
                         <p key={i}> <b> {d.title}:</b> <br />{d.date}</p>
                       ))
                     )}

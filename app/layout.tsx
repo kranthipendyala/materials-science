@@ -3,34 +3,60 @@ import Footer from '@/components/Footer';
 import ScriptLoader from '@/components/ScriptLoader';
 import RouteChangeHandler from '@/components/RouteChangeHandler';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
-import { getConferenceData, getMenuData, toS3Url, toNavItems } from '@/lib/cms';
+import { getConferenceData, getMenuData, toS3Url, toNavItems, rewriteNavItems } from '@/lib/cms';
 import { site } from '@/content/site';
 import type { Metadata, Viewport } from 'next';
+
+// Pages depend on CMS data that's allowed to be 60-seconds-stale. Setting
+// the root segment to ISR (revalidate) lets Vercel serve cached HTML from
+// the edge with ~50ms TTFB instead of running the SSR pipeline + ~5 CMS
+// fetches per request (previously 1-3s TTFB on cold runs). Individual
+// payment-callback / API routes still opt back into force-dynamic locally
+// where stale data would break the flow.
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const conf = await getConferenceData().catch(() => null);
   const sc = conf?.schema_code;
   const ogImage = toS3Url(sc?.og_image || conf?.meta_banner || site.seo.ogImage || '') || undefined;
+  const ogImageType = ogImage
+    ? ogImage.toLowerCase().endsWith('.png')
+      ? 'image/png'
+      : ogImage.toLowerCase().endsWith('.webp')
+        ? 'image/webp'
+        : ogImage.toLowerCase().endsWith('.gif')
+          ? 'image/gif'
+          : 'image/jpeg'
+    : undefined;
   const imageWidth = sc?.og_image_width || 1200;
   const imageHeight = sc?.og_image_height || 628;
   const siteName = sc?.og_site_name || (conf ? `${conf.shortname} | ${conf.fullname}` : site.seo.ogSiteName);
   const twitterHandle = sc?.twitter_site_name || site.seo.twitterHandle || undefined;
   const twitterCard = (sc?.twitter_card || 'summary_large_image') as 'summary_large_image' | 'summary';
-  const ogLocale = sc?.og_locale || 'en_US';
+  // Default to en_SG since the conference is held in Singapore; en_US/en_GB
+  // listed as alternates for global English audiences. CMS override still wins.
+  const ogLocale = sc?.og_locale || 'en_SG';
+  const ogLocaleAlternates = ['en_US', 'en_GB'].filter((l) => l !== ogLocale);
   const ogType = (sc?.og_type || 'website') as 'website' | 'article';
   const author = sc?.author || undefined;
   const ogImageAlt = sc?.og_image_alt || undefined;
+  const canonicalUrl = (conf?.url_link as string | undefined) || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
   return {
     title: conf?.fullname ?? site.seo.title,
     description: site.seo.description,
     keywords: site.seo.keywords,
-    robots: 'max-image-preview:large',
+    robots: 'index, follow, max-image-preview:large',
     ...(author ? { authors: [{ name: author }] } : {}),
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       locale: ogLocale,
+      ...(ogLocaleAlternates.length > 0 ? { alternateLocale: ogLocaleAlternates } : {}),
       siteName,
       type: ogType,
+      url: canonicalUrl,
       ...(ogImage
         ? {
             images: [
@@ -39,6 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
                 secureUrl: ogImage,
                 width: imageWidth,
                 height: imageHeight,
+                type: ogImageType,
                 ...(ogImageAlt ? { alt: ogImageAlt } : {}),
               },
             ],
@@ -49,6 +76,9 @@ export async function generateMetadata(): Promise<Metadata> {
       card: twitterCard,
       ...(twitterHandle ? { site: twitterHandle, creator: twitterHandle } : {}),
       ...(ogImage ? { images: [ogImage] } : {}),
+    },
+    other: {
+      'twitter:url': canonicalUrl,
     },
   };
 }
@@ -68,7 +98,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   ]);
 
   const navItems = menuData?.menu_items
-    ? toNavItems(menuData.menu_items, menuData.base_link)
+    ? rewriteNavItems(
+        toNavItems(menuData.menu_items, menuData.base_link),
+        confData?.conferences?.find(c => c.is_latest)?.conf_year,
+      )
     : null;
 
   const logoUrl = confData?.web_logo ? toS3Url(confData.web_logo) : '/images/logo-placeholder.svg';
@@ -96,22 +129,46 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const headerCity = latest?.city_name?.trim() || '';
   const headerDateLine = [headerDateRange, headerCity].filter(Boolean).join(' | ');
   const headerFullTitle = [headerPrefix, headerTitle].filter(Boolean).join(' ');
-  const ci = confData?.contact_information;
-  const headerEmail = ci?.general_queries?.email || confData?.conference_email || '';
-  const headerPhone = ci?.general_queries?.phone || confData?.contact_phone || '';
-  const headerWhatsapp = ci?.program_enquiry?.whatsapp || confData?.whatsapp_number || '';
-  const v = latest?.venue;
-  const headerVenueName = v?.name?.trim() || '';
-  const headerVenueAddress = [v?.street_address, v?.address_locality, v?.city_postal_code]
-    .map((s) => s?.trim())
-    .filter(Boolean)
-    .join(', ');
+
+  const orgSameAs = (confData?.social_icons ?? [])
+    .filter((s) => s.status === 1 && s.slink && /^https?:\/\//i.test(s.slink))
+    .map((s) => s.slink);
+  const organizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': 'https://magnusconferences.com/#organization',
+    name: 'Magnus Group',
+    legalName: 'Magnus Group LLC',
+    alternateName: ['Magnus Conferences', 'MG'],
+    url: 'https://magnusconferences.com/',
+    telephone: '+1-702-988-2320',
+    email: 'materials@magnusconferences.org',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '150 South Wacker Drive #2400',
+      addressLocality: 'Chicago',
+      addressRegion: 'IL',
+      postalCode: '60606',
+      addressCountry: 'US',
+    },
+    ...(orgSameAs.length > 0 ? { sameAs: orgSameAs } : {}),
+  };
 
   return (
     <html lang="en">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <body className="no-page-loader">
+        <noscript>
+          <div style={{ padding: '20px', textAlign: 'center', background: '#fff3cd', color: '#856404', fontSize: 14 }}>
+            This website requires JavaScript to function. Please enable JavaScript in your browser settings.
+            <br />
+            <strong>{headerFullTitle || 'ICMSE 2027'}</strong>
+            {headerDateLine ? ` — ${headerDateLine}` : ''}
+            <br />
+            For information, email: <a href="mailto:materials@magnusconferences.org">materials@magnusconferences.org</a>
+          </div>
+        </noscript>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,800,700,600%7CMontserrat:400,500,600,700%7CRaleway:100,300,600,700,800"
           rel="stylesheet"
@@ -121,14 +178,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           rel="stylesheet"
         />
         <link rel="icon" href={faviconUrl} />
+        <link rel="apple-touch-icon" href={faviconUrl} />
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
         <link href="/css/plugins.css" rel="stylesheet" />
         <link href="/css/style.css" rel="stylesheet" />
         <link href="/css/responsive.css" rel="stylesheet" />
-        <link href="/css/custom.css?v=20260512" rel="stylesheet" />
+        <link href="/css/custom.css" rel="stylesheet" />
         <link href="/css/videos_gallery.css" rel="stylesheet" />
-        <script src="/js/jquery.js" />
-      </head>
-      <body className="no-page-loader">
+        <script src="/js/jquery.js" defer />
+        <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.20.0/dist/jquery.validate.min.js" defer />
         <div id="wrapper">
           <Header
             logoUrl={logoUrl}
@@ -137,11 +196,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             title={headerTitle}
             dateLine={headerDateLine}
             fullTitle={headerFullTitle}
-            email={headerEmail}
-            phone={headerPhone}
-            whatsapp={headerWhatsapp}
-            venueName={headerVenueName}
-            venueAddress={headerVenueAddress}
+            bannerHtml={confData?.homepage_banner_short_description}
           />
           {children}
           <Footer footerLogoUrl={footerLogoUrl} socialIcons={socialIcons} />
@@ -149,6 +204,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ScriptLoader />
         <RouteChangeHandler />
         {gtagId && <GoogleAnalytics gtagId={gtagId} />}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
       </body>
     </html>
   );

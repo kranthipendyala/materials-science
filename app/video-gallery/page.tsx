@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import { getPastEvents, extractYouTubeId } from '@/lib/cms';
@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'video-gallery',
     canonical: '/video-gallery',
     fallbackTitle: 'Video Gallery',
-    fallbackDescription: 'Watch videos from past Nursing Research Conferences — keynotes, highlights, and reviews.',
+    fallbackDescription: 'Watch videos from past International Conference on Materials Science and Engineerings — keynotes, highlights, and reviews.',
   });
 }
 

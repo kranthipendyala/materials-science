@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'submit-abstract',
     canonical: '/submit-abstract',
     fallbackTitle: 'Submit Abstract',
-    fallbackDescription: 'Submit your abstract for the Nursing Research Conference. Oral and poster presentations available in-person and virtual.',
+    fallbackDescription: 'Submit your abstract for the International Conference on Materials Science and Engineering. Oral and poster presentations available in-person and virtual.',
   });
 }
 

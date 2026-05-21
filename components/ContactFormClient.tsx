@@ -72,7 +72,7 @@ export default function ContactFormClient({ pcId, conferenceId }: ContactFormCli
 
   return (
     <>
-      <form className="widget-subscribe-form" onSubmit={handleSubmit} autoComplete="off">
+      <form className="widget-contact-form" onSubmit={handleSubmit} autoComplete="off">
         <div className="row">
           <div className="col-md-6">
             <div className="form-group">

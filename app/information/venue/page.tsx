@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -19,6 +19,16 @@ export default async function VenuePage() {
   const page = data?.pages?.find((p) => p.page_url === 'venue');
   const latest = conf?.conferences?.find((c) => c.is_latest);
   const mapEmbed = latest?.venue?.embed_map_tag || '';
+  const venueName = latest?.venue?.name?.trim() || latest?.conference_venue?.trim() || '';
+  const mapTitle = venueName ? `${venueName} - Conference Venue Location` : 'Conference Venue Location';
+
+  // CMS sometimes returns raw <iframe ...> HTML. Inject title + referrerpolicy
+  // when missing so the rendered iframe is a11y/SEO-compliant.
+  const enrichedMapEmbed = mapEmbed.includes('<iframe')
+    ? mapEmbed
+        .replace(/<iframe\b(?![^>]*\btitle=)/i, `<iframe title="${mapTitle.replace(/"/g, '&quot;')}"`)
+        .replace(/<iframe\b(?![^>]*\breferrerpolicy=)/i, '<iframe referrerpolicy="no-referrer-when-downgrade"')
+    : mapEmbed;
 
   return (
     <>
@@ -52,7 +62,7 @@ export default async function VenuePage() {
                         1 Netheravon Rd, Singapore 508502
                       </p>
                       <p style={{ textAlign: 'justify' }}>
-                        <strong>Conference Dates</strong>:&nbsp;March 19-21, 2026
+                        <strong>Conference Dates</strong>:&nbsp;March 18-20, 2027
                       </p>
                     </>
                   )}
@@ -61,7 +71,7 @@ export default async function VenuePage() {
                   <div className="map">
                     {mapEmbed ? (
                       mapEmbed.includes('<iframe') ? (
-                        <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: mapEmbed }} />
+                        <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: enrichedMapEmbed }} />
                       ) : (
                         <iframe
                           src={mapEmbed}
@@ -70,6 +80,8 @@ export default async function VenuePage() {
                           style={{ border: 0 }}
                           allowFullScreen
                           loading="lazy"
+                          title={mapTitle}
+                          referrerPolicy="no-referrer-when-downgrade"
                         ></iframe>
                       )
                     ) : (
@@ -80,6 +92,8 @@ export default async function VenuePage() {
                         style={{ border: 0 }}
                         allowFullScreen
                         loading="lazy"
+                        title={mapTitle}
+                        referrerPolicy="no-referrer-when-downgrade"
                       ></iframe>
                     )}
                   </div>

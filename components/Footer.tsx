@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { getMenuData, getInformationPages, getConferenceData, toNavItems } from '@/lib/cms';
+import { getMenuData, getInformationPages, getConferenceData, toNavItems, rewriteNavItems } from '@/lib/cms';
 import LiveChat from './LiveChat';
+import GoToTopButton from './GoToTopButton';
+import S3Image from './S3Image';
 
 interface SocialIcon {
   icon_id: number;
@@ -47,14 +49,12 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
     getConferenceData().catch(() => null),
   ]);
   const canonicalUrl = confData?.url_link || '/';
+  const latestYear = confData?.conferences?.find(c => c.is_latest)?.conf_year;
   const footerItems = menuData?.footer_items
-    ? toNavItems(menuData.footer_items, menuData.base_link)
+    ? rewriteNavItems(toNavItems(menuData.footer_items, menuData.base_link), latestYear)
     : [];
   const termsPage = infoPages?.terms_conditions;
   const privacyPage = infoPages?.privacy_policy;
-  const ci = confData?.contact_information;
-  const enquiryEmail = ci?.program_enquiry?.email || '';
-  const generalEmail = ci?.general_queries?.email || confData?.conference_email || '';
 
   return (
     <>
@@ -66,9 +66,9 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                 <div className="clearfix widget-contact-us org-sec">
                   <h4 style={{ color: '#FFF', marginBottom: '5px' }}>Organizer</h4>
                   <div className="footer-organizer-sec">
-                    <h5>
-                      <a href="https://magnusconferences.com/" target="_blank" rel="noopener noreferrer">Magnus Group LLC</a>
-                    </h5>
+                    <p className="org-name" style={{ marginBottom: 8 }}>
+                      <a href="https://magnusconferences.com/" target="_blank" rel="noopener noreferrer"><strong>Magnus Group LLC</strong></a>
+                    </p>
                     <div className="org-add">
                       150 South Wacker Drive #2400
                       <br />
@@ -78,7 +78,7 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                       <strong>Phone:</strong> +1 (702) 988-2320
                     </div>
                     <div className="org-call">
-                      <strong>Whatsapp:</strong> +1 (434) 264-7183
+                      <strong>Whatsapp:</strong> +1 (640) 666-9566
                     </div>
                   </div>
                 </div>
@@ -95,32 +95,30 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                   </ul>
                 </div>
 
-                {(enquiryEmail || generalEmail) && (
-                  <div className="text-left">
-                    <h4 style={{ color: '#FFF' }} className="m-b-5">Mail Us At</h4>
-                    <ul className="list-icon">
-                      {enquiryEmail && (
-                        <li className="m-l-0 m-b-0">
-                          <b>For Enquiry:</b>{' '}
-                          <a href={`mailto:${enquiryEmail}`}>{enquiryEmail}</a>
-                        </li>
-                      )}
-                      {generalEmail && (
-                        <li className="m-l-0 m-b-0">
-                          <b>General Queries:</b>{' '}
-                          <a href={`mailto:${generalEmail}`}>{generalEmail}</a>
-                        </li>
-                      )}
-                    </ul>
-                  </div>
-                )}
+                <div className="text-left">
+                  <h4 style={{ color: '#FFF' }} className="m-b-5">Mail Us At</h4>
+                  <ul className="list-icon">
+                    <li className="m-l-0 m-b-0">
+                      <b>For Enquiry:</b>{' '}
+                      <a href="mailto:materials@magnusconferences.org">
+                        materials@magnusconferences.org
+                      </a>
+                    </li>
+                    <li className="m-l-0 m-b-0">
+                      <b>General Queries:</b>{' '}
+                      <a href="mailto:materials@magnusconference.com">
+                        materials@magnusconference.com
+                      </a>
+                    </li>
+                  </ul>
+                </div>
               </div>
 
               <div className="col-md-3 col-xs-12 follw-us">
                 <div className="f-logo">
-                  <a href="#">
-                    <img src={footerLogoUrl || "/images/logo-footer-placeholder.svg"} alt="Conference Logo" />
-                  </a>
+                  <Link href="/" title="Home">
+                    <S3Image src={footerLogoUrl || "/images/logo-footer-placeholder.svg"} alt="Conference Logo" width={170} height={80} loading="lazy" decoding="async" />
+                  </Link>
                 </div>
 
                 <div className="m-t-20">
@@ -159,13 +157,13 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                 </div>
                 <div className="col-md-4 col-sm-5 col-xs-12 footer-seal">
                   <a href={canonicalUrl} className="qr_code">
-                    <img src="/images/qr-code.png" alt="QR Code" width={40} height={40} />
+                    <img src="/images/qr-code.png" alt="QR Code" width={40} height={40} loading="lazy" decoding="async" />
                   </a>
                   <a href={canonicalUrl}>
-                    <img src="/images/seal_image.png" alt="Trusted Commerce" width={70} height={35} />
+                    <img src="/images/seal_image.png" alt="Trusted Commerce" width={70} height={35} loading="lazy" decoding="async" />
                   </a>
                   <a href={canonicalUrl}>
-                    <img src="/images/ssl-new.png" alt="SSL Secure Connection" width={78} height={35} />
+                    <img src="/images/ssl-new.png" alt="SSL Secure Connection" width={78} height={35} loading="lazy" decoding="async" />
                   </a>
                 </div>
               </div>
@@ -183,12 +181,12 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
         ))}
       </div>
 
-      <a id="goToTop"><i className="fa fa-angle-up top-icon"></i><i className="fa fa-angle-up"></i></a>
+      <GoToTopButton />
 
       {whatsappIcon?.slink && (
         <div className="watsapp-box">
           <a href={whatsappIcon.slink} title="WhatsApp" target="_blank" rel="noopener noreferrer" className="watsapp">
-            <img src="/images/whatsapp.png" alt="WhatsApp" width={50} height={50} />
+            <img src="/images/whatsapp.png" alt="WhatsApp" width={50} height={50} loading="lazy" decoding="async" />
             <span className="sr-only">WhatsApp</span>
           </a>
         </div>

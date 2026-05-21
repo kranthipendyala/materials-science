@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { NavItem } from '@/lib/cms';
+import S3Image from '@/components/S3Image';
 
 // These items are always shown as buttons at the end of the nav
 const buttonItems = [
@@ -21,47 +22,87 @@ interface HeaderProps {
   title?: string;
   dateLine?: string;
   fullTitle?: string;
-  email?: string;
-  phone?: string;
-  whatsapp?: string;
-  venueName?: string;
-  venueAddress?: string;
+  bannerHtml?: string;
 }
 
-export default function Header({ logoUrl, navItems, prefix, title, dateLine, fullTitle, email, phone, whatsapp, venueName, venueAddress }: HeaderProps) {
+export default function Header({ logoUrl, navItems, prefix, title, dateLine, fullTitle, bannerHtml }: HeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<number | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
 
-  const items = (navItems ?? []).filter(item => !BUTTON_NAMES.has(item.label));
+  // Close menu + open dropdown on navigation
+  useEffect(() => {
+    setOpenDropdown(null);
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // Close dropdown when clicking outside the nav
+  useEffect(() => {
+    if (openDropdown === null) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    }
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [openDropdown]);
+
+  // CMS occasionally emits `/active` as a placeholder for known pages we host
+  // locally — map by label so the nav links resolve instead of getting filtered.
+  const LABEL_HREF_FIXES: Record<string, string> = {
+    'speakers': '/speakers',
+    'scientific committee': '/scientific-committee',
+    'scientific program': '/program/scientific-program',
+  };
+  const fixActiveHref = (label: string, href: string): string => {
+    if (href !== '/active' && href !== '/active/') return href;
+    return LABEL_HREF_FIXES[label.trim().toLowerCase()] ?? href;
+  };
+  const isBrokenHref = (href: string) => href === '/active' || href === '/active/';
+  const items = (navItems ?? [])
+    .filter(item => !BUTTON_NAMES.has(item.label))
+    .map(item => ({
+      ...item,
+      href: fixActiveHref(item.label, item.href),
+      children: item.children
+        ?.map(c => ({ ...c, href: fixActiveHref(c.label, c.href) }))
+        .filter(c => !isBrokenHref(c.href)),
+    }))
+    .filter(item => !isBrokenHref(item.href));
 
   return (
     <>
-      <div className="container-fluid hybrid-text">
-        <div>
-          <span style={{ color: '#fbbc05' }}>HYBRID EVENT:</span> You can
-          participate in person at{' '}
-          <span style={{ color: '#fbbc05' }}>Singapore or Virtually</span> from
-          your home or work.
-        </div>
-      </div>
+      {bannerHtml && (
+        <div
+          className="container-fluid hybrid-text"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: bannerHtml }}
+        />
+      )}
 
       <section className="p-b-0 p-t-0 top-header">
         <div className="container m-b-10">
           <div className="row">
             <div className="col-md-3 col-sm-5 col-xs-12 p-t-20">
-              <Link href="/" className="logo-text" title={fullTitle || ''}>
-                <img
+              <Link href="/" className="logo-text" title={fullTitle || '10th Edition of International Conference on Materials Science and Engineering'}>
+                <S3Image
                   src={logoUrl || "/images/logo-placeholder.svg"}
                   className="img-responsive top-logo"
-                  alt={fullTitle || ''}
+                  alt={fullTitle || '10th Edition of International Conference on Materials Science and Engineering'}
+                  width={270}
+                  height={130}
+                  fetchPriority="high"
+                  decoding="async"
                 />
               </Link>
             </div>
 
             <div className="col-md-4 col-sm-7 col-xs-12 p-t-20 top-text">
-              {prefix && <h4 className="m-0">{prefix}</h4>}
-              {title && <h1>{title}</h1>}
-              {dateLine && <h4 className="m-0">{dateLine}</h4>}
+              {prefix && <p className="m-0 top-header-line top-header-prefix">{prefix}</p>}
+              {title && (pathname === '/' ? <h1 className="top-header-title m-0">{title}</h1> : <p className="top-header-title m-0">{title}</p>)}
+              {dateLine && <p className="m-0 top-header-line top-header-date">{dateLine}</p>}
             </div>
 
             <div className="col-md-2 col-xs-6 hidden-xs">
@@ -77,42 +118,36 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
             </div>
 
             <div className="col-md-3 col-xs-12 p-t-20 hidden-xs hidden-sm">
-              {(venueName || venueAddress) && (
-                <div className="top-address-contact">
-                  <div className="top-content">
-                    <div className="pull-left">
-                      <i className="fa fa-map-marker" aria-hidden="true"></i>
-                    </div>
-                    <div className="pull-left">
-                      {venueName && <>{venueName}<br /></>}
-                      {venueAddress}
-                    </div>
+              <div className="top-address-contact">
+                <div className="top-content">
+                  <div className="pull-left">
+                    <i className="fa fa-map-marker" aria-hidden="true"></i>
+                  </div>
+                  <div className="pull-left">
+                    Village Hotel Changi
+                    <br />1 Netheravon Rd, Singapore 508502
                   </div>
                 </div>
-              )}
-              {(phone || whatsapp) && (
-                <div className="top-address-contact">
-                  <div className="top-content">
-                    <div className="pull-left">
-                      <i className="fa fa-phone" aria-hidden="true"></i>
-                    </div>
-                    <div className="pull-left">
-                      {phone && <>Phone: {phone}{whatsapp ? ',' : ''}</>}
-                      {phone && whatsapp && <br />}
-                      {whatsapp && <>Whatsapp: {whatsapp}</>}
-                    </div>
+              </div>
+              <div className="top-address-contact">
+                <div className="top-content">
+                  <div className="pull-left">
+                    <i className="fa fa-phone" aria-hidden="true"></i>
+                  </div>
+                  <div className="pull-left">
+                    Phone: +1 (702) 988-2320
+                    <br />
+                    Whatsapp: +1 (640) 666-9566
                   </div>
                 </div>
-              )}
-              {email && (
-                <div className="top-address-contact">
-                  <div className="top-content">
-                    <a href={`mailto:${email}`} title={email} className="external">
-                      <i className="fa fa-envelope-o" aria-hidden="true"></i>{email}
-                    </a>
-                  </div>
+              </div>
+              <div className="top-address-contact">
+                <div className="top-content">
+                  <a href="mailto:materials@magnusconference.com" title="materials@magnusconference.com" className="external">
+                    <i className="fa fa-envelope-o" aria-hidden="true"></i>materials@magnusconference.com
+                  </a>
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>
@@ -122,28 +157,43 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
         <div id="header-wrap">
           <div className="container">
             <div id="mainMenu-trigger">
-              <button className="lines-button x" onClick={() => setMenuOpen(!menuOpen)}>
+              <button
+                type="button"
+                className="lines-button x"
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={menuOpen}
+                aria-controls="primary-navigation"
+              >
                 <span className="lines"></span>
               </button>
             </div>
 
             <div id="mainMenu" className={`menu-center ${menuOpen ? 'menu-open' : ''}`}>
               <div className="container">
-                <nav>
+                <nav id="primary-navigation" ref={navRef}>
                   <ul>
                     {items.map((item) => {
                       if (item.children && item.children.length > 0) {
                         const isActive = item.children.some((c) => c.href === pathname);
+                        const isOpen = openDropdown === item.id;
                         return (
-                          <li key={item.id} className={`dropdown ${isActive ? 'active' : ''}`}>
-                            <a title={item.label} style={{ cursor: 'default' }}>
+                          <li key={item.id} className={`dropdown ${isActive ? 'active' : ''} ${isOpen ? 'hover-active' : ''}`}>
+                            <button
+                              type="button"
+                              title={item.label}
+                              className="dropdown-toggle-btn"
+                              aria-haspopup="true"
+                              aria-expanded={isOpen}
+                              onClick={() => setOpenDropdown(isOpen ? null : item.id)}
+                            >
                               {item.label}
                               <i className="fa fa-angle-down"></i>
-                            </a>
+                            </button>
                             <ul className="dropdown-menu">
                               {item.children.map((child) => (
                                 <li key={child.id}>
-                                  <Link href={child.href} title={child.label}>
+                                  <Link href={child.href} title={child.label} onClick={() => setOpenDropdown(null)}>
                                     {child.label}
                                   </Link>
                                 </li>

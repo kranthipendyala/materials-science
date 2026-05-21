@@ -1,1 +1,131 @@
-export { default } from '../page';
+import type { Metadata } from 'next';
+import PageJsonLd from '@/components/PageJsonLd';
+import { notFound } from 'next/navigation';
+import PageBanner from '@/components/PageBanner';
+import Link from 'next/link';
+import { getCmsSpeakers, getConfShortName, getConferenceData, getPageMeta, toSpeakerPhoto, toSlug } from '@/lib/cms';
+import { buildMetadata } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ year: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { year } = await params;
+  const [confName, conf, pageMeta] = await Promise.all([
+    getConfShortName(year),
+    getConferenceData().catch(() => null),
+    getPageMeta(year, 'Speakers').catch(() => null),
+  ]);
+  return buildMetadata({
+    title: pageMeta?.meta_title || `Speakers | ${confName}`,
+    description:
+      pageMeta?.meta_description ||
+      `View all speakers at the ${confName} international conference.`,
+    keywords: pageMeta?.meta_keywords,
+    canonical: `/speakers/${year}`,
+    schemaCode: conf?.schema_code,
+  });
+}
+
+export default async function SpeakersYearPage({ params }: Props) {
+  const { year } = await params;
+  const [speakersData, shortName, confData] = await Promise.all([
+    getCmsSpeakers(),
+    getConfShortName(year),
+    getConferenceData(),
+  ]);
+
+  const validYears = new Set((confData?.conferences ?? []).map((c) => String(c.conf_year)));
+  if (!validYears.has(String(year))) notFound();
+
+  const speakers = (speakersData?.speakers ?? [])
+    .filter(
+      (s) =>
+        s.is_speaker === true &&
+        s.speaker_editions?.some((e) => e.conf_year === year && e.status === 1)
+    )
+    .sort((a, b) => {
+      const ae = a.speaker_editions?.find((e) => e.conf_year === year);
+      const be = b.speaker_editions?.find((e) => e.conf_year === year);
+      return (ae?.priority ?? 0) - (be?.priority ?? 0);
+    });
+
+  const rows: typeof speakers[] = [];
+  for (let i = 0; i < speakers.length; i += 3) {
+    rows.push(speakers.slice(i, i + 3));
+  }
+
+  const editionShortName = confData?.conferences?.find((c) => String(c.conf_year) === String(year))?.conference_short_name;
+  const title = (editionShortName || [shortName, year].filter(Boolean).join(' ') || 'ICMSE').trim().toUpperCase();
+
+  return (
+    <>
+      <PageBanner
+        title={title}
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Speakers', href: '/speakers' },
+          { label: title },
+        ]}
+      />
+
+      <section className="p-20">
+        <div className="container p-t-20">
+          {speakers.length > 0 ? (
+            rows.map((row, rowIndex) => (
+              <div className="row" key={rowIndex}>
+                {row.map((s, index) => {
+                  const program = s.program_editions?.find((e) => e.conf_year === year && e.status === 1);
+                  return (
+                    <div className="col-md-4" key={index}>
+                      <div className="speakers-box">
+                        <div className="icon">
+                          <img
+                            src={toSpeakerPhoto(s.photo)}
+                            title={s.name}
+                            alt={`${s.name}, Speaker at Materials Science Conferences`}
+                            className="img-responsive"
+                          />
+                        </div>
+                        <div className="titel">
+                          <div className="name">
+                            <Link href={`/speaker/${toSlug(s.name)}`} title={s.name}>
+                              {s.name}
+                            </Link>
+                          </div>
+                          <div className="sub">{[s.affiliation, s.country].filter(Boolean).join(', ')}</div>
+                          <p>
+                            <strong>Title: </strong>
+                            {program?.title ? (
+                              <Link href={`/program/scientific-program/${year}/${toSlug(program.title)}`} title={program.title}>
+                                {program.title}
+                              </Link>
+                            ) : (
+                              'Will be Updated Soon....'
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))
+          ) : (
+            <div className="row SCMembers_all">
+              <div className="alert alert-danger">Will be Updated Soon...!</div>
+            </div>
+          )}
+        </div>
+      </section>
+      <PageJsonLd
+        pathname={`/speakers/${year}`}
+        title={`Speakers ${year}`}
+        breadcrumbTitle={`Speakers ${year}`}
+        confYear={year}
+        parentBreadcrumb={{ name: 'Speakers', pathname: '/speakers' }}
+      />
+    </>
+  );
+}

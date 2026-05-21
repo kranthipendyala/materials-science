@@ -5,36 +5,36 @@
 
 export const site = {
   /** Display name shown in headers, footers, and metadata */
-  siteName: "Nursing Conferences 2026",
+  siteName: "Materials Science Conferences 2027",
 
   /** Short acronym used in breadcrumbs and year labels (e.g. "IDC", "ICML") */
-  acronym: "NURS",
+  acronym: "ICMSE",
 
   /** Current edition number (e.g. "7th Edition") */
-  edition: "Nth Edition",
+  edition: "10th Edition",
 
   /** Tagline shown on banners */
-  tagline: "Share \u2022 Collaborate \u2022 Innovate",
+  tagline: "Share • Collaborate • Innovate",
 
   /** Full conference title used in hero banner and metadata */
-  conferenceTitle: "International Conference on\nNursing Research",
+  conferenceTitle: "International Conference on\nMaterials Science and Engineering",
 
   /** Discipline / topic label shown in banner highlight */
-  disciplineHighlight: "Nursing Research",
+  disciplineHighlight: "Materials Science",
 
   /** Conference theme (shown in About section) */
-  theme: "Advancing Nursing: Bridging Research and Practice",
+  theme: "Innovations in Materials Science and Engineering for Future Technologies",
 
   /** Event format label */
   eventFormat: "Hybrid Event",
 
   /** Conference dates */
   dates: {
-    display: "March 19\u201321, 2026",
-    day1: "March 19, 2026",
-    day2: "March 20, 2026",
-    day3: "March 21, 2026",
-    year: "2026",
+    display: "March 18–20, 2027",
+    day1: "March 18, 2027",
+    day2: "March 19, 2027",
+    day3: "March 20, 2027",
+    year: "2027",
   },
 
   /** Location info */
@@ -42,19 +42,19 @@ export const site = {
     city: "Singapore",
     country: "Singapore",
     display: "Singapore",
-    venueName: "Conference Venue Hotel",
-    venueAddress: "Singapore",
+    venueName: "Village Hotel Changi",
+    venueAddress: "1 Netheravon Rd, Singapore 508502",
   },
 
   /** Contact info */
   contact: {
     phone: "+1 (702) 988-2320",
     whatsapp: "+1 (640) 666-9566",
-    emailProgram: "program@example.com",
-    emailGeneral: "info@example.com",
-    emailFinance: "finance@example.com",
-    emailSecretary: "secretary@example.com",
-    emailOrganizer: "organizer@example.com",
+    emailProgram: "materials@magnusconference.com",
+    emailGeneral: "materials@magnusconferences.org",
+    emailFinance: "finance@magnusconference.com",
+    emailSecretary: "secretary@magnusconference.com",
+    emailOrganizer: "info@magnusconference.com",
   },
 
   /** Organizer info */
@@ -76,21 +76,21 @@ export const site = {
 
   /** Default SEO fields */
   seo: {
-    title: "Nursing Conferences 2026 | Singapore Nursing Research Conference",
-    description: "Nursing Conferences 2026 is the largest Nursing conference in the Asia Pacific Region, held March 19-21, 2026 in Singapore.",
-    keywords: "Nursing Conferences 2026, Nursing Research Conferences, Nursing Congress, Singapore Nursing Conference",
-    ogSiteName: "Nursing Conferences 2026",
+    title: "Materials Science Conferences 2027 | Singapore Materials Science Conference",
+    description: "Materials Science Conferences 2027 (ICMSE 2027) is the 10th Edition of the International Conference on Materials Science and Engineering, held March 18-20, 2027 in Singapore as a hybrid event.",
+    keywords: "Materials Science Conference, Materials Science Conference 2027, Materials Conferences, Materials Conference, Materials Congress, ICMSE 2027, Singapore Materials Science Conference",
+    ogSiteName: "ICMSE 2027 | Materials Science Conference",
     /** Default OG image URL (1200×628). Override per-page via buildMetadata({ ogImage }) */
-    ogImage: "",
+    ogImage: "https://magnus-group.s3.amazonaws.com/materials/banner/meta.jpg",
     /** Twitter handle e.g. "@myconf" */
-    twitterHandle: "",
+    twitterHandle: "@MatScienceEvent",
   },
 
   /** Google Maps embed URL for venue (replace with your actual embed URL) */
   venueMapEmbed: "",
 
   /** Copyright year range */
-  copyrightYears: "2025-26",
+  copyrightYears: "2025-27",
 } as const;
 
 export type SiteConfig = typeof site;

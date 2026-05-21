@@ -5,6 +5,10 @@ import { buildMetadata } from "@/lib/seo";
 import { site } from "@/content/site";
 import { getConferenceData } from "@/lib/cms";
 
+// Stripe success page — verifies the session_id against Stripe; must not be
+// cached because the same URL with a re-used session_id should re-verify.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const conf = await getConferenceData();
   const confName = conf?.shortname || site.siteName;

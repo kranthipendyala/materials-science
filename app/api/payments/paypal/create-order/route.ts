@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRegistrationPrices, resolveGatewayCredentials } from "@/lib/cms";
+import { getConfShortName, getRegistrationPrices, resolveGatewayCredentials } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +55,7 @@ async function getAccessToken(config: { clientId: string; clientSecret: string; 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { amount, currency, registrationId, description } = body;
+    const { amount, currency, registrationId, registrationType } = body;
 
     if (!amount || amount <= 0) {
       return NextResponse.json({ success: false, message: "Invalid amount" }, { status: 400 });
@@ -68,6 +68,11 @@ export async function POST(req: NextRequest) {
     const config = await getPayPalConfig();
     const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
     const accessToken = await getAccessToken(config);
+
+    const shortName = await getConfShortName();
+    const description = registrationType
+      ? `${shortName} - ${registrationType}`
+      : shortName;
 
     const orderRes = await fetch(`${config.baseUrl}/v2/checkout/orders`, {
       method: "POST",
@@ -83,14 +88,14 @@ export async function POST(req: NextRequest) {
               currency_code: currency || "USD",
               value: Number(amount).toFixed(2),
             },
-            description: description || "Conference Registration",
+            description,
             custom_id: registrationId,
           },
         ],
         application_context: {
           return_url: `${origin}/register/payment/paypal-return`,
           cancel_url: `${origin}/register/payment?cancelled=true`,
-          brand_name: "Conference Registration",
+          brand_name: "Magnus Group Conference",
           user_action: "PAY_NOW",
         },
       }),

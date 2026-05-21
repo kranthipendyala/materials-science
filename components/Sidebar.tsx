@@ -6,7 +6,7 @@ const fallbackNavItems: NavItem[] = [
   { id: 2, href: '/scientific-committee', label: 'Scientific Committee' },
   {
     id: 5, href: '#', label: 'Speakers',
-    children: [{ id: 562, href: '/speakers', label: 'NURSING 2026' }],
+    children: [{ id: 562, href: '/speakers', label: 'ICMSE 2027' }],
   },
   {
     id: 3, href: '#', label: 'Program',

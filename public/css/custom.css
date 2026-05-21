@@ -4,8 +4,17 @@
 /* * { font-family: 'Montserrat', sans-serif !important; font-weight:normal; }*/
 
 .fa { font-family: FontAwesome !important; }
+button#goToTop { border: 0; padding: 0; appearance: none; -webkit-appearance: none; }
 .top-header h1{font-family: "Merriweather", serif !important;}
 .top-header h2{font-family: "Merriweather", serif !important;}
+.top-header .top-header-title{font-family: "Merriweather", serif !important; font-size:28px !important; color:#42328f !important; margin:0px !important; line-height:37px !important; text-transform:capitalize !important; font-weight:600 !important; letter-spacing:0 !important;}
+@media (max-width: 768px) {
+    .top-header .top-header-title{font-size:20px !important; text-align:center !important; line-height:20px !important; margin-top:0px !important;}
+}
+.top-header .top-header-line{font-weight:400; font-size:18px;}
+@media (max-width: 768px) {
+    .top-header .top-header-line{font-size:14px !important; text-align:center;}
+}
 
 .extra_btn_1 span {
     color: #fff;
@@ -20,7 +29,7 @@
     line-height: 40px;
 }
 #mainMenu nav > ul > li > a {
-        position: relative;
+    position: relative;
     font-family: 'Montserrat', sans-serif;
     padding: 15px 9px;
     font-size: 14px;
@@ -29,11 +38,52 @@
     color: #FFF;
     text-transform: capitalize;
     border-radius: 0;
-     border-width: 0; 
+    border-width: 0;
     border-style: solid;
     border-color: transparent;
-    transition: all .3sease;
+    transition: all .3s ease;
     line-height: 50px;
+}
+#mainMenu nav > ul > li > button.dropdown-toggle-btn {
+    position: relative;
+    display: inline-block;
+    box-sizing: content-box;
+    margin: -15px 0;
+    padding: 15px 9px;
+    border: 0;
+    background: transparent;
+    color: #FFF;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    line-height: 50px;
+    text-transform: capitalize;
+    text-align: left;
+    cursor: default;
+    vertical-align: top;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    transition: all .3s ease;
+}
+#mainMenu nav > ul > li > button.dropdown-toggle-btn::-moz-focus-inner {
+    border: 0;
+    padding: 0;
+}
+#mainMenu nav > ul > li.dropdown:hover,
+#mainMenu nav > ul > li.dropdown:focus-within {
+    background: #1d975c;
+}
+#mainMenu nav > ul > li.dropdown:hover > button.dropdown-toggle-btn,
+#mainMenu nav > ul > li.dropdown:focus-within > button.dropdown-toggle-btn {
+    background: transparent;
+    color: #FFF;
+}
+#mainMenu nav > ul > li > button.dropdown-toggle-btn > i {
+    margin-left: 2px;
+    min-width: 14px;
+    font-size: 14px;
 }
 #mainMenu nav > ul > li.active {
     background: #1d975c !important;
@@ -62,33 +112,39 @@
         background: #1d975c !important;
     color: #FFF !important;
     border-radius: 0px;
-    float:left !important;
-    display: block !important; /* Make sure to use only block here */
+    float:none !important;
+    display: block !important;
     }
-    
+
     #mainMenu nav > ul > li > a:hover
     {
         background: #1d975c !important;
     color: #FFF !important;
     border-radius: 0px;
-    float:left !important;
-    display: block !important; /* Make sure to use only block here */
+    float:none !important;
+    display: block !important;
     }
-    
+
     #mainMenu nav > ul > li
     {
-        text-align:left !important;
-        width:auto !important;
+        text-align:center !important;
+        width:100% !important;
     }
     #mainMenu nav > ul > li .dropdown-menu
     {
-        text-align:left !important;
+        text-align:center !important;
     }
     #header #mainMenu:not(.menu-overlay) nav > ul > li
     {
-       float:left !important;  
+       float:none !important;
     }
-    
+    #mainMenu nav > ul > li > a,
+    #mainMenu nav > ul > li > .dropdown-toggle-btn
+    {
+        text-align:center !important;
+        width:100% !important;
+    }
+
     /* end navbar style for - 10-3-25*/
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
@@ -281,8 +337,10 @@ border: 1px solid #c4c4c4;
 .org-sec{ display:block;}
 .org-sec h4{ text-align:left;}
 .footer-organizer-sec{ display:block; color:#FFF; text-align:left;}
-.footer-organizer-sec h5{  margin-bottom:0px; color:#FFF;  }
-.footer-organizer-sec h5 a{text-decoration:none; font-size:16px; color:#FFF; font-weight:700 !important;}
+.footer-organizer-sec h5,
+.footer-organizer-sec .org-name{ margin-bottom:0px; color:#FFF; }
+.footer-organizer-sec h5 a,
+.footer-organizer-sec .org-name a{text-decoration:none; font-size:16px; color:#FFF; font-weight:700 !important;}
 .footer-organizer-sec .org-add{ font-size:13px; margin-bottom:14px;}
 .footer-organizer-sec .org-call{ font-size:13px;}
 
@@ -549,6 +607,51 @@ background-color: #1d975c  !important;
 .new_registration .body-sec .td-bg{ padding:3px 2px 2px 3px !important;}
 .for-mobile .new_registration .price-bar span{padding:4px !important;}
 .new_registration .price-bar .p-for{ padding:10px 0px !important;}
+
+/* Horizontal scroll for the Types-of-Participation pricing table on phones.
+   The 4-column col-xs-3 layout crushes deadline headings and the radio
+   labels into ~80px cells; switch to flex + min-widths so the table
+   keeps readable column sizes and the parent scrolls. */
+.new_registration {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.new_registration .titel-heading,
+.new_registration .body-sec,
+.new_registration .price-bar {
+    min-width: 560px;
+}
+.new_registration .titel-heading,
+.new_registration .price-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+.new_registration .titel-heading > [class*="col-"],
+.new_registration .price-bar > [class*="col-"] {
+    flex: 1 1 0 !important;
+    float: none !important;
+    width: auto !important;
+    min-width: 0;
+}
+.new_registration .titel-heading > .types-cat,
+.new_registration .price-bar > [class*="col-"]:first-child {
+    flex: 0 0 200px !important;
+    min-width: 200px;
+}
+.new_registration .titel-heading h4 {
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+}
+.new_registration .titel-heading h4 span {
+    font-size: 11px !important;
+    line-height: 1.3;
+}
+.new_registration .price-bar .text,
+.new_registration .price-bar .p-for {
+    font-size: 13px !important;
+}
 }
 
 /* End : new registration css */
@@ -556,7 +659,19 @@ background-color: #1d975c  !important;
 
 
 
-.home-sc .team-member .team-image > img { }
+.home-sc .team-member .team-image {
+    width: 271px;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    overflow: hidden;
+}
+.home-sc .team-member .team-image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
 .speakers_home .team-image > img { }
 
 .SCMembers_all .team-members .team-member .team-image > img{ }
@@ -578,6 +693,11 @@ background-color: #1d975c  !important;
     font-size: 16px;
     font-weight: 600;
     padding: 6px;
+}
+.hybrid-text strong,
+.hybrid-text b,
+.hybrid-text span {
+    color: #fbbc05;
 }
 
 table, th, td {
@@ -1172,11 +1292,14 @@ display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overf
 .schedule-item .text{display:block;}
 .schedule-item .text a{text-decoration:none;cursor:pointer;}
 .schedule-item .text a:hover{background:#f6f6f6 !important;}
+.schedule-item .text a h3,
 .schedule-item .text a h4{font-size:18px;letter-spacing:0.5px;color:#000;margin-bottom:0px;}
+.schedule-item .text a h3:hover,
 .schedule-item .text a h4:hover{text-decoration:underline;color:#42328f;}
 .schedule-item .text a .arrowdown{background:#42328f;color:#FFF;padding:5px 10px;position:absolute;right:10px;top:-4px;}
 .schedule-item .text a .arrowdown:hover{background:#4d3c9b;}
 .schedule-item .text a:hover{color:#0161b8;}
+.schedule-item h3,
 .schedule-item h4{font-size:14px !important;font-weight:400;color:#3d3d3d;}
 .schedule-item h5{font-size:13px !important;font-weight:400;color:#3d3d3d;}
 .schedule-item .image-section{width:150px;height:auto;overflow:hidden;border:2px #CCC solid;padding:4px;}
@@ -1736,6 +1859,7 @@ border-bottom:2px #42328f solid !important; border-top:0px !important; border-ri
     padding: 0 0px;
     text-align: left;
 }
+.webinar-schedule .schedule-item h3,
 .webinar-schedule .schedule-item h4 {
     font-size: 14px !important;
     font-weight: 400;
@@ -2387,6 +2511,7 @@ a.pci-hashtag:hover{background:#42328f;color:#fff;}
 /* Gallery Grid layout */
 .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;margin-bottom:2rem;}
 .gallery-grid .album-card{min-width:0;width:100%;}
+.edition-grid .album-image-container{aspect-ratio:2/1;}
 .gallery .album-card{min-width:0;width:100%;}
 .gallery{display:block;}
 .stats{margin-top:4rem;padding-top:2rem;border-top:1px solid #e9ecef;margin-bottom:3rem;}
@@ -2455,7 +2580,7 @@ a.pci-hashtag:hover{background:#42328f;color:#fff;}
 .upcoming-event-card .event-info .event-title{color:#42328f;font-weight:600;font-size:16px;line-height:1.4;text-decoration:none;}
 .upcoming-event-card .event-info .event-title:hover{text-decoration:underline;}
 
-/* ── Past Conference Information (nursing-style tabs + accordions) ── */
+/* ===== Past Conferences Tabbed Section (homepage) ===== */
 .pc-container{padding:10px 0 20px;}
 .pc-header h2{margin-bottom:10px;}
 .pc-tab-nav{margin-bottom:20px;}
@@ -2486,3 +2611,21 @@ a.pci-hashtag:hover{background:#42328f;color:#fff;}
 .pc-action-links{display:flex;flex-wrap:wrap;gap:10px;padding-top:10px;}
 .pc-action-btn{padding:8px 20px !important;font-size:13px !important;min-width:auto !important;}
 @media(max-width:767px){.pc-person-grid{grid-template-columns:1fr;}.pc-tab-list{gap:6px;}.pc-tab-button{font-size:12px;padding:6px 12px;}}
+
+/* ── LCP optimization: paint the first homepage banner immediately ──
+   .carousel { opacity:0; visibility:hidden } in style.css keeps the slider
+   invisible until plugins.js initializes Owl Carousel — which adds a 1.3s
+   element-render-delay to the LCP image. Override that for the homepage
+   banner only: show the carousel container immediately, hide non-first
+   slides until Owl adds .owl-loaded (it manages display via .owl-stage). */
+.carousel.boxed-slider { opacity: 1 !important; visibility: visible !important; }
+.carousel.boxed-slider:not(.owl-loaded) > .owl-bg-img { display: none; }
+.carousel.boxed-slider:not(.owl-loaded) > .owl-bg-img:first-child { display: block; }
+
+/* Reserve hero slider height via the banner's aspect ratio so the area
+   doesn't flash white before Owl initializes / S3 images load. Using
+   aspect-ratio (not a fixed min-height) keeps the reserved space matched
+   to the rendered image at every viewport — avoids the mobile dead-space
+   that a fixed 400px min-height produces. */
+.boxed-slider { aspect-ratio: 883 / 470; background-color: #f0f0f0; }
+.boxed-slider.owl-loaded { aspect-ratio: auto; }

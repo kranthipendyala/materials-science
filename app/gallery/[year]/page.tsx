@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import { notFound } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [confName, conf] = await Promise.all([getConfShortName(year).catch(() => site.siteName), getConferenceData().catch(() => null)]);
   return buildMetadata({
     title: `${year} Gallery | Photo Gallery | ${confName}`,
-    description: `Photo gallery from the ${year} edition of the Nursing Research Conference.`,
+    description: `Photo gallery from the ${year} edition of the International Conference on Materials Science and Engineering.`,
     canonical: `/gallery/${year}`,
     schemaCode: conf?.schema_code,
   });

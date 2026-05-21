@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRegistrationPrices, resolveGatewayCredentials } from "@/lib/cms";
+import { getConfShortName, getRegistrationPrices, resolveGatewayCredentials } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ async function getStripeWithKey() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { amount, currency, description, registrationId, email, name } = body;
+    const { amount, currency, registrationType, registrationId, email, name } = body;
 
     if (!amount || amount <= 0) {
       return NextResponse.json({ success: false, message: "Invalid amount" }, { status: 400 });
@@ -32,27 +32,43 @@ export async function POST(req: NextRequest) {
     const origin = req.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
     const stripe = await getStripeWithKey();
 
+    const shortName = await getConfShortName();
+    const productName = registrationType ? `${shortName} - ${registrationType}` : shortName;
+    const invoiceId = registrationId || "pending";
+    const paymentDescription = `${shortName}${registrationType ? ` | ${registrationType}` : ""} - Invoice# ${invoiceId}`;
+
+    const sharedMetadata: Record<string, string> = {
+      event: shortName,
+      invoice_id: invoiceId,
+      registration_id: invoiceId,
+      registration_type: registrationType || "",
+      customer_name: name || "",
+    };
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       mode: "payment",
       customer_email: email,
+      customer_creation: "always",
       line_items: [
         {
           price_data: {
             currency: currency || "usd",
             product_data: {
-              name: description || "Conference Registration",
-              metadata: { registration_id: registrationId || "pending" },
+              name: productName,
+              description: paymentDescription,
+              metadata: { registration_id: invoiceId },
             },
             unit_amount: Math.round(amount * 100),
           },
           quantity: 1,
         },
       ],
-      metadata: {
-        registration_id: registrationId || "pending",
-        customer_name: name || "",
+      payment_intent_data: {
+        description: paymentDescription,
+        metadata: sharedMetadata,
       },
+      metadata: sharedMetadata,
       success_url: `${origin}/register/payment/success?session_id={CHECKOUT_SESSION_ID}&gateway=stripe`,
       cancel_url: `${origin}/register/payment?cancelled=true`,
     });

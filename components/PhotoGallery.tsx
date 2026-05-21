@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
+import S3Image from "@/components/S3Image";
 
 interface AlbumItem {
   year: string;
@@ -69,13 +70,14 @@ export default function PhotoGallery({ albums }: PhotoGalleryProps) {
           {albums.map((album, i) => (
             <a key={i} className="album-card" href={album.href || "#"}>
               <div className="album-image-container">
-                <img
+                <S3Image
                   src={album.image}
                   alt={album.title}
                   className="album-image"
                   width={640}
                   height={180}
                   loading={i < 3 ? "eager" : "lazy"}
+                  decoding="async"
                 />
                 <div className="album-overlay"></div>
                 <div className="album-year">{album.year}</div>

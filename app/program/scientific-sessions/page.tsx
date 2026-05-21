@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'scientific-sessions',
     canonical: '/program/scientific-sessions',
     fallbackTitle: 'Scientific Sessions',
-    fallbackDescription: 'Explore the scientific sessions covered at the Nursing Research Conference.',
+    fallbackDescription: 'Explore the scientific sessions covered at the International Conference on Materials Science and Engineering.',
   });
 }
 

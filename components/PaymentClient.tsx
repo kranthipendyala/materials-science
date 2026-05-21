@@ -153,7 +153,7 @@ function PaymentContent() {
         body: JSON.stringify({
           amount: data.totalPrice,
           currency: "usd",
-          description: `Conference Registration - ${data.registrationType}`,
+          registrationType: data.registrationType,
           registrationId: data.id,
           email: data.email,
           name: data.name,
@@ -185,7 +185,7 @@ function PaymentContent() {
         body: JSON.stringify({
           amount: data.totalPrice,
           currency: "USD",
-          description: `Conference Registration - ${data.registrationType}`,
+          registrationType: data.registrationType,
           registrationId: data.id,
         }),
       });

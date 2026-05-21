@@ -7,9 +7,6 @@ const CMS_CONF = /^pc_/i.test(_CMS_CONF_RAW) ? _CMS_CONF_RAW : `pc_${_CMS_CONF_R
 /** Numeric conference ID (strip "pc_" prefix) — used for endpoints like /past-events/1 */
 const CMS_CONF_ID = CMS_CONF.replace(/^pc_/, "");
 
-/** Numeric form of the configured conference ID (e.g. "pc_228" → 228). 0 if unparsable. */
-export const CMS_CONF_PC_ID = parseInt(CMS_CONF_ID, 10) || 0;
-
 // --- Token cache (in-memory, survives across requests in the same process) ---
 let cachedToken: string | null = null;
 let tokenExpiresAt = 0;
@@ -20,11 +17,14 @@ async function getToken(): Promise<string> {
     return cachedToken;
   }
 
+  // POST not subject to Next.js's GET-fetch cache. `cache: "no-store"` was
+  // previously here but it doubles as a "this route is dynamic" hint for
+  // Next.js static-analysis, opting every CMS-backed page out of ISR. Drop it
+  // — POSTs aren't cached and getToken() result is held in `cachedToken`.
   const res = await fetch(`${CMS_BASE}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username: CMS_USER, password: CMS_PASS }),
-    cache: "no-store",
   });
 
   if (!res.ok) {
@@ -50,12 +50,21 @@ async function getToken(): Promise<string> {
   return cachedToken!;
 }
 
+// Default ISR window for CMS data. Set CMS_REVALIDATE in env to override per
+// environment (e.g. "0" to force always-fresh while debugging, or "10" for
+// near-instant CMS edits at the cost of more origin hits).
+const CMS_REVALIDATE = Number(process.env.CMS_REVALIDATE ?? "60");
+
 async function cmsFetch<T>(endpoint: string): Promise<T> {
   const token = await getToken();
   const url = `${CMS_BASE}${endpoint}`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
+    // ISR-style caching: Vercel/Next caches the CMS response for
+    // CMS_REVALIDATE seconds, then revalidates in background. Lets the page
+    // shell be served from the edge with ~50ms TTFB instead of waiting on
+    // a serial chain of CMS fetches per request.
+    next: { revalidate: CMS_REVALIDATE },
   });
 
   if (!res.ok) {
@@ -210,6 +219,39 @@ export function toNavItems(menuItems: MenuItem[], baseLink: string): NavItem[] {
 }
 
 /**
+ * Rewrite known broken year-aware routes (e.g. `/speakers/editions`,
+ * `/scientific-committee/editions`) to the latest edition year. The CMS
+ * occasionally emits the literal `editions` placeholder instead of a year,
+ * which 404s; we substitute the latest `conf_year` defensively.
+ */
+export function rewriteNavItems(items: NavItem[], latestYear: string | undefined): NavItem[] {
+  if (!latestYear) return items;
+  const fixHref = (href: string): string =>
+    href.replace(/^(\/(?:speakers|scientific-committee))\/editions(\/?$)/, `$1/${latestYear}$2`);
+  return items.map(item => ({
+    ...item,
+    href: fixHref(item.href),
+    children: item.children?.map(child => ({ ...child, href: fixHref(child.href) })),
+  }));
+}
+
+/**
+ * Return the .webp sibling URL for an S3 jpg/png, or null if the input
+ * isn't an S3 image we generated WebPs for. WebPs were produced by
+ * scripts/s3-generate-webp.mjs at the same S3 key with .webp extension.
+ *
+ * Examples:
+ *   .../authors/foo.jpg   -> .../authors/foo.webp
+ *   .../banner/x.PNG?v=1  -> .../banner/x.webp?v=1
+ *   /images/local.png     -> null   (not on S3)
+ */
+export function toWebPSiblingUrl(_url: string | undefined | null): string | null {
+  // WebP siblings temporarily bypassed — serve original jpg/png from S3 directly.
+  // To restore, revert this function to the implementation in git history.
+  return null;
+}
+
+/**
  * Replace cloud.magnusgroup.online with S3 URL.
  */
 export function toS3Url(url: string): string {
@@ -340,6 +382,7 @@ export interface ConferenceData {
   footer_logo: string;
   meta_banner: string;
   favicon: string;
+  homepage_banner_short_description?: string;
   status: number;
   edition_count: number;
   conferences: ConferenceEdition[];
@@ -677,6 +720,16 @@ export interface WebhookOption {
   created_dt: string;
 }
 
+export interface RegistrationDiscount {
+  id: number;
+  email: string;
+  perc_register: string | null;
+  perc_accom: string | null;
+  custom_amount: string | null;
+  used_dt: string | null;
+  created_dt?: string;
+}
+
 export interface RegistrationPricesData {
   id: string;
   pc_id: number;
@@ -684,6 +737,8 @@ export interface RegistrationPricesData {
   conference_shortname: string;
   price_count: number;
   prices: RegistrationDeadline[];
+  discounts?: RegistrationDiscount[];
+  discount_count?: number;
   accommodation: AccommodationPrices;
   payment_gateways: PaymentGatewayEntry[];
   email_configs: EmailConfigEntry[];
@@ -951,17 +1006,40 @@ export async function getEditions(): Promise<EditionsData | null> {
 
 /** Decode common HTML entities (e.g. &amp; → &). */
 export function decodeHtmlEntities(str: string): string {
+  const named: Record<string, string> = {
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    quot: '"',
+    apos: "'",
+    nbsp: " ",
+    ldquo: "“",
+    rdquo: "”",
+    lsquo: "‘",
+    rsquo: "’",
+    sbquo: "‚",
+    bdquo: "„",
+    mdash: "—",
+    ndash: "–",
+    hellip: "…",
+    laquo: "«",
+    raquo: "»",
+    copy: "©",
+    reg: "®",
+    trade: "™",
+    middot: "·",
+    bull: "•",
+    deg: "°",
+  };
   let prev = "";
   let result = str;
   // Loop to handle double/triple-encoded entities (e.g. &amp;amp; → &amp; → &)
   while (result !== prev) {
     prev = result;
     result = result
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'");
+      .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(parseInt(n, 10)))
+      .replace(/&#[xX]([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&([a-zA-Z]+);/g, (m, name) => (name in named ? named[name] : m));
   }
   return result;
 }

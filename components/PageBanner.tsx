@@ -10,14 +10,17 @@ export default function PageBanner({ title, breadcrumbs }: PageBannerProps) {
     <section className="page_title_bg p-t-20 p-b-20">
       <div className="container">
         <div className="page-title">
-          <h2>{title}</h2>
+          <h1>{title}</h1>
         </div>
         <ul className="breadcrumb">
-          {breadcrumbs.map((item, i) => (
-            <li key={i} className={i === breadcrumbs.length - 1 ? 'active' : ''}>
-              {item.href ? <Link href={item.href}>{item.label}</Link> : item.label}
-            </li>
-          ))}
+          {breadcrumbs.map((item, i) => {
+            const isCurrent = i === breadcrumbs.length - 1;
+            return (
+              <li key={i} className={isCurrent ? 'active' : ''} {...(isCurrent ? { 'aria-current': 'page' } : {})}>
+                {item.href && !isCurrent ? <Link href={item.href}>{item.label}</Link> : item.label}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

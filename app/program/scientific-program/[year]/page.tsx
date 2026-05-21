@@ -6,6 +6,7 @@ import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import ProgramTabs from '@/components/ProgramTabs';
 import {
+  decodeHtmlEntities,
   getCmsSpeakers,
   getConferenceData,
   getConfShortName,
@@ -66,14 +67,25 @@ export default async function ScientificProgramYearPage({ params }: Props) {
   };
 
   // Emit one row per active program_edition for this year (a speaker may
-  // present on multiple days), sorted by priority.
-  const programSpeakers = (speakersData?.speakers ?? [])
+  // present on multiple days), sorted by priority. Dedupe on
+  // (speaker_id, event_day, title) — the CMS sometimes carries two records
+  // for the same talk that differ only in the `presentation` mode (e.g.
+  // Virtual vs In-Person), which would render as visible duplicates.
+  const programSpeakersAll = (speakersData?.speakers ?? [])
     .flatMap((s) =>
       (s.program_editions ?? [])
         .filter((pe) => pe.conf_year === year && pe.status === 1)
         .map((pe) => ({ speaker: s, program: pe }))
     )
     .sort((a, b) => (a.program.priority ?? 0) - (b.program.priority ?? 0));
+
+  const seen = new Set<string>();
+  const programSpeakers = programSpeakersAll.filter(({ speaker: s, program: pe }) => {
+    const key = `${s.speaker_id}|${pe.event_day}|${(pe.title || '').trim().toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 
   // Group by event_day
   const dayMap = new Map<number, typeof programSpeakers>();
@@ -94,7 +106,9 @@ export default async function ScientificProgramYearPage({ params }: Props) {
           const titleSlug = pe.title ? toSlug(pe.title) : null;
           const photo = toSpeakerPhoto(s.photo);
           const designation = [s.affiliation, s.country].filter(Boolean).join(', ');
-          const plain = (pe.abstract || '').replace(/<[^>]*>/g, '').trim();
+          const plain = decodeHtmlEntities((pe.abstract || '').replace(/<[^>]*>/g, ''))
+            .replace(/\s+/g, ' ')
+            .trim();
           const truncated = plain.length > 270 ? plain.slice(0, 270) + '....' : plain;
           return (
             <div className="comment border-bottom" key={`${s.speaker_id}-${pe.event_day}-${pe.title}`}>

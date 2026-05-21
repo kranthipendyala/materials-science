@@ -1,8 +1,9 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import RegisterFormClient from '@/components/RegisterFormClient';
-import { getConferenceData, getRegistrationPrices, getInformationPages, CMS_CONF_PC_ID } from '@/lib/cms';
+import HideFooter from '@/components/HideFooter';
+import { getConferenceData, getRegistrationPrices, getInformationPages } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pageUrl: 'register',
     canonical: '/register',
     fallbackTitle: 'Online Registration',
-    fallbackDescription: 'Register for the Nursing Research Conference — view pricing, accommodation, and complete your registration online.',
+    fallbackDescription: 'Register for the International Conference on Materials Science and Engineering — view pricing, accommodation, and complete your registration online.',
   });
 }
 
@@ -50,7 +51,7 @@ export default async function RegisterPage() {
   ]);
 
   const latest = conf?.conferences?.find((c) => c.is_latest);
-  const pcId = conf?.pc_id ?? CMS_CONF_PC_ID;
+  const pcId = conf?.pc_id ?? 226;
   const conferenceId = latest?.conference_id ?? 0;
 
   // Build pricing table from CMS
@@ -97,12 +98,22 @@ export default async function RegisterPage() {
   }
 
   const accompanyingPrice = accom?.accompanying ? parseFloat(accom.accompanying) : 200;
-  const conferenceShortName = regPrices?.conference_shortname ?? "nursing";
+  const conferenceShortName = regPrices?.conference_shortname ?? "materials";
+
+  const discounts = (regPrices?.discounts ?? [])
+    .filter((d) => !d.used_dt)
+    .map((d) => ({
+      id: d.id,
+      email: d.email.toLowerCase(),
+      percRegister: d.perc_register ? Number(d.perc_register) : 0,
+      percAccom: d.perc_accom ? Number(d.perc_accom) : 0,
+      customAmount: d.custom_amount ? Number(d.custom_amount) : 0,
+    }));
 
   // Build check-in/check-out date options
   const confDate = infoPages?.conference_date;
-  const checkInStart = confDate?.check_in_dt ?? "2026-03-17";
-  const checkOutEnd = confDate?.check_out_dt ?? "2026-03-23";
+  const checkInStart = confDate?.check_in_dt ?? "2027-03-13";
+  const checkOutEnd = confDate?.check_out_dt ?? "2027-03-19";
 
   const checkOutEndDate = new Date(checkOutEnd + "T00:00:00");
   const checkInEndDate = new Date(checkOutEndDate);
@@ -116,6 +127,7 @@ export default async function RegisterPage() {
 
   return (
     <>
+      <HideFooter />
       <PageBanner
         title="Online Registration"
         breadcrumbs={[
@@ -136,6 +148,7 @@ export default async function RegisterPage() {
             checkoutDates={checkoutDates}
             accompanyingPrice={accompanyingPrice}
             pageDescription={infoPages?.pages?.find((p) => p.page_url === 'register')?.page_description ?? ''}
+            discounts={discounts}
           />
         </div>
       </section>

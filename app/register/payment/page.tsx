@@ -5,6 +5,10 @@ import { buildMetadata } from "@/lib/seo";
 import { site } from "@/content/site";
 import { getConferenceData } from "@/lib/cms";
 
+// Stripe/PayPal callbacks read fresh URL params and may hit live APIs; never
+// serve a cached/edge response that could replay a stale checkout state.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const conf = await getConferenceData();
   const confName = conf?.shortname || site.siteName;

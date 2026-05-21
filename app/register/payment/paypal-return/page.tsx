@@ -5,6 +5,10 @@ import { buildMetadata } from "@/lib/seo";
 import { site } from "@/content/site";
 import { getConferenceData } from "@/lib/cms";
 
+// PayPal return handler — reads orderID/PayerID from query string and finalizes
+// the capture against PayPal's API. Must never be cached.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const conf = await getConferenceData();
   const confName = conf?.shortname || site.siteName;

@@ -1,9 +1,22 @@
+﻿import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
 import RightSidebar from '@/components/RightSidebar';
 import PageJsonLd from '@/components/PageJsonLd';
 import { PLACEHOLDER } from '@/lib/dummy-data';
-import { getCmsSpeakers, toSpeakerPhoto, getCurrentEditionYear, toSlug } from '@/lib/cms';
+import { getCmsSpeakers, getConferenceData, toSpeakerPhoto, getCurrentEditionYear, toSlug } from '@/lib/cms';
+import { buildMetadata } from '@/lib/seo';
 import Link from 'next/link';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const conf = await getConferenceData().catch(() => null);
+  const confName = conf?.shortname || '';
+  return buildMetadata({
+    title: `Speaker Profile${confName ? ` | ${confName}` : ''}`,
+    description: 'View speaker profile information for the International Conference on Materials Science and Engineering.',
+    canonical: '/speakers-profile',
+    schemaCode: conf?.schema_code,
+  });
+}
 
 interface Props {
   params?: Promise<{ slug?: string }>;
@@ -32,17 +45,28 @@ export default async function SpeakersProfilePage({ params, searchParams }: Prop
   const speakerName = hasData ? cmsSpeaker.name : 'Daryle Wane';
   const speakerSub = hasData
     ? `${cmsSpeaker.affiliation || ''}, ${cmsSpeaker.country || ''}`.replace(/^, |, $/g, '')
-    : 'Nurse Consultant, United States';
+    : 'Materials Science Consultant, United States';
   const speakerPhoto = hasData ? toSpeakerPhoto(cmsSpeaker.photo) : PLACEHOLDER.speaker;
   const speakerBio = hasData
     ? cmsSpeaker.biography
-    : "Dr. Wane has a PhD in Nursing Science as well as a master's degree from University of South Florida and is a Board-Certified Family Nurse Practitioner with undergraduate degrees in Nutrition and Nursing from Brooklyn College and Downstate Medical Center College of Nursing. After 32 years, Dr. Wane has retired from PHSC and now is focused on the role of Nurse Consultant. Functions as a SME and contributor to nursing textbooks, continues to serve as an editorial board member and peer reviewer for several journal publications, member of Sigma Theta Tau Nursing Honor society and a CCNE site evaluator.";
+    : "Dr. Wane has a PhD in Materials Science Science as well as a master's degree from the University of South Florida, with undergraduate degrees in Nutrition and Materials Science from Brooklyn College and the Downstate Medical Center College of Materials Science. After 32 years of practice, Dr. Wane has retired from PHSC and now focuses on the role of Materials Science Consultant. He functions as a subject matter expert and contributor to materials science textbooks, continues to serve as an editorial board member and peer reviewer for several journal publications, and is a recognised member of leading materials science honor societies.";
 
-  // All active program editions, newest year first
+  // All active program editions, newest year first. Dedupe on
+  // (conf_year, title) — the CMS sometimes carries two rows for the same
+  // talk that differ only in `presentation` mode (e.g. "Keynote (In-
+  // Person)" + "Poster (Virtual)"), which would render as visible
+  // duplicates on the speaker profile.
+  const seenEditions = new Set<string>();
   const programEditions = hasData
     ? (cmsSpeaker.program_editions?.filter((pe) => pe.status === 1) ?? [])
         .slice()
         .sort((a, b) => Number(b.conf_year) - Number(a.conf_year))
+        .filter((pe) => {
+          const key = `${pe.conf_year}|${(pe.title || '').trim().toLowerCase()}`;
+          if (seenEditions.has(key)) return false;
+          seenEditions.add(key);
+          return true;
+        })
     : [];
 
   const hasProgramEntries = programEditions.length > 0;
@@ -67,7 +91,7 @@ export default async function SpeakersProfilePage({ params, searchParams }: Prop
               <div className="speakers-box-lg">
                 <div className="top">
                   <div className="icon">
-                    <img alt={`${speakerName}, Speaker at Nursing Conferences`} title={speakerName} src={speakerPhoto} className="img-responsive" />
+                    <img alt={`${speakerName}, Speaker at Materials Science Conferences`} title={speakerName} src={speakerPhoto} className="img-responsive" />
                   </div>
                   <div className="titel">
                     <div className="name text-b-color">{speakerName}</div>

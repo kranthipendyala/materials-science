@@ -1,28 +1,21 @@
+﻿import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import PageJsonLd from '@/components/PageJsonLd';
 import { getScientificSessions, getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug } from '@/lib/cms';
 import { sessions as dummySessions } from '@/lib/dummy-data';
+import { buildMetadata } from '@/lib/seo';
 
-const subTopics = [
-  'Nursing Ethics',
-  'Nursing Management',
-  'Nursing Leadership',
-  'Innovations in Nursing Education',
-  'Evidence-Based Teaching and Learning',
-  'Health Education',
-];
-
-const tags = [
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-  'Nursing Education Conferences',
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const conf = await getConferenceData().catch(() => null);
+  const confName = conf?.shortname || '';
+  return buildMetadata({
+    title: `Scientific Sessions${confName ? ` | ${confName}` : ''}`,
+    description: 'Browse the scientific sessions for the International Conference on Materials Science and Engineering.',
+    canonical: '/sessions-details',
+    schemaCode: conf?.schema_code,
+  });
+}
 
 interface Props {
   params?: Promise<{ slug?: string }>;
@@ -52,6 +45,19 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
   const currentSession = targetSlug
     ? cmsSessions.find(s => s.page_url === targetSlug) ?? cmsSessions[0]
     : cmsSessions[0];
+
+  // Tags — split CMS string on pipe (CMS convention) or comma, trim, drop blanks/dupes
+  const seenTags = new Set<string>();
+  const tagsList = (currentSession?.tags || '')
+    .split(/[|,]/)
+    .map(t => t.trim())
+    .filter(t => {
+      if (!t) return false;
+      const key = t.toLowerCase();
+      if (seenTags.has(key)) return false;
+      seenTags.add(key);
+      return true;
+    });
 
   // Committee members — current year, home_display=1, ordered by home_priority
   const committeeList = (speakersData?.speakers ?? [])
@@ -90,30 +96,49 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
       href: `/speaker/${toSlug(s.name)}`,
     }));
 
-  // Program items from CMS speakers with program_editions for the current edition year only
-  const cmsProgramSpeakers = (speakersData?.speakers ?? []).filter(
-    s => s.is_program && s.program_editions?.some(e => e.conf_year === currentYear && e.status === 1)
-  );
-  const programItems = cmsProgramSpeakers.slice(0, 2).map(s => {
-    const pe = s.program_editions.find(e => e.conf_year === currentYear && e.status === 1) ?? s.program_editions[0];
-    return {
-      type: pe.presentation || 'Presentation',
-      title: pe.title || '',
-      name: s.name,
-      designation: `${s.affiliation || ''}, ${s.country || ''}`.replace(/^, |, $/g, ''),
-      profileHref: `/speaker/${toSlug(s.name)}`,
-      abstractHref: `/speaker/${toSlug(s.name)}`,
-    };
-  });
+  // Program items — only for the current edition year. Hide the whole
+  // section if none. Dedupe on (speaker_id, title) so the CMS quirk of
+  // carrying two rows for the same talk (Poster Virtual + Keynote In-
+  // Person, etc.) doesn't fill both top-2 slots with the same talk.
+  const seenProgramItems = new Set<string>();
+  const programItems = (speakersData?.speakers ?? [])
+    .filter(s => s.is_program)
+    .flatMap(s =>
+      (s.program_editions ?? [])
+        .filter(pe => pe.conf_year === currentYear && pe.status === 1)
+        .map(pe => ({ speaker: s, program: pe }))
+    )
+    .sort((a, b) => (a.program.priority ?? 0) - (b.program.priority ?? 0))
+    .filter(({ speaker: s, program: pe }) => {
+      const key = `${s.speaker_id}|${(pe.title || '').trim().toLowerCase()}`;
+      if (seenProgramItems.has(key)) return false;
+      seenProgramItems.add(key);
+      return true;
+    })
+    .slice(0, 2)
+    .map(({ speaker: s, program: pe }) => {
+      const titleSlug = pe.title ? toSlug(pe.title) : '';
+      const titleHref = titleSlug && currentYear
+        ? `/program/scientific-program/${currentYear}/${titleSlug}`
+        : '';
+      return {
+        type: pe.presentation || 'Presentation',
+        title: pe.title || '',
+        name: s.name,
+        designation: `${s.affiliation || ''}, ${s.country || ''}`.replace(/^, |, $/g, ''),
+        profileHref: `/speaker/${toSlug(s.name)}`,
+        titleHref,
+      };
+    });
 
   return (
     <>
       <PageBanner
-        title={currentSession?.title || 'Nursing Education'}
+        title={currentSession?.title || 'Materials Science Education'}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Scientific Sessions', href: '/program/scientific-sessions' },
-          { label: currentSession?.title || 'Nursing Education' },
+          { label: currentSession?.title || 'Materials Science Education' },
         ]}
       />
 
@@ -126,19 +151,14 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 <div className="row">
                   <div className="col-md-12">
                     <div className="">
-                      <div className="s-titel">{currentSession?.title || 'Nursing Education'}</div>
+                      <div className="s-titel">{currentSession?.title || 'Materials Science Education'}</div>
                       {currentSession?.description ? (
                         <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: currentSession.description }} />
                       ) : (
                         <p>
-                          <a href="#">Nursing education</a> refers to the study and practice of nursing as a profession. This encompasses functions and responsibilities in patient physical care, as well as a blend of disciplines that both accelerates and assists the patient&#39;s return to health.
+                          <a href="#">Materials science education</a> refers to the study and practice of materials science as a profession. It encompasses population-level prevention, health promotion, epidemiology, and policy — combined with the disciplines that drive measurable improvements in community wellbeing.
                         </p>
                       )}
-                      <ul>
-                        {subTopics.map((topic, index) => (
-                          <li key={index}>{topic}</li>
-                        ))}
-                      </ul>
                     </div>
                   </div>
                 </div>
@@ -159,7 +179,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                   </div>
                 </div>
 
-                {/* Scientific Program */}
+                {/* Scientific Program — only when current edition year has program data */}
                 {programItems.length > 0 && (
                   <div className="row">
                     <div className="col-md-12 related-sessions">
@@ -174,9 +194,15 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                                     <span className="m-b-10 point">{item.type}</span>
                                     <div className="text_holder">
                                       <h5>
-                                        {' '}<a href={item.abstractHref} target="_blank" rel="noopener noreferrer" title="" className="title-link">
-                                          Title : {item.title}
-                                        </a>
+                                        {item.titleHref ? (
+                                          <>
+                                            {' '}<a href={item.titleHref} title={item.title} className="title-link">
+                                              Title : {item.title}
+                                            </a>
+                                          </>
+                                        ) : (
+                                          <span className="title-link">Title : {item.title}</span>
+                                        )}
                                       </h5>
                                     </div>
                                     <h5 className="name">
@@ -184,7 +210,9 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                                     </h5>
                                     <div className="btn-group">
                                       <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={`${editionShortName} - ${item.name}`} href={item.profileHref}>	View Profile </a>
-                                      <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={item.name} href={item.abstractHref}> HTML </a>
+                                      {item.titleHref && (
+                                        <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={item.title} href={item.titleHref}> HTML </a>
+                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -252,7 +280,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                             <div key={index} className="col-md-3 col-sm-4 col-xs-6">
                               <div className="team-member h-speakers">
                                 <div className="team-image">
-                                  <img src={speaker.photo} title=" " alt="" />
+                                  <img src={speaker.photo} title={speaker.name} alt={`Speaker at ${editionShortName} - ${speaker.name}`} />
                                 </div>
                                 <div className="team-desc">
                                   <h3><a href={speaker.href} title={speaker.name}>{speaker.name} </a></h3>
@@ -275,19 +303,24 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                   </div>
                 )}
 
-                {/* Tags */}
-                <div className="row">
-                  <div className="col-md-12 tags-sessions">
-                    <div className="heading"> Tags  </div>
-                    <ul>
-                      {tags.map((tag, index) => (
-                        <li key={index}>
-                          {' '}<a href="#" title={tag}>{tag} </a>
-                        </li>
-                      ))}
-                    </ul>
+                {/* Tags — each links to the current session URL (SEO anchor variants) */}
+                {tagsList.length > 0 && currentSession?.page_url && (
+                  <div className="row">
+                    <div className="col-md-12 tags-sessions">
+                      <div className="heading"> Tags  </div>
+                      <ul>
+                        {tagsList.map((tag, index) => (
+                          <li key={index}>
+                            {' '}<a
+                              href={`/program/scientific-sessions/${currentSession.page_url}`}
+                              title={tag}
+                            >{tag} </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Submit Today CTA */}
                 <div className="row">

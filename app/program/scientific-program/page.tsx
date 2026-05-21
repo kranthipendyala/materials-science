@@ -1,9 +1,11 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import { getCmsSpeakers, getConferenceData, getPastEvents } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -11,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     canonical: '/program/scientific-program',
     fallbackTitle: 'Scientific Program',
     fallbackDescription:
-      'Browse scientific programs across all editions of the Nursing Research Conference.',
+      'Browse scientific programs across all editions of the International Conference on Materials Science and Engineering.',
   });
 }
 
@@ -39,12 +41,13 @@ export default async function ScientificProgramPage() {
       const programCount = (speakersData?.speakers ?? []).filter((s) =>
         s.program_editions?.some((e) => e.conf_year === year && e.status === 1)
       ).length;
-      const city = conf?.city_name || past?.city_name;
-      const country = conf?.country_name || past?.country_name;
+      const city = (conf?.city_name || past?.city_name || '').trim();
+      const country = (conf?.country_name || past?.country_name || '').trim();
+      const sameLocale = city && country && city.toLowerCase() === country.toLowerCase();
       return {
         year,
         title: conf?.conference_short_name || past?.conference_short_name || `Edition ${year}`,
-        location: [city, country].filter(Boolean).join(', '),
+        location: [city, sameLocale ? '' : country].filter(Boolean).join(', '),
         programCount,
       };
     });

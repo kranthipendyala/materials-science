@@ -1,4 +1,13 @@
+﻿import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
+import { buildMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildMetadata({
+  title: 'Registration / Payment',
+  description: 'Registration and payment page for the International Conference on Materials Science and Engineering.',
+  canonical: '/payment',
+  robots: 'noindex, nofollow',
+});
 
 export default function PaymentPage() {
   return (

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -47,7 +47,7 @@ export default async function GuidelinesPage() {
                     <p style={{ textAlign: 'justify' }}><strong>Registration:</strong></p>
 
                     <ul>
-                      <li style={{ textAlign: 'justify' }}>Conference Registrations starts @08:00 AM on <strong>March 19, 2026&nbsp;</strong>at&nbsp;<strong>Village Hotel Changi, Singapore</strong>.&nbsp;The exact name of the conference room is published in the final program.</li>
+                      <li style={{ textAlign: 'justify' }}>Conference Registrations starts @08:00 AM on <strong>March 18, 2027&nbsp;</strong>at&nbsp;<strong>Village Hotel Changi, Singapore</strong>.&nbsp;The exact name of the conference room is published in the final program.</li>
                       <li style={{ textAlign: 'justify' }}>During the conference, the registration desk will be opened from 8 AM onwards.</li>
                       <li style={{ textAlign: 'justify' }}>At the registration desk you will receive your conference kit which includes name tag, program booklet.</li>
                       <li style={{ textAlign: 'justify' }}>At the desk conference onsite coordinators will be able to answer your questions at all times.</li>

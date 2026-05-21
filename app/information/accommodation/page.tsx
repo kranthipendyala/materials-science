@@ -84,6 +84,8 @@ export default async function Accommodation() {
                       style={{ border: 0 }}
                       allowFullScreen
                       loading="lazy"
+                      title="Conference Accommodation Location"
+                      referrerPolicy="no-referrer-when-downgrade"
                     ></iframe>
                   </div>
                 </div>
