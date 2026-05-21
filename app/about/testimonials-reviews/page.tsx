@@ -59,16 +59,69 @@ export default async function TestimonialsReviewsPage() {
                   <div>
                     {videos.map((video, index) => (
                       <div className="video-box m-0" key={index}>
-                        <div className="fluid-width-video-wrapper" style={{ paddingTop: '56.25%' }}>
-                          <iframe
-                            src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`}
-                            title={video.title}
+                        {/* The conference owner's YouTube channel has
+                            "Allow embedding" disabled on these videos,
+                            so the iframe renders "Video unavailable —
+                            playback on other websites has been disabled
+                            by the video owner". Render a thumbnail that
+                            opens the video on YouTube instead. The fix
+                            on YouTube's side is: Studio -> Content ->
+                            edit each video -> Show more -> Allow
+                            embedding -> Save. */}
+                        <a
+                          href={`https://www.youtube.com/watch?v=${video.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Watch "${video.title}" on YouTube`}
+                          aria-label={`Watch "${video.title}" on YouTube`}
+                          style={{
+                            position: 'relative',
+                            display: 'block',
+                            width: '100%',
+                            paddingTop: '56.25%',
+                            background: '#000',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <img
+                            src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                            alt={video.title}
                             loading="lazy"
-                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerPolicy="strict-origin-when-cross-origin"
-                            allowFullScreen
-                          ></iframe>
-                        </div>
+                            decoding="async"
+                            style={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover',
+                              display: 'block',
+                            }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              width: 68,
+                              height: 48,
+                              background: 'rgba(33,33,33,0.7)',
+                              borderRadius: 10,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#fff',
+                              fontSize: 22,
+                              pointerEvents: 'none',
+                            }}
+                          >
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+                              <path d="M8 5v14l11-7z" />
+                            </svg>
+                          </span>
+                        </a>
                         <div className="video__info">
                           <div className="video__title">
                             {video.title}
