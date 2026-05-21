@@ -166,7 +166,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 {/* Related Sessions */}
                 <div className="row">
                   <div className="col-md-12 related-sessions">
-                    <div className="heading"> Related Sessions  </div>
+                    <h2 className="heading"> Related Sessions  </h2>
                     <ul>
                       {sessionsList.map((session, index) => (
                         <li key={index}>
@@ -183,7 +183,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 {programItems.length > 0 && (
                   <div className="row">
                     <div className="col-md-12 related-sessions">
-                      <div className="heading"> Scientific Program  </div>
+                      <h2 className="heading"> Scientific Program  </h2>
                       <div className="s-programs">
                         <div className="row">
                           <div className="col-md-12">
@@ -193,7 +193,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                                   <div className="text">
                                     <span className="m-b-10 point">{item.type}</span>
                                     <div className="text_holder">
-                                      <h5>
+                                      <h3>
                                         {item.titleHref ? (
                                           <>
                                             {' '}<a href={item.titleHref} title={item.title} className="title-link">
@@ -203,11 +203,11 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                                         ) : (
                                           <span className="title-link">Title : {item.title}</span>
                                         )}
-                                      </h5>
+                                      </h3>
                                     </div>
-                                    <h5 className="name">
+                                    <h4 className="name">
                                       {item.name}, <span className="designation">  {item.designation} </span>
-                                    </h5>
+                                    </h4>
                                     <div className="btn-group">
                                       <a className="btn btn-light s-links" target="_blank" rel="noopener noreferrer" title={`${editionShortName} - ${item.name}`} href={item.profileHref}>	View Profile </a>
                                       {item.titleHref && (
@@ -237,7 +237,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 {committeeList.length > 0 && (
                   <div className="row">
                     <div className="col-md-12 box-shadow">
-                      <div className="committee-heading"> Committee Members  </div>
+                      <h2 className="committee-heading"> Committee Members  </h2>
                       <div className="session-committee">
                         <div className="row team-members team-members-shadow m-b-10">
                           <div className="col-md-12">
@@ -273,7 +273,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 {speakersList.length > 0 && (
                   <div className="row">
                     <div className="col-md-12 box-shadow">
-                      <div className="committee-heading"> {editionShortName.toUpperCase()} Speakers  </div>
+                      <h2 className="committee-heading"> {editionShortName.toUpperCase()} Speakers  </h2>
                       <div className="session-speakers">
                         <div className="row team-members team-members-shadow m-b-10">
                           {speakersList.map((speaker, index) => (
@@ -307,7 +307,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                 {tagsList.length > 0 && currentSession?.page_url && (
                   <div className="row">
                     <div className="col-md-12 tags-sessions">
-                      <div className="heading"> Tags  </div>
+                      <h2 className="heading"> Tags  </h2>
                       <ul>
                         {tagsList.map((tag, index) => (
                           <li key={index}>

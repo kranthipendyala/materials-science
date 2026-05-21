@@ -316,7 +316,7 @@ export default async function HomePage() {
                 <h2>
                   Register <span style={{ color: '#ff6410' }}>Early &amp; Save</span>
                   <br />
-                  Submit Your Abstract Today !!!
+                  Submit Your Abstract !!!
                 </h2>
               </div>
               <div className="quickLinks">

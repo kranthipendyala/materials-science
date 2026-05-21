@@ -67,7 +67,7 @@ export default function TestimonialSlider({ items }: { items: Item[] }) {
           .trim();
         return (
           <div key={i} className="testimonial-item" style={{ display: "flex", gap: 30, alignItems: "flex-start", width: "100%", padding: "20px 40px" }}>
-            <S3Image src={item.photo} alt={item.name} title={item.name} width={160} height={160} loading="lazy" decoding="async" style={{ width: 160, height: 160, flexShrink: 0, borderRadius: "50%", objectFit: "cover", float: "none", margin: 0 }} />
+            <S3Image src={item.photo} alt={`Testimonial - ${item.name}`} title={item.name} width={160} height={160} loading="lazy" decoding="async" style={{ width: 160, height: 160, flexShrink: 0, borderRadius: "50%", objectFit: "cover", float: "none", margin: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ textAlign: "justify", margin: 0, marginBottom: 10 }}>{plain}</p>
               <span style={{ color: "#42328f", display: "block", fontWeight: 600 }}>{item.name}</span>

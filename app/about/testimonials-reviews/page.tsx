@@ -61,7 +61,11 @@ export default async function TestimonialsReviewsPage() {
                       <div className="video-box m-0" key={index}>
                         <div className="fluid-width-video-wrapper" style={{ paddingTop: '56.25%' }}>
                           <iframe
-                            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=0&showinfo=0&controls=0`}
+                            src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`}
+                            title={video.title}
+                            loading="lazy"
+                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerPolicy="strict-origin-when-cross-origin"
                             allowFullScreen
                           ></iframe>
                         </div>
@@ -92,7 +96,7 @@ export default async function TestimonialsReviewsPage() {
                         .trim();
                       return (
                         <div className="testimonial-item p-10 m-b-10" key={index}>
-                          <img src={testimonial.photo} alt="Materials Science Conferences" title={testimonial.name} />
+                          <img src={testimonial.photo} alt={`Testimonial - ${testimonial.name}`} title={testimonial.name} />
                           <p style={{ textAlign: 'justify' }}>{plain}</p>
                           <span><a href={`/speaker/${testimonial.slug}`}><strong>{testimonial.name}</strong></a></span>
                           <span>{testimonial.institution}</span>

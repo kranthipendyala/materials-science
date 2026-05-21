@@ -27,14 +27,24 @@ export default async function GalleryYearPage({ params }: Props) {
   const events = await getPastEvents();
   const event = events?.find((e) => e.conf_year === year);
 
+  const city = event?.city_name ?? '';
+  const country = event?.country_name ?? '';
+  const location = [city, country].filter(Boolean).join(', ');
+  // Ignore CMS-supplied alttitle: feeds for this conference have stale
+  // alts from unrelated events. Build a descriptive, on-topic alt from
+  // the conference identity + edition + location.
   const photos = (event?.gallery ?? [])
     .filter((g) => g.status === 1)
-    .map((g) => ({
+    .map((g, i) => ({
       id: g.id,
       title: g.title,
-      alt: g.alttitle || g.title || 'Conference Gallery',
-      city: event?.city_name ?? '',
-      country: event?.country_name ?? '',
+      alt: [
+        `Materials Science Conference ${year}`,
+        location,
+        `Photo ${i + 1}`,
+      ].filter(Boolean).join(' - '),
+      city,
+      country,
       image: toS3Url(g.image),
     }));
 

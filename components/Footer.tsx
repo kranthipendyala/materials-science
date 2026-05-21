@@ -21,6 +21,22 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
   const fa4 = (cls: string) =>
     (cls || "").replace(/\b(fab|fas|far)\b/g, "fa").replace(/fa-[\w-]+/g, (m) => fa5to4[m] || m);
 
+  const XIcon = () => (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      width="1em"
+      height="1em"
+      fill="currentColor"
+      style={{ display: 'inline-block', verticalAlign: 'middle' }}
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+  const renderIcon = (s: SocialIcon) =>
+    s.page_url === 'twitter' ? <XIcon /> : <i className={fa4(s.icon)}></i>;
+
   const allIcons = (socialIcons ?? [])
     .filter((s) => s.status === 1)
     .sort((a, b) => a.priority - b.priority);
@@ -128,7 +144,7 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                       {footerSocials.map((s) => (
                         <li key={s.icon_id} className={`social-${s.page_url}`}>
                           <a href={s.slink || '#'} title={s.title} target="_blank" rel="noopener noreferrer">
-                            <i className={fa4(s.icon)}></i>
+                            {renderIcon(s)}
                             <span className="sr-only">{s.title}</span>
                           </a>
                         </li>
@@ -175,7 +191,7 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
       <div className="icon-bar">
         {sidebarSocials.map((s) => (
           <a key={s.icon_id} href={s.slink || '#'} className={s.page_url} title={s.title} target="_blank" rel="noopener noreferrer">
-            <i className={fa4(s.icon)}></i>
+            {renderIcon(s)}
             <span className="sr-only">{s.title}</span>
           </a>
         ))}
