@@ -92,6 +92,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
     .map(s => ({
       name: s.name,
       institution: s.affiliation || '',
+      country: s.country || '',
       photo: toSpeakerPhoto(s.photo),
       href: `/speaker/${toSlug(s.name)}`,
     }));
@@ -284,7 +285,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                                 </div>
                                 <div className="team-desc">
                                   <h3><a href={speaker.href} title={speaker.name}>{speaker.name} </a></h3>
-                                  <span>{speaker.institution}</span>
+                                  <span>{[speaker.institution, speaker.country].filter(Boolean).join(', ')}</span>
                                 </div>
                               </div>
                             </div>

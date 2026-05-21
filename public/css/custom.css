@@ -7,7 +7,7 @@
 button#goToTop { border: 0; padding: 0; appearance: none; -webkit-appearance: none; }
 .top-header h1{font-family: "Merriweather", serif !important;}
 .top-header h2{font-family: "Merriweather", serif !important;}
-.top-header .top-header-title{font-family: "Merriweather", serif !important; font-size:28px !important; color:#42328f !important; margin:0px !important; line-height:37px !important; text-transform:capitalize !important; font-weight:600 !important; letter-spacing:0 !important;}
+.top-header .top-header-title{font-family: "Merriweather", serif !important; font-size:19px !important; color:#42328f !important; margin:0px !important; line-height:30px !important; text-transform:capitalize !important; font-weight:600 !important; letter-spacing:0 !important;}
 @media (max-width: 768px) {
     .top-header .top-header-title{font-size:20px !important; text-align:center !important; line-height:20px !important; margin-top:0px !important;}
 }
@@ -910,23 +910,24 @@ color:#4e9435;
 .top-header .background .h-bg{width:100%;min-height:210px;background-image:url('../images/header-info.png');background-repeat:no-repeat;background-size:contain;}
 .top-header .top-logo{float:left; margin-top:5px;}
 .top-header .top-text{padding-top:33px;}
-.top-header h4{font-weight:400; font-size:18px;}
-.top-header h1{font-size:28px;color:#42328f;margin:0px;line-height:37px;text-transform:capitalize;font-weight:600; margin-bottom:0px; font-family:"Merriweather", serif !important;
- /*font-family:'Work Sans', sans-serif !important;  */  
+.top-header h4{font-weight:400; font-size:16px; line-height:20px;}
+.top-header h1{font-size:19px;color:#42328f;margin:0px;line-height:30px;text-transform:capitalize;font-weight:600; margin-bottom:0px; font-family:"Merriweather", serif !important;
+ /*font-family:'Work Sans', sans-serif !important;  */
 }
-.top-header h2{font-size:28px;color:#42328f;margin:0px;line-height:37px;text-transform:capitalize;font-weight:600; margin-bottom:10px; font-family:"Merriweather", serif !important;
- /*font-family:'Work Sans', sans-serif !important;  */  
+.top-header h2{font-size:19px;color:#42328f;margin:0px;line-height:30px;text-transform:capitalize;font-weight:600; margin-bottom:10px; font-family:"Merriweather", serif !important;
+ /*font-family:'Work Sans', sans-serif !important;  */
 }
 
-.top-add-text-1{font-size:12px;color:#42328f;padding-left:40px;background:url(../images/locate-icon.svg) no-repeat;background-size:30px 30px;background-position:0px 4px;line-height:16px;padding-bottom:10px;padding-top:10px;font-weight:600; min-height:40px;}
+.top-add-text-1{font-size:12px;color:#42328f;padding-left:40px;background:url(../images/locate-icon.png) no-repeat;line-height:16px;padding-top:0;font-weight:600;min-height:40px;}
 .top-add-text-2{font-size:12px;color:#42328f;padding-left:40px;margin-top:30px;background:url(../images/chat-icon.png) no-repeat;background-position:0px 4px;line-height:12px;padding-top:6px;padding-bottom:6px;}
 .top-content{color:#42328f;font-size:12px;font-weight:600; display:flex;}
-.top-content .fa-phone{font-size:22px;background:#42328f;border-radius:50%;padding:4px 7px;color:#FFF;margin-right:4px;}
-.top-content .fa-map-marker{font-size:20px;background:#42328f;border-radius:50%;padding:5px 9px;color:#FFF;margin-right:4px;}
-.top-content .fa-envelope-o{font-size:18px;background:#42328f;border-radius:50%;padding:6px 6px;color:#FFF;margin-right:4px;}
+.top-content .fa-envelope-o, .top-content .fa-phone{background:#42328f;color:#FFF;margin-right:4px;border-radius:50%;width:30px;height:30px;text-align:center;box-sizing:border-box;}
+.top-content .fa-phone{font-size:22px;padding:4px 7px;}
+.top-content .fa-envelope-o{font-size:18px;padding:6px;}
+.top-content .fa-map-marker{font-size:20px;background:#42328f;border-radius:50%;padding:5px 9px;color:#FFF;margin-right:4px;width:30px;height:30px;text-align:center;box-sizing:border-box;}
 .top-content a{text-decoration:none;color:#42328f;font-size:12px;font-weight:600;}
 
-.top-address-contact{display:block;clear:both;margin-top:5px;margin-bottom:10px;}
+.top-address-contact{display:block;clear:both;margin-top:5px;}
 .top-address-contact span{float:left;color:#FFF;background:#1d975c;border-radius:50%;clear:both;margin-bottom:10px;font-size:14px;}
 .no-bg{background:none !important;}
 .whiteBg_heading h3{color:#42328f;text-transform:capitalize;display:inline;font-size:24px;text-align:left !important;font-weight:600;}

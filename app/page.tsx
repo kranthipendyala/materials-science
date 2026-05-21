@@ -417,7 +417,7 @@ export default async function HomePage() {
             </div>
             <div className="col-md-4 p-20 p-t-20">
               <div className="m-t-10">
-                <p className="m-b-0 signup-label" style={{ fontSize: '24px', fontWeight: 700, color: 'inherit' }}>SIGN UP FOR UPDATES</p>
+                <h3 className="m-b-0" style={{ fontSize: '24px' }}>SIGN UP FOR UPDATES </h3>
                 <p className="m-b-0" style={{ fontSize: '13px' }}>
                   Get news, updates, and more from the Conference.
                 </p>
@@ -452,7 +452,7 @@ export default async function HomePage() {
             </div>
             <div className="row">
               <div className="text-center">
-                <a href="/scientific-committee" className="btn btn-outline-theme">
+                <a href={`/scientific-committee/${confYear}`} className="btn btn-outline-theme">
                   View All Members
                 </a>
               </div>

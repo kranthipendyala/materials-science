@@ -24,7 +24,6 @@ const fallbackNavItems: NavItem[] = [
       { id: 16, href: '/information/faq', label: 'FAQ' },
       { id: 15, href: '/information/important-dates', label: 'Important Dates' },
       { id: 17, href: '/information/conference-brochure', label: 'Conference Brochure' },
-      { id: 18, href: '/information/welcome-message', label: 'Welcome Message' },
     ],
   },
   {

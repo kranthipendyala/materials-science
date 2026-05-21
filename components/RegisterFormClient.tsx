@@ -590,7 +590,7 @@ export default function RegisterFormClient({
                   <td className="text-right">-${accomDiscountAmount.toFixed(2)}</td>
                 </tr>
               )}
-              <tr><td><strong>Total Price:</strong></td><td className="text-right"><span className="lead" style={{ fontWeight: 700 }}>${totalPrice.toFixed(2)}</span></td></tr>
+              <tr><td><strong>Total Price:</strong></td><td className="text-right"><span className="lead" style={{ fontWeight: 700 }}>${totalPrice % 1 === 0 ? totalPrice.toFixed(0) : totalPrice.toFixed(2)}</span></td></tr>
             </tbody>
           </table>
         </div>

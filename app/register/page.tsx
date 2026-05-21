@@ -2,7 +2,6 @@
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import RegisterFormClient from '@/components/RegisterFormClient';
-import HideFooter from '@/components/HideFooter';
 import { getConferenceData, getRegistrationPrices, getInformationPages } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
 
@@ -127,7 +126,6 @@ export default async function RegisterPage() {
 
   return (
     <>
-      <HideFooter />
       <PageBanner
         title="Online Registration"
         breadcrumbs={[

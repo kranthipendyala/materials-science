@@ -60,7 +60,6 @@ export async function GET() {
     { path: "/information/important-dates", priority: "0.8" },
     { path: "/information/venue", priority: "0.8" },
     { path: "/information/accommodation", priority: "0.8" },
-    { path: "/information/welcome-message", priority: "0.8" },
     { path: "/information/conference-brochure", priority: "0.8" },
     { path: "/about/past-events", priority: "0.8" },
     { path: "/about/testimonials-reviews", priority: "0.8" },

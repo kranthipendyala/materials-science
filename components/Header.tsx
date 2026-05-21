@@ -100,14 +100,14 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
             </div>
 
             <div className="col-md-4 col-sm-7 col-xs-12 p-t-20 top-text">
-              {prefix && <p className="m-0 top-header-line top-header-prefix">{prefix}</p>}
-              {title && (pathname === '/' ? <h1 className="top-header-title m-0">{title}</h1> : <p className="top-header-title m-0">{title}</p>)}
-              {dateLine && <p className="m-0 top-header-line top-header-date">{dateLine}</p>}
+              {prefix && <h4 className="m-0">{prefix}</h4>}
+              {title && (pathname === '/' ? <h1>{title}</h1> : <p className="top-header-title m-0">{title}</p>)}
+              {dateLine && <h4 className="m-0">{dateLine}</h4>}
             </div>
 
             <div className="col-md-2 col-xs-6 hidden-xs">
               <div style={{ textAlign: 'center', marginTop: '0px' }}>
-                <Link href="/cpd-accreditation" title="CPD Accreditation">
+                <Link href="/cpd-accreditation" title="CPD Accreditation" target="_blank" rel="noopener noreferrer">
                   <img
                     src="/images/cpd-accredited.png"
                     alt="CPD-Accredited"
@@ -118,27 +118,16 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
             </div>
 
             <div className="col-md-3 col-xs-12 p-t-20 hidden-xs hidden-sm">
-              <div className="top-address-contact">
-                <div className="top-content">
-                  <div className="pull-left">
-                    <i className="fa fa-map-marker" aria-hidden="true"></i>
-                  </div>
-                  <div className="pull-left">
-                    Village Hotel Changi
-                    <br />1 Netheravon Rd, Singapore 508502
-                  </div>
-                </div>
+              <div className="top-add-text-1">
+                Village Hotel Changi
+                <br />1 Netheravon Rd, Singapore 508502
               </div>
               <div className="top-address-contact">
                 <div className="top-content">
-                  <div className="pull-left">
-                    <i className="fa fa-phone" aria-hidden="true"></i>
-                  </div>
-                  <div className="pull-left">
-                    Phone: +1 (702) 988-2320
-                    <br />
-                    Whatsapp: +1 (640) 666-9566
-                  </div>
+                  <i className="fa fa-phone" aria-hidden="true"></i>
+                  Phone: +1 (702) 988-2320
+                  <br />
+                  Whatsapp: +1 (640) 666-9566
                 </div>
               </div>
               <div className="top-address-contact">
