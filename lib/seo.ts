@@ -4,6 +4,24 @@ import { toS3Url } from "@/lib/cms";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
+/** Canonical Organization @id — must match the Organization JSON-LD declared in layout.tsx. */
+export const CANONICAL_ORG_ID = "https://magnusconferences.com/#organization";
+
+/** Canonical production site URL. Used as the WebSite @id base when env points at a preview/vercel domain. */
+export const CANONICAL_SITE_URL = "https://magnusconferences.com";
+
+/**
+ * Normalize a raw JSON-LD string (typically from CMS) so all @id values use canonical domains.
+ * - Rewrites magnusgroup.org and www.magnusgroup.org organization @ids → CANONICAL_ORG_ID
+ * - Rewrites materials-science.vercel.app (and other vercel preview hosts) → CANONICAL_SITE_URL
+ */
+export function normalizeJsonLdString(raw: string): string {
+  if (!raw) return raw;
+  return raw
+    .replace(/https?:\/\/(?:www\.)?magnusgroup\.org\/?#organization/gi, CANONICAL_ORG_ID)
+    .replace(/https?:\/\/materials-science(?:[a-z0-9-]*)?\.vercel\.app/gi, CANONICAL_SITE_URL);
+}
+
 /** Decode common HTML entities (e.g. &amp; → &), handles double-encoding. */
 function decodeEntities(str: string): string {
   let prev = "";
@@ -253,7 +271,7 @@ export function buildPageJsonLd({
         url: pageUrl,
         name: title,
         isPartOf: { "@id": `${baseUrl}/#website` },
-        publisher: { "@id": "https://www.magnusgroup.org/#organization" },
+        publisher: { "@id": CANONICAL_ORG_ID },
         breadcrumb: { "@id": `${pageUrl}#bread` },
         about: { "@id": `${baseUrl}/#event${yearSuffix}` },
         ...(ogImage ? {

@@ -6,6 +6,7 @@ import {
   getPastEvents,
   toSlug,
 } from "@/lib/cms";
+import { site } from "@/content/site";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -35,11 +36,14 @@ export async function GET() {
   const today = new Date().toISOString().split("T")[0];
 
   const [year, sessionsData, speakersData, pastEvents] = await Promise.all([
-    getCurrentEditionYear(),
+    getCurrentEditionYear().catch(() => site.dates.year),
     getScientificSessions().catch(() => null),
     getCmsSpeakers().catch(() => null),
     getPastEvents().catch(() => null),
   ]);
+  // Always include the canonical current-edition year pages, even when the
+  // CMS lookup falls back to `new Date().getFullYear()` mid-year-rollover.
+  const editionYears = new Set<string>([site.dates.year, year]);
 
   const entries: string[] = [];
   const seenLocs = new Set<string>();
@@ -88,12 +92,12 @@ export async function GET() {
   for (const e of events) {
     pushEntry(`${SITE_URL}/scientific-committee/${e.conf_year}`, "0.8");
   }
-  if (year) pushEntry(`${SITE_URL}/scientific-committee/${year}`, "0.8");
+  for (const y of editionYears) pushEntry(`${SITE_URL}/scientific-committee/${y}`, "0.8");
 
   for (const e of events) {
     pushEntry(`${SITE_URL}/speakers/${e.conf_year}`, "0.8");
   }
-  if (year) pushEntry(`${SITE_URL}/speakers/${year}`, "0.8");
+  for (const y of editionYears) pushEntry(`${SITE_URL}/speakers/${y}`, "0.8");
 
   /* ── 3. Speaker Pages ─────────────────────────────────────────── */
   const allSpeakers = speakersData?.speakers ?? [];
@@ -108,7 +112,7 @@ export async function GET() {
   for (const e of events) {
     pushEntry(`${SITE_URL}/program/scientific-program/${e.conf_year}`, "0.8");
   }
-  if (year) pushEntry(`${SITE_URL}/program/scientific-program/${year}`, "0.8");
+  for (const y of editionYears) pushEntry(`${SITE_URL}/program/scientific-program/${y}`, "0.8");
 
   /* ── 5. Individual Program Pages ─────────────────────────────── */
   // CMS often carries duplicate program_editions rows for the same talk
