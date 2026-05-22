@@ -72,7 +72,7 @@ export default function PhotoGallery({ albums }: PhotoGalleryProps) {
               <div className="album-image-container">
                 <S3Image
                   src={album.image}
-                  alt={album.title}
+                  alt={`Photo gallery from ${album.title}`}
                   className="album-image"
                   width={640}
                   height={180}

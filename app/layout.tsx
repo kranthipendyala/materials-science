@@ -52,16 +52,6 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: canonicalUrl,
     },
-    icons: {
-      icon: [
-        { url: '/images/favicon.svg', type: 'image/svg+xml' },
-        { url: '/images/favicon.png', type: 'image/png' },
-      ],
-      apple: [
-        { url: '/images/favicon.png', sizes: '180x180', type: 'image/png' },
-      ],
-    },
-    manifest: '/manifest.json',
     openGraph: {
       locale: ogLocale,
       ...(ogLocaleAlternates.length > 0 ? { alternateLocale: ogLocaleAlternates } : {}),
@@ -117,6 +107,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   const logoUrl = confData?.web_logo ? toS3Url(confData.web_logo) : '/images/logo-placeholder.svg';
   const footerLogoUrl = confData?.footer_logo ? toS3Url(confData.footer_logo) : '/images/logo-footer-placeholder.svg';
+  // Mirrors the public-health layout pattern (JSX <link rel="icon"> tags) but
+  // pins to local files only — the CMS-supplied favicon for this conference
+  // is an S3 URL flagged by SEO audit #30 (third-party fetch failure risk).
+  const faviconUrl = '/images/favicon.svg';
   const socialIcons = confData?.social_icons?.filter(s => s.status === 1) ?? [];
   const gtagId = confData?.schema_code?.g_tag_manager;
 
@@ -187,6 +181,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,700&family=Work+Sans:wght@300;400;500;600&display=swap"
           rel="stylesheet"
         />
+        <link rel="icon" href={faviconUrl} />
+        <link rel="apple-touch-icon" href={faviconUrl} />
+        <link rel="manifest" href="/manifest.json" />
         <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
         <link href="/css/plugins.css" rel="stylesheet" />
         <link href="/css/style.css" rel="stylesheet" />
