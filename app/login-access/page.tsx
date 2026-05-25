@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { withBase } from '@/lib/basePath'
 
 const BRAND = '#42328f'
 const BRAND_DARK = '#2e2470'
@@ -173,7 +174,7 @@ function AccessFormInner() {
     setError('')
     setLoading(true)
     try {
-      const res = await fetch('/api/access/request', {
+      const res = await fetch(withBase('/api/access/request'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, phone }),
@@ -221,7 +222,7 @@ function AccessFormInner() {
     if (otp.length !== 6) { setError('Please enter the complete 6-digit OTP'); return }
     setError(''); setLoading(true)
     try {
-      const res = await fetch('/api/access/verify', {
+      const res = await fetch(withBase('/api/access/verify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, otp }),
@@ -242,7 +243,7 @@ function AccessFormInner() {
     if (intervalRef.current) clearInterval(intervalRef.current)
     setError(''); setDigits(['', '', '', '', '', '']); setLoading(true)
     try {
-      const res = await fetch('/api/access/request', {
+      const res = await fetch(withBase('/api/access/request'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, phone }),
