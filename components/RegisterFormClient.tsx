@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import ImageCaptcha, { type ImageCaptchaHandle } from "@/components/ImageCaptcha";
 import CountrySelect from "@/components/CountrySelect";
 import { useTryingForm } from "@/hooks/useTryingForm";
+import { withBase } from "@/lib/basePath";
 
 const REG_COOKIE = "reg_form_data";
 const PAYMENT_COOKIE = "reg_payment_data";
@@ -316,10 +317,10 @@ export default function RegisterFormClient({
               <div className="col-md-8 hidden-xs"> </div>
               <div className="col-md-4 pull-right secure-max-width hidden-xs p-r-0">
                 <div className="secureimageBox">
-                  <img src="/images/siteseal_ssl.gif" className="img-responsive p-t-10" alt="SSL Secure" />
+                  <img src={withBase("/images/siteseal_ssl.gif")} className="img-responsive p-t-10" alt="SSL Secure" />
                 </div>
                 <div className="secureimageBox">
-                  <img src="/images/payment-icons.png" className="img-responsive" alt="Payment Icons" />
+                  <img src={withBase("/images/payment-icons.png")} className="img-responsive" alt="Payment Icons" />
                 </div>
               </div>
             </div>

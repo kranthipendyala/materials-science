@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { NavItem } from '@/lib/cms';
 import S3Image from '@/components/S3Image';
+import { withBase } from '@/lib/basePath';
 
 // These items are always shown as buttons at the end of the nav
 const buttonItems = [
@@ -109,7 +110,7 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
               <div style={{ textAlign: 'center', marginTop: '0px' }}>
                 <Link href="/cpd-accreditation" title="CPD Accreditation" target="_blank" rel="noopener noreferrer">
                   <img
-                    src="/images/cpd-accredited.png"
+                    src={withBase("/images/cpd-accredited.png")}
                     alt="CPD-Accredited"
                     style={{ width: '140px', marginTop: '10px' }}
                   />

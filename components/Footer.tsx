@@ -3,6 +3,7 @@ import { getMenuData, getInformationPages, getConferenceData, toNavItems, rewrit
 import LiveChat from './LiveChat';
 import GoToTopButton from './GoToTopButton';
 import S3Image from './S3Image';
+import { withBase } from '@/lib/basePath';
 
 interface SocialIcon {
   icon_id: number;
@@ -173,13 +174,13 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
                 </div>
                 <div className="col-md-4 col-sm-5 col-xs-12 footer-seal">
                   <a href={canonicalUrl} className="qr_code">
-                    <img src="/images/qr-code.png" alt="QR Code" width={40} height={40} loading="lazy" decoding="async" />
+                    <img src={withBase("/images/qr-code.png")} alt="QR Code" width={40} height={40} loading="lazy" decoding="async" />
                   </a>
                   <a href={canonicalUrl}>
-                    <img src="/images/seal_image.png" alt="Trusted Commerce" width={70} height={35} loading="lazy" decoding="async" />
+                    <img src={withBase("/images/seal_image.png")} alt="Trusted Commerce" width={70} height={35} loading="lazy" decoding="async" />
                   </a>
                   <a href={canonicalUrl}>
-                    <img src="/images/ssl-new.png" alt="SSL Secure Connection" width={78} height={35} loading="lazy" decoding="async" />
+                    <img src={withBase("/images/ssl-new.png")} alt="SSL Secure Connection" width={78} height={35} loading="lazy" decoding="async" />
                   </a>
                 </div>
               </div>
@@ -202,7 +203,7 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
       {whatsappIcon?.slink && (
         <div className="watsapp-box">
           <a href={whatsappIcon.slink} title="WhatsApp" target="_blank" rel="noopener noreferrer" className="watsapp">
-            <img src="/images/whatsapp.png" alt="WhatsApp" width={50} height={50} loading="lazy" decoding="async" />
+            <img src={withBase("/images/whatsapp.png")} alt="WhatsApp" width={50} height={50} loading="lazy" decoding="async" />
             <span className="sr-only">WhatsApp</span>
           </a>
         </div>

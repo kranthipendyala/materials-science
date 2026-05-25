@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { withBase } from "@/lib/basePath";
 
 const REG_COOKIE = "reg_form_data";
 const PAYMENT_COOKIE = "reg_payment_data";
@@ -389,13 +390,13 @@ function PaymentContent() {
         <div className="col-md-4">
           <div style={{ marginLeft: 20 }}>
             <div style={{ marginBottom: 15 }}>
-              <img src="/images/ssl-new.png" alt="Secure Site Seal" style={{ maxWidth: "100%", height: "auto" }} />
+              <img src={withBase("/images/ssl-new.png")} alt="Secure Site Seal" style={{ maxWidth: "100%", height: "auto" }} />
             </div>
             <div style={{ marginBottom: 15 }}>
-              <img src="/images/payment-icons.png" alt="Accepted Payment Methods" style={{ maxWidth: 260, height: "auto" }} />
+              <img src={withBase("/images/payment-icons.png")} alt="Accepted Payment Methods" style={{ maxWidth: 260, height: "auto" }} />
             </div>
             <div>
-              <img src="/images/stripe-payment.png" alt="Stripe Payment Methods" style={{ maxWidth: 260, height: "auto" }} />
+              <img src={withBase("/images/stripe-payment.png")} alt="Stripe Payment Methods" style={{ maxWidth: 260, height: "auto" }} />
             </div>
           </div>
         </div>
@@ -547,7 +548,7 @@ function PaymentContent() {
                     Pay with Card
                   </button>
                   <div style={{ marginTop: "auto" }}>
-                    <img src="/images/powered_stripe.png" alt="Powered by Stripe" style={{ height: 26 }} />
+                    <img src={withBase("/images/powered_stripe.png")} alt="Powered by Stripe" style={{ height: 26 }} />
                   </div>
                 </div>
               </div>

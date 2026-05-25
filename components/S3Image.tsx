@@ -1,6 +1,18 @@
 import { toWebPSiblingUrl } from "@/lib/cms";
+import { withBase, BASE_PATH } from "@/lib/basePath";
 
 type ImgProps = React.ImgHTMLAttributes<HTMLImageElement>;
+
+// Root-relative local paths (e.g. /images/placeholder.jpg) must include
+// basePath when served from /materials-science/. Absolute URLs (S3, CMS,
+// data:, blob:, //cdn) pass through unchanged. Already-prefixed paths are
+// left alone to keep this idempotent.
+function resolveLocal(src: string): string {
+  if (!src.startsWith("/")) return src;
+  if (src.startsWith("//")) return src;
+  if (src.startsWith(`${BASE_PATH}/`)) return src;
+  return withBase(src);
+}
 
 /**
  * Drop-in replacement for <img> that prefers the .webp sibling on S3 when
@@ -19,16 +31,17 @@ type ImgProps = React.ImgHTMLAttributes<HTMLImageElement>;
  * <picture> wrapper — no behavioral change for local /images/* paths.
  */
 export default function S3Image({ src, ...rest }: ImgProps & { src: string }) {
-  const webpSrc = toWebPSiblingUrl(src);
+  const resolvedSrc = resolveLocal(src);
+  const webpSrc = toWebPSiblingUrl(resolvedSrc);
   if (!webpSrc) {
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-    return <img src={src} {...rest} />;
+    return <img src={resolvedSrc} {...rest} />;
   }
   return (
     <picture>
       <source type="image/webp" srcSet={webpSrc} />
       {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-      <img src={src} {...rest} />
+      <img src={resolvedSrc} {...rest} />
     </picture>
   );
 }

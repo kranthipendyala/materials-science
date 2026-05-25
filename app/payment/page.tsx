@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from 'next';
 import PageBanner from '@/components/PageBanner';
 import { buildMetadata } from '@/lib/seo';
+import { withBase } from '@/lib/basePath';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Registration / Payment',
@@ -79,13 +80,13 @@ export default function PaymentPage() {
               <div className="col-md-4">
                 <div className="hidden-xs m-l-60">
                   <div className="secureimageBox">
-                    <img src="/images/ssl-secure-placeholder.svg" className="img-responsive" alt="SSL Secure" />
+                    <img src={withBase("/images/ssl-secure-placeholder.svg")} className="img-responsive" alt="SSL Secure" />
                   </div>
                   <div className="secureimageBox">
-                    <img src="/images/payment-icons-placeholder.svg" className="img-responsive" width={260} alt="Payment Icons" />
+                    <img src={withBase("/images/payment-icons-placeholder.svg")} className="img-responsive" width={260} alt="Payment Icons" />
                   </div>
                   <div className="secureimageBox">
-                    <img src="/images/stripe-placeholder.svg" className="img-responsive" width={260} alt="Stripe Payment" />
+                    <img src={withBase("/images/stripe-placeholder.svg")} className="img-responsive" width={260} alt="Stripe Payment" />
                   </div>
                 </div>
               </div>
@@ -127,7 +128,7 @@ export default function PaymentPage() {
                           <span style={{ display: 'block', minHeight: '30px', lineHeight: '30px' }}>Pay with Card</span>
                         </button>
                         <div className="power_sripe">
-                          <img src="/images/powered-by-stripe-placeholder.svg" alt="stripe" />
+                          <img src={withBase("/images/powered-by-stripe-placeholder.svg")} alt="stripe" />
                         </div>
                       </div>
                     </div>

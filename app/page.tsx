@@ -13,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 import { getConferenceData, getCmsSpeakers, getScientificSessions, getPastEvents, getInformationPages, getEditions, toSpeakerPhoto, toS3Url, extractYouTubeId, toSlug, toRelativePath, toWebPSiblingUrl } from '@/lib/cms';
 import S3Image from '@/components/S3Image';
+import { withBase } from '@/lib/basePath';
 import SignUpForm from '@/components/SignUpForm';
 import PastConferences from '@/components/PastConferences';
 import ScheduleTabs from '@/components/ScheduleTabs';
@@ -523,7 +524,7 @@ export default async function HomePage() {
                 <a href="/cpd-accreditation">
                   <picture>
                     <source type="image/webp" srcSet="/images/MCPN.webp" />
-                    <img src="/images/MCPN.png" alt="MCPN Accreditation" width={540} height={185} loading="lazy" decoding="async" />
+                    <img src={withBase("/images/MCPN.png")} alt="MCPN Accreditation" width={540} height={185} loading="lazy" decoding="async" />
                   </picture>
                 </a>
               </div>
