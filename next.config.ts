@@ -17,6 +17,8 @@ const cspReportOnly = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  basePath: '/materials-science',
+  assetPrefix: '/materials-science',
   images: {
     unoptimized: true,
   },
