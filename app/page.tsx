@@ -399,17 +399,17 @@ export default async function HomePage() {
                       const slug = ('page_url' in session && session.page_url) || toSlug(session.title);
                       return (
                         <li key={session.title}>
-                          <a href={`/program/scientific-sessions/${slug}`} title={session.title}>{session.title}</a>
+                          <a href={withBase(`/program/scientific-sessions/${slug}`)} title={session.title}>{session.title}</a>
                         </li>
                       );
                     })}
                   </ul>
                   <div className="clearfix"></div>
                   <div className="text-left m-t-20 m-l-10">
-                    <a href="/submit-abstract" className="btn btn-dark-theme">
+                    <a href={withBase("/submit-abstract")} className="btn btn-dark-theme">
                       Submit Abstract <i className="fa fa-arrow-right"></i>
                     </a>
-                    <a href="/program/scientific-sessions" className="btn btn-dark">
+                    <a href={withBase("/program/scientific-sessions")} className="btn btn-dark">
                       View All Sessions <i className="fa fa-arrow-right"></i>
                     </a>
                   </div>
@@ -453,7 +453,7 @@ export default async function HomePage() {
             </div>
             <div className="row">
               <div className="text-center">
-                <a href={`/scientific-committee/${confYear}`} className="btn btn-outline-theme">
+                <a href={withBase(`/scientific-committee/${confYear}`)} className="btn btn-outline-theme">
                   View All Members
                 </a>
               </div>
@@ -503,7 +503,7 @@ export default async function HomePage() {
             )}
             <div className="row">
               <div className="text-center">
-                <a href="/speakers" className="btn btn-dark-theme-2">
+                <a href={withBase("/speakers")} className="btn btn-dark-theme-2">
                   View All Speakers <i className="fa fa-arrow-right"></i>
                 </a>
               </div>
@@ -521,16 +521,16 @@ export default async function HomePage() {
           <div className="row">
             <div className="col-md-6 center">
               <div className="publishing_partner">
-                <a href="/cpd-accreditation">
+                <a href={withBase("/cpd-accreditation")}>
                   <picture>
-                    <source type="image/webp" srcSet="/images/MCPN.webp" />
+                    <source type="image/webp" srcSet={withBase("/images/MCPN.webp")} />
                     <img src={withBase("/images/MCPN.png")} alt="MCPN Accreditation" width={540} height={185} loading="lazy" decoding="async" />
                   </picture>
                 </a>
               </div>
               <div className="partner-links">
                 <p>
-                  For more details, <a href="/cpd-accreditation" style={{ color: '#a4112b' }}>Click Here <i className="fa fa-angle-right"></i></a>
+                  For more details, <a href={withBase("/cpd-accreditation")} style={{ color: '#a4112b' }}>Click Here <i className="fa fa-angle-right"></i></a>
                 </p>
               </div>
             </div>
@@ -569,7 +569,7 @@ export default async function HomePage() {
                                 </a>
                               </li>
                             )}
-                            <li><a href={`/speakers/${pe.conf_year}`} className="bg2">Speakers</a></li>
+                            <li><a href={withBase(`/speakers/${pe.conf_year}`)} className="bg2">Speakers</a></li>
                           </ul>
                         </div>
                       </div>
@@ -678,7 +678,7 @@ export default async function HomePage() {
             }
           />
           <div className="text-center m-t-20">
-            <a href="/video-gallery" className="btn btn-outline-theme" style={{ borderColor: '#fff', color: '#fff' }}>MORE CONFERENCE REVIEWS</a>
+            <a href={withBase("/video-gallery")} className="btn btn-outline-theme" style={{ borderColor: '#fff', color: '#fff' }}>MORE CONFERENCE REVIEWS</a>
           </div>
         </div>
       </section>
@@ -716,7 +716,7 @@ export default async function HomePage() {
             }
           />
           <div className="text-center m-t-20">
-            <a href="/gallery" className="btn btn-outline-theme" style={{ borderColor: '#fff', color: '#fff' }}>VIEW GALLERY</a>
+            <a href={withBase("/gallery")} className="btn btn-outline-theme" style={{ borderColor: '#fff', color: '#fff' }}>VIEW GALLERY</a>
           </div>
         </div>
       </section>

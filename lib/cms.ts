@@ -1,3 +1,5 @@
+import { BASE_PATH } from "./basePath";
+
 const CMS_BASE = process.env.CMS_API_BASE_URL || "http://localhost:5000/api";
 const CMS_USER = process.env.CMS_API_USERNAME || "";
 const CMS_PASS = process.env.CMS_API_PASSWORD || "";
@@ -263,7 +265,7 @@ export function toS3Url(url: string): string {
  * If the URL is empty, returns the placeholder.
  */
 export function toSpeakerPhoto(url: string | undefined | null): string {
-  if (!url) return "/images/placeholder-speaker.jpg";
+  if (!url) return `${BASE_PATH}/images/placeholder-speaker.jpg`;
   return toS3Url(url);
 }
 

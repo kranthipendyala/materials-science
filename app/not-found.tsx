@@ -1,6 +1,7 @@
 import { getConferenceData } from "@/lib/cms";
 import { site } from "@/content/site";
 import HideLayout from "@/components/HideLayout";
+import { withBase } from "@/lib/basePath";
 
 export default async function NotFound() {
   const conf = await getConferenceData().catch(() => null);
@@ -24,10 +25,10 @@ export default async function NotFound() {
           <a href="/" className="btn btn-dark-theme">
             Home
           </a>
-          <a href="/register" className="btn btn-dark-theme">
+          <a href={withBase("/register")} className="btn btn-dark-theme">
             Register
           </a>
-          <a href="/contact" className="btn btn-dark-theme">
+          <a href={withBase("/contact")} className="btn btn-dark-theme">
             Contact Us
           </a>
         </div>

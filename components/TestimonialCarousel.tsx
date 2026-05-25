@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { withBase } from "@/lib/basePath";
 
 interface TestimonialItem {
   name: string;
@@ -101,7 +102,7 @@ export default function TestimonialCarousel({ testimonials }: TestimonialCarouse
                 />
                 <p style={{ textAlign: "justify" }}>{plain}</p>
                 {t.slug ? (
-                  <a href={`/speaker/${t.slug}`} title={t.name}><strong style={{ color: "#42328f" }}>{t.name}</strong></a>
+                  <a href={withBase(`/speaker/${t.slug}`)} title={t.name}><strong style={{ color: "#42328f" }}>{t.name}</strong></a>
                 ) : (
                   <span><strong style={{ color: "#42328f" }}>{t.name}</strong></span>
                 )}

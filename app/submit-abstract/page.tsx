@@ -5,6 +5,7 @@ import Sidebar from '@/components/Sidebar';
 import AbstractFormClient from '@/components/AbstractFormClient';
 import { getFormIds } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
+import { withBase } from '@/lib/basePath';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -44,7 +45,7 @@ export default async function SubmitAbstractPage() {
                     <div className="col-md-7"> </div>
                     <div className="col-md-5">
                       <div className="download-btn">
-                        <a href="/abstract-submission-sample.docx" download><i className="fa fa-cloud-download" aria-hidden="true"></i>Download Sample Abstract File</a>
+                        <a href={withBase("/abstract-submission-sample.docx")} download><i className="fa fa-cloud-download" aria-hidden="true"></i>Download Sample Abstract File</a>
                       </div>
                     </div>
                   </div>

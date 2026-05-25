@@ -4,6 +4,7 @@ import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import { getCmsSpeakers, getPastEvents, toSpeakerPhoto, extractYouTubeId, toSlug } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
+import { withBase } from '@/lib/basePath';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -151,7 +152,7 @@ export default async function TestimonialsReviewsPage() {
                         <div className="testimonial-item p-10 m-b-10" key={index}>
                           <img src={testimonial.photo} alt={`Testimonial - ${testimonial.name}`} title={testimonial.name} />
                           <p style={{ textAlign: 'justify' }}>{plain}</p>
-                          <span><a href={`/speaker/${testimonial.slug}`}><strong>{testimonial.name}</strong></a></span>
+                          <span><a href={withBase(`/speaker/${testimonial.slug}`)}><strong>{testimonial.name}</strong></a></span>
                           <span>{testimonial.institution}</span>
                         </div>
                       );

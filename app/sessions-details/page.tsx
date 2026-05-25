@@ -5,6 +5,7 @@ import PageJsonLd from '@/components/PageJsonLd';
 import { getScientificSessions, getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug } from '@/lib/cms';
 import { sessions as dummySessions } from '@/lib/dummy-data';
 import { buildMetadata } from '@/lib/seo';
+import { withBase } from '@/lib/basePath';
 
 export async function generateMetadata(): Promise<Metadata> {
   const conf = await getConferenceData().catch(() => null);
@@ -223,7 +224,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                         </div>
                         <div className="row m-t-20">
                           <div className="text-center">
-                            <a href={`/program/scientific-program/${currentYear ?? ''}`} title="Scientific Program" className="btn-1 btn-rounded btn-reveal">
+                            <a href={withBase(`/program/scientific-program/${currentYear ?? ''}`)} title="Scientific Program" className="btn-1 btn-rounded btn-reveal">
                               <span> View Full Scientific Program </span>
                               <i className="fa fa-arrow-right"></i>
                             </a>
@@ -259,7 +260,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                         </div>
                         <div className="row">
                           <div className="text-center m-l-20">
-                            <a href={`/scientific-committee/${currentYear ?? ''}`} title="View All Members" className="btn-1 btn-rounded btn-reveal">
+                            <a href={withBase(`/scientific-committee/${currentYear ?? ''}`)} title="View All Members" className="btn-1 btn-rounded btn-reveal">
                               <span> View All Members </span>
                               <i className="fa fa-arrow-right"></i>
                             </a>
@@ -293,7 +294,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                         </div>
                         <div className="row m-t-20">
                           <div className="text-center">
-                            <a href={`/speakers/${currentYear ?? ''}`} title={`${editionShortName} Speakers`} className="btn-1 btn-rounded btn-reveal">
+                            <a href={withBase(`/speakers/${currentYear ?? ''}`)} title={`${editionShortName} Speakers`} className="btn-1 btn-rounded btn-reveal">
                               <span> View All Speakers </span>
                               <i className="fa fa-arrow-right"></i>
                             </a>
@@ -329,7 +330,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                     <div className="submit-today text-center">
                       <h2> Submit your abstract Today </h2>
                       <div className="click-btn">
-                        {' '}<a href="/submit-abstract" title="Submit Abstract">Click Here</a>
+                        {' '}<a href={withBase("/submit-abstract")} title="Submit Abstract">Click Here</a>
                       </div>
                     </div>
                   </div>

@@ -4,6 +4,7 @@ import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import { getInformationPages } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
+import { withBase } from '@/lib/basePath';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -105,8 +106,8 @@ export default async function GuidelinesPage() {
                     <div className="row m-t-40">
                       <div className="text-center">
                         <div className="center">
-                          <a href="/submit-abstract" className="btn btn-outline btn-success btn-reveal m-r-10"><span>Submit Abstract</span><i className="fa fa-arrow-right"></i></a>
-                          <a href="/register" className="btn btn-reveal"><span>Register Now</span><i className="fa fa-arrow-right"></i></a>
+                          <a href={withBase("/submit-abstract")} className="btn btn-outline btn-success btn-reveal m-r-10"><span>Submit Abstract</span><i className="fa fa-arrow-right"></i></a>
+                          <a href={withBase("/register")} className="btn btn-reveal"><span>Register Now</span><i className="fa fa-arrow-right"></i></a>
                         </div>
                       </div>
                     </div>
