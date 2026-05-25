@@ -82,8 +82,12 @@ export const config = {
    * Run middleware only on page/API routes.
    * Excludes: _next internals, favicon, and every public static asset
    * (css, js, images, fonts, documents) — so styles and scripts always load.
+   * The root '/' is listed explicitly because the negative-lookahead
+   * matcher does not reliably match an empty path in some Next.js
+   * versions, which let the homepage bypass the access gate.
    */
   matcher: [
+    '/',
     '/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:css|js|png|jpg|jpeg|gif|svg|webp|ico|woff2?|ttf|eot|pdf|zip|map)).*)',
   ],
 }

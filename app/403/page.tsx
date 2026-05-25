@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getConferenceData } from "@/lib/cms";
 import { site } from "@/content/site";
 import { buildMetadata } from "@/lib/seo";
@@ -76,27 +75,11 @@ export default async function ForbiddenPage() {
           style={{
             fontSize: "14px",
             color: "#999",
-            margin: "0 0 24px",
+            margin: "0",
           }}
         >
           You do not have permission to access this page.
         </p>
-
-        <Link
-          href="/login-access"
-          style={{
-            display: "inline-block",
-            padding: "12px 28px",
-            backgroundColor: "#42328f",
-            color: "#fff",
-            borderRadius: "4px",
-            textDecoration: "none",
-            fontSize: "14px",
-            fontWeight: 600,
-          }}
-        >
-          Request Access
-        </Link>
       </section>
     </>
   );
