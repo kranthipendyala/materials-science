@@ -5,6 +5,7 @@ import RouteChangeHandler from '@/components/RouteChangeHandler';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { getConferenceData, getMenuData, toS3Url, toNavItems, rewriteNavItems } from '@/lib/cms';
 import { CANONICAL_ORG_ID } from '@/lib/seo';
+import { withBase } from '@/lib/basePath';
 import { site } from '@/content/site';
 import type { Metadata, Viewport } from 'next';
 
@@ -110,7 +111,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Mirrors the public-health layout pattern (JSX <link rel="icon"> tags) but
   // pins to local files only — the CMS-supplied favicon for this conference
   // is an S3 URL flagged by SEO audit #30 (third-party fetch failure risk).
-  const faviconUrl = '/images/favicon.svg';
+  const faviconUrl = withBase('/images/favicon.svg');
   const socialIcons = confData?.social_icons?.filter(s => s.status === 1) ?? [];
   const gtagId = confData?.schema_code?.g_tag_manager;
 
@@ -183,14 +184,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <link rel="icon" href={faviconUrl} />
         <link rel="apple-touch-icon" href={faviconUrl} />
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-        <link href="/css/plugins.css" rel="stylesheet" />
-        <link href="/css/style.css" rel="stylesheet" />
-        <link href="/css/responsive.css" rel="stylesheet" />
-        <link href="/css/custom.css" rel="stylesheet" />
-        <link href="/css/videos_gallery.css" rel="stylesheet" />
-        <script src="/js/jquery.js" defer />
+        <link rel="manifest" href={withBase('/manifest.json')} />
+        <link rel="sitemap" type="application/xml" href={withBase('/sitemap.xml')} />
+        <link href={withBase('/css/plugins.css')} rel="stylesheet" />
+        <link href={withBase('/css/style.css')} rel="stylesheet" />
+        <link href={withBase('/css/responsive.css')} rel="stylesheet" />
+        <link href={withBase('/css/custom.css')} rel="stylesheet" />
+        <link href={withBase('/css/videos_gallery.css')} rel="stylesheet" />
+        <script src={withBase('/js/jquery.js')} defer />
         <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.20.0/dist/jquery.validate.min.js" defer />
         <div id="wrapper">
           <Header
