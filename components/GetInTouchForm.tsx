@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, type FormEvent } from "react";
 import countries from "@/data/countries.json";
 import ImageCaptcha, { type ImageCaptchaHandle } from "@/components/ImageCaptcha";
 import { useTryingForm } from "@/hooks/useTryingForm";
+import { withBase } from "@/lib/basePath";
 
 interface GetInTouchFormProps {
   pcId: number;
@@ -46,7 +47,7 @@ export default function GetInTouchForm({ pcId, conferenceId }: GetInTouchFormPro
     };
 
     try {
-      const res = await fetch("/api/form-submissions", {
+      const res = await fetch(withBase("/api/form-submissions"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

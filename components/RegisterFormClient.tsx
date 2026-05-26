@@ -259,7 +259,7 @@ export default function RegisterFormClient({
     };
 
     try {
-      const res = await fetch("/api/form-submissions/register", {
+      const res = await fetch(withBase("/api/form-submissions/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

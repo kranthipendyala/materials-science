@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense, useRef } from "react";
 import { useSearchParams } from "next/navigation";
+import { withBase } from "@/lib/basePath";
 
 const REG_COOKIE = "reg_form_data";
 const PAYMENT_COOKIE = "reg_payment_data";
@@ -99,7 +100,7 @@ function SuccessContent() {
     async function verify() {
       try {
         if (gateway === "stripe" && sessionId) {
-          const verifyRes = await fetch("/api/payments/stripe/verify-session", {
+          const verifyRes = await fetch(withBase("/api/payments/stripe/verify-session"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ sessionId }),

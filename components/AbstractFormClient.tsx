@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, type FormEvent } from "react";
 import ImageCaptcha, { type ImageCaptchaHandle } from "@/components/ImageCaptcha";
 import { useTryingForm } from "@/hooks/useTryingForm";
 import countries from "@/data/countries.json";
+import { withBase } from "@/lib/basePath";
 
 interface AbstractFormClientProps {
   pcId: number;
@@ -37,7 +38,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
     formData.append("conference_id", String(conferenceId));
 
     try {
-      const res = await fetch("/api/form-submissions/abstract", {
+      const res = await fetch(withBase("/api/form-submissions/abstract"), {
         method: "POST",
         body: formData,
       });

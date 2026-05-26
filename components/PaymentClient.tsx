@@ -63,7 +63,7 @@ function decodeData(decoded: Record<string, unknown>): RegistrationData {
 
 /** Update registration via PUT before payment redirect */
 async function updateRegistration(data: RegistrationData, gateway: string) {
-  const res = await fetch("/api/form-submissions/register", {
+  const res = await fetch(withBase("/api/form-submissions/register"), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -112,7 +112,7 @@ function PaymentContent() {
   useEffect(() => {
     async function loadConfig() {
       try {
-        const res = await fetch("/api/payments/gateway-config");
+        const res = await fetch(withBase("/api/payments/gateway-config"));
         const json = await res.json();
         if (json.success) {
           setGatewayConfig({ stripe: json.stripe, paypal: json.paypal });
@@ -148,7 +148,7 @@ function PaymentContent() {
     setProcessing(true);
     setStatusMsg(null);
     try {
-      const res = await fetch("/api/payments/stripe/create-session", {
+      const res = await fetch(withBase("/api/payments/stripe/create-session"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -180,7 +180,7 @@ function PaymentContent() {
     setProcessing(true);
     setStatusMsg(null);
     try {
-      const createRes = await fetch("/api/payments/paypal/create-order", {
+      const createRes = await fetch(withBase("/api/payments/paypal/create-order"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

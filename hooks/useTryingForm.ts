@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useCallback } from "react";
+import { withBase } from "@/lib/basePath";
 
 interface UseTryingFormOptions {
   formType: string;
@@ -18,7 +19,7 @@ export function useTryingForm({ formType, pcId, conferenceId }: UseTryingFormOpt
     if (!name && !email) return;
 
     try {
-      const res = await fetch("/api/trying-local", {
+      const res = await fetch(withBase("/api/trying-local"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -60,7 +61,7 @@ export function useTryingForm({ formType, pcId, conferenceId }: UseTryingFormOpt
   const cleanup = useCallback(() => {
     const docId = sessionIdRef.current;
     if (!docId) return;
-    fetch(`/api/trying-local?id=${docId}`, { method: "DELETE" }).catch(() => {});
+    fetch(withBase(`/api/trying-local?id=${docId}`), { method: "DELETE" }).catch(() => {});
     sessionIdRef.current = null;
     trackedRef.current = { name: "", email: "" };
   }, []);

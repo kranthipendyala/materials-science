@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, type FormEvent } from "react";
 import ImageCaptcha, { type ImageCaptchaHandle } from "@/components/ImageCaptcha";
 import { useTryingForm } from "@/hooks/useTryingForm";
 import countries from "@/data/countries.json";
+import { withBase } from "@/lib/basePath";
 
 interface BrochureFormClientProps {
   pcId: number;
@@ -52,7 +53,7 @@ export default function BrochureFormClient({ pcId, conferenceId, brochureFile }:
     };
 
     try {
-      const res = await fetch("/api/form-submissions", {
+      const res = await fetch(withBase("/api/form-submissions"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

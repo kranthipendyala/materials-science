@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { withBase } from "@/lib/basePath";
 
 const REG_COOKIE = "reg_form_data";
 const PAYMENT_COOKIE = "reg_payment_data";
@@ -27,7 +28,7 @@ function CaptureContent() {
 
     async function captureOrder() {
       try {
-        const res = await fetch("/api/payments/paypal/capture-order", {
+        const res = await fetch(withBase("/api/payments/paypal/capture-order"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ orderId: token }),

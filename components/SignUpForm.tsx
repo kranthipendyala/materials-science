@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import ImageCaptcha, { type ImageCaptchaHandle } from "@/components/ImageCaptcha";
+import { withBase } from "@/lib/basePath";
 
 interface SignUpFormProps {
   pcId: number;
@@ -41,7 +42,7 @@ export default function SignUpForm({ pcId, conferenceId }: SignUpFormProps) {
     };
 
     try {
-      const res = await fetch("/api/form-submissions", {
+      const res = await fetch(withBase("/api/form-submissions"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
