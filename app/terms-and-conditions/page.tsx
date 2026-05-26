@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
+import Sidebar from '@/components/Sidebar';
 import { getInformationPages } from '@/lib/cms';
 import { buildMetadata } from '@/lib/seo';
 
@@ -33,7 +34,8 @@ export default async function TermsAndConditionsPage() {
       <section className="p-0">
         <div className="container p-t-20 p-b-40">
           <div className="row">
-            <div className="col-md-12">
+            <Sidebar />
+            <div className="col-md-9">
               {html ? (
                 <div
                   style={{ textAlign: 'justify' }}
