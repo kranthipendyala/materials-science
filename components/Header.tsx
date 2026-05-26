@@ -101,9 +101,9 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
             </div>
 
             <div className="col-md-4 col-sm-7 col-xs-12 p-t-20 top-text">
-              {prefix && <h4 className="m-0">{prefix}</h4>}
+              {prefix && <p className="edition-label m-0">{prefix}</p>}
               {title && (pathname === '/' ? <h1>{title}</h1> : <p className="top-header-title m-0">{title}</p>)}
-              {dateLine && <h4 className="m-0">{dateLine}</h4>}
+              {dateLine && <p className="date-location m-0">{dateLine}</p>}
             </div>
 
             <div className="col-md-2 col-xs-6 hidden-xs">
