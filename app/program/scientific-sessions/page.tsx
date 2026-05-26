@@ -31,7 +31,7 @@ export default async function ScientificSessionsPage() {
         title="Scientific Sessions"
         breadcrumbs={[
           { label: 'Home', href: '/' },
-          { label: 'Scientific Session' },
+          { label: 'Scientific Sessions' },
         ]}
       />
 

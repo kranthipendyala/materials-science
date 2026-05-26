@@ -672,9 +672,9 @@ export default async function HomePage() {
               videoItems.length > 0
                 ? videoItems.map((v) => ({
                     id: extractYouTubeId(v.video_id),
-                    title: /^past\b/i.test(v.title) ? v.title : `Past Edition — ${v.title}`,
+                    title: v.title,
                   }))
-                : [{ id: '4-rvi49hklA', title: 'Past Edition — Materials Science Conference 2026 | Singapore' }]
+                : [{ id: '4-rvi49hklA', title: 'Materials Science Conference 2026 | Singapore' }]
             }
           />
           <div className="text-center m-t-20">
