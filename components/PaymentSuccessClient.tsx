@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense, useRef } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { withBase } from "@/lib/basePath";
 
@@ -67,7 +67,7 @@ function decodeReceipt(decoded: Record<string, unknown>): ReceiptData {
 }
 
 function formatDate(d: Date): string {
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString("en-US", {
     year: "numeric", month: "short", day: "2-digit",
     hour: "2-digit", minute: "2-digit",
   });
@@ -89,9 +89,12 @@ function SuccessContent() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [paidAmount, setPaidAmount] = useState<number | null>(null);
   const [currency, setCurrency] = useState("USD");
-  const paymentDate = useRef(new Date());
+  const [paymentDate, setPaymentDate] = useState<Date | null>(null);
 
   useEffect(() => {
+    // Initialise the date after mount so server-rendered HTML doesn't
+    // contain a clock/locale-dependent string that won't match hydration.
+    setPaymentDate(new Date());
     try {
       const cookie = getPaymentCookie();
       if (cookie) setReceipt(decodeReceipt(cookie));
@@ -195,8 +198,8 @@ function SuccessContent() {
             <h3 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "#2d6a3f" }}>
               Payment Receipt
             </h3>
-            <p style={{ margin: "4px 0 0", fontSize: 13, color: "#777" }}>
-              Date: {formatDate(paymentDate.current)}
+            <p style={{ margin: "4px 0 0", fontSize: 13, color: "#777" }} suppressHydrationWarning>
+              Date: {paymentDate ? formatDate(paymentDate) : ""}
             </p>
           </div>
           <div style={{ textAlign: "right" }}>

@@ -151,14 +151,22 @@ export default function RegisterFormClient({
     [pricingTable.types, selectedType],
   );
 
-  const activeDeadlineIndex = useMemo(() => {
+  // Default to the last deadline so SSR and the first client render agree.
+  // The real deadline-based index is computed in useEffect once we're on the
+  // client; the brief flash of "last column" pricing is the trade-off for
+  // avoiding a hydration mismatch when server-vs-browser "today" diverges.
+  const [activeDeadlineIndex, setActiveDeadlineIndex] = useState(
+    () => Math.max(0, pricingTable.deadlines.length - 1),
+  );
+
+  useEffect(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const idx = pricingTable.deadlines.findIndex((d) => {
       const dt = new Date(d.deadlineDate + "T00:00:00");
       return dt >= today;
     });
-    return idx >= 0 ? idx : pricingTable.deadlines.length - 1;
+    setActiveDeadlineIndex(idx >= 0 ? idx : Math.max(0, pricingTable.deadlines.length - 1));
   }, [pricingTable.deadlines]);
 
   const baseRegPrice = selectedPricing ? parsePrice(selectedPricing.prices[activeDeadlineIndex]) : 0;
