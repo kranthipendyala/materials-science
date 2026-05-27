@@ -397,7 +397,7 @@ export default function RegisterFormClient({
                 <div className="row">
                   <div className="col-md-6 col-sm-6 col-xs-12">
                     <div className="form-group">
-                      <label className="upper" htmlFor="reg-institution"> Institution:<span className="star">*</span>: </label>
+                      <label className="upper" htmlFor="reg-institution"> Institution<span className="star">*</span>: </label>
                       <input type="text" className="form-control required" name="institution" placeholder="Enter Institution" id="reg-institution" required value={formInstitution} onChange={(e) => setFormInstitution(e.target.value)} />
                     </div>
                   </div>
