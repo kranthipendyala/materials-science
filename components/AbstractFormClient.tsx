@@ -145,7 +145,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
           <div className="col-md-6 col-sm-6 col-xs-12">
             <div className="form-group">
               <label className="upper" htmlFor="ab-intrested">Interested In<span className="star">*</span>:</label>
-              <select name="intrested" id="ab-intrested" required defaultValue="">
+              <select name="interested_in" id="ab-intrested" required defaultValue="">
                 <option value="">Select One</option>
                 <option value="Oral Presentation (In-Person)">Oral Presentation (In-Person)</option>
                 <option value="Oral Presentation (Virtual)">Oral Presentation (Virtual)</option>
@@ -160,7 +160,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
           <div className="col-md-12">
             <div className="form-group">
               <label className="upper" htmlFor="ab-session">Abstract Title<span className="star">*</span>:</label>
-              <input type="text" className="form-control" name="session" placeholder="Abstract Title" id="ab-session" required />
+              <input type="text" className="form-control" name="abstract_title" placeholder="Abstract Title" id="ab-session" required />
             </div>
           </div>
         </div>
@@ -180,7 +180,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
               <label className="upper" htmlFor="ab-pdf">Upload Your Abstract File<span className="star">*</span>:</label>
               <input
                 type="file"
-                name="pdf_file"
+                name="file"
                 id="ab-pdf"
                 className="form-control attachment bb"
                 accept=".pdf,.doc,.docx,.rtf,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/rtf"
