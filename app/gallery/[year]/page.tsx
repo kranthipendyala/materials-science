@@ -53,7 +53,7 @@ export default async function GalleryYearPage({ params }: Props) {
   return (
     <>
       <PageBanner
-        title={year}
+        title={`Materials Conference ${year} Photo Gallery`}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Gallery', href: '/gallery' },

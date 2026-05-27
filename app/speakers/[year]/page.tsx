@@ -58,9 +58,13 @@ export default async function SpeakersYearPage({ params }: Props) {
   }
 
   const editionShortName = confData?.conferences?.find((c) => String(c.conf_year) === String(year))?.conference_short_name;
-  // H1 follows the reference pattern: full conference name + year + " — Speakers".
+  // H1 follows the reference pattern: conference name + year + " — Speakers".
+  // Strip a leading "<...> Conference on/of " prefix so the full CMS name
+  // ("International Conference on Materials Science and Engineering") renders
+  // as the subject ("Materials Science and Engineering").
   const fullName = decodeHtmlEntities(confData?.fullname || '').trim() || shortName;
-  const heading = `${fullName} ${year} — Speakers`.trim();
+  const subject = fullName.replace(/^.*?\bconference\s+(?:on|of)\s+/i, '').trim() || fullName;
+  const heading = `${subject} ${year} — Speakers`.trim();
   // Breadcrumb crumb keeps the edition short name in its stored (title) case,
   // e.g. "Materials 2027" — not uppercased.
   const crumb = (editionShortName?.trim() || [shortName, year].filter(Boolean).join(' ') || 'Speakers').trim();
