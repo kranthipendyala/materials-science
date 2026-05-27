@@ -39,7 +39,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
   // Sessions list (sidebar)
   const cmsSessions = sessionsData?.sessions?.filter(s => s.status === 1) ?? [];
   const sessionsList = cmsSessions.length > 0
-    ? cmsSessions.map(s => ({ title: s.title, href: s.page_url ? `/program/scientific-sessions/${s.page_url}` : '#' }))
+    ? cmsSessions.map(s => ({ title: s.title, href: s.page_url ? withBase(`/program/scientific-sessions/${s.page_url}`) : '#' }))
     : dummySessions.map(s => ({ title: s.title, href: '#' }));
 
   // Current session (matched by slug, or first)
@@ -314,7 +314,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
                         {tagsList.map((tag, index) => (
                           <li key={index}>
                             {' '}<a
-                              href={`/program/scientific-sessions/${currentSession.page_url}`}
+                              href={withBase(`/program/scientific-sessions/${currentSession.page_url}`)}
                               title={tag}
                             >{tag} </a>
                           </li>

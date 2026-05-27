@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { getCmsSpeakers, getConferenceData, getConfShortName, getPageMeta, toSpeakerPhoto, toSlug } from '@/lib/cms';
 import { buildMetadata } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
-
+// No `force-dynamic`: it opts the route out of a prefetchable RSC payload, so
+// Link prefetch (`?_rsc=`) 404s on hover even though direct navigation works.
+// CMS data stays fresh via the fetch-level ISR (`revalidate`) in cmsFetch.
 type Props = { params: Promise<{ year: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

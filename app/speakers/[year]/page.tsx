@@ -3,11 +3,12 @@ import PageJsonLd from '@/components/PageJsonLd';
 import { notFound } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
 import Link from 'next/link';
-import { getCmsSpeakers, getConfShortName, getConferenceData, getPageMeta, toSpeakerPhoto, toSlug } from '@/lib/cms';
+import { getCmsSpeakers, getConfShortName, getConferenceData, getPageMeta, toSpeakerPhoto, toSlug, decodeHtmlEntities } from '@/lib/cms';
 import { buildMetadata } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
-
+// No `force-dynamic`: it opts the route out of a prefetchable RSC payload, so
+// Link prefetch (`?_rsc=`) 404s on hover even though direct navigation works.
+// CMS data stays fresh via the fetch-level ISR (`revalidate`) in cmsFetch.
 type Props = { params: Promise<{ year: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -57,16 +58,21 @@ export default async function SpeakersYearPage({ params }: Props) {
   }
 
   const editionShortName = confData?.conferences?.find((c) => String(c.conf_year) === String(year))?.conference_short_name;
-  const title = (editionShortName || [shortName, year].filter(Boolean).join(' ') || 'ICMSE').trim().toUpperCase();
+  // H1 follows the reference pattern: full conference name + year + " — Speakers".
+  const fullName = decodeHtmlEntities(confData?.fullname || '').trim() || shortName;
+  const heading = `${fullName} ${year} — Speakers`.trim();
+  // Breadcrumb crumb keeps the edition short name in its stored (title) case,
+  // e.g. "Materials 2027" — not uppercased.
+  const crumb = (editionShortName?.trim() || [shortName, year].filter(Boolean).join(' ') || 'Speakers').trim();
 
   return (
     <>
       <PageBanner
-        title={title}
+        title={heading}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Speakers', href: '/speakers' },
-          { label: title },
+          { label: crumb },
         ]}
       />
 
