@@ -22,6 +22,42 @@ export function normalizeJsonLdString(raw: string): string {
     .replace(/https?:\/\/materials-science(?:[a-z0-9-]*)?\.vercel\.app/gi, CANONICAL_SITE_URL);
 }
 
+/**
+ * Remove the canonical Organization node from a JSON-LD @graph string.
+ *
+ * The root layout emits a single Organization (CANONICAL_ORG_ID) on every page,
+ * and every page's WebPage node references it by @id. The CMS homepage graph
+ * repeats that same Organization, so the homepage ends up with two nodes sharing
+ * one @id — invalid duplicate structured data. Strip the graph's copy so only
+ * the layout's node remains; @id references still resolve to it.
+ *
+ * Only a node that is BOTH an Organization AND carries the canonical @id is
+ * removed, so an unrelated org node (e.g. a venue) would be left intact. Call
+ * after normalizeJsonLdString so CMS @ids are already rewritten to canonical.
+ */
+export function stripGraphOrganization(raw: string): string {
+  if (!raw) return raw;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return raw; // not parseable JSON — leave untouched rather than risk corrupting it
+  }
+  if (!parsed || typeof parsed !== "object" || !Array.isArray((parsed as { "@graph"?: unknown })["@graph"])) {
+    return raw;
+  }
+  const graph = parsed as { "@graph": Array<Record<string, unknown>> };
+  const isCanonicalOrg = (node: Record<string, unknown>): boolean => {
+    const t = node["@type"];
+    const isOrg = t === "Organization" || (Array.isArray(t) && t.includes("Organization"));
+    return isOrg && node["@id"] === CANONICAL_ORG_ID;
+  };
+  const filtered = graph["@graph"].filter((n) => !isCanonicalOrg(n));
+  if (filtered.length === graph["@graph"].length) return raw; // nothing removed
+  graph["@graph"] = filtered;
+  return JSON.stringify(parsed);
+}
+
 /** Decode common HTML entities (e.g. &amp; → &), handles double-encoding. */
 function decodeEntities(str: string): string {
   let prev = "";

@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from 'next';
-import { buildPageMetadata, normalizeJsonLdString } from '@/lib/seo';
+import { buildPageMetadata, normalizeJsonLdString, stripGraphOrganization } from '@/lib/seo';
 import { PLACEHOLDER, sessions as dummySessions, scheduleData as dummySchedule } from '@/lib/dummy-data';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -735,7 +735,7 @@ export default async function HomePage() {
       {confData?.schema_code?.schema_code_json && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: normalizeJsonLdString(confData.schema_code.schema_code_json) }}
+          dangerouslySetInnerHTML={{ __html: stripGraphOrganization(normalizeJsonLdString(confData.schema_code.schema_code_json)) }}
         />
       )}
     </>
