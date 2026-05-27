@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { NavItem } from '@/lib/cms';
 import S3Image from '@/components/S3Image';
-import { withBase } from '@/lib/basePath';
+import { withBase, BASE_PATH } from '@/lib/basePath';
 
 // These items are always shown as buttons at the end of the nav
 const buttonItems = [
@@ -28,6 +28,12 @@ interface HeaderProps {
 
 export default function Header({ logoUrl, navItems, prefix, title, dateLine, fullTitle, bannerHtml }: HeaderProps) {
   const pathname = usePathname();
+  // Treat the basePath-prefixed forms as home too: under a configured basePath,
+  // usePathname() strips it on the client but can return the prefixed path during
+  // server render. A strict `=== '/'` check would then drop the <h1> server-side
+  // (only appearing after hydration) — bad for SEO. Matching both keeps the H1 in
+  // the server HTML regardless of which form Next reports.
+  const isHome = pathname === '/' || pathname === BASE_PATH || pathname === `${BASE_PATH}/`;
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -102,7 +108,7 @@ export default function Header({ logoUrl, navItems, prefix, title, dateLine, ful
 
             <div className="col-md-4 col-sm-7 col-xs-12 p-t-20 top-text">
               {prefix && <p className="edition-label m-0">{prefix}</p>}
-              {title && (pathname === '/' ? <h1>{title}</h1> : <p className="top-header-title m-0">{title}</p>)}
+              {title && (isHome ? <h1>{title}</h1> : <p className="top-header-title m-0">{title}</p>)}
               {dateLine && <p className="date-location m-0">{dateLine}</p>}
             </div>
 
