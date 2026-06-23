@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import RightSidebar from '@/components/RightSidebar';
 import PageJsonLd from '@/components/PageJsonLd';
-import { getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug, decodeHtmlEntities } from '@/lib/cms';
+import { getProgramBySlug, getConferenceData, toSpeakerPhoto, toSlug, decodeHtmlEntities } from '@/lib/cms';
 import { buildMetadata } from '@/lib/seo';
 
 type Props = { params: Promise<{ year: string; slug: string }> };
@@ -40,21 +40,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function findProgram(year: string, slug: string) {
-  const data = await getCmsSpeakers().catch(() => null);
-  for (const speaker of data?.speakers ?? []) {
-    for (const pe of speaker.program_editions ?? []) {
-      if (pe.conf_year === year && pe.status === 1 && pe.title && toSlug(pe.title) === slug) {
-        return { speaker, program: pe };
-      }
-    }
-  }
-  return null;
+  // Fetch the single { speaker, program } pair by-slug (~5KB) instead of
+  // scanning the full ~2.3MB speakers list.
+  return getProgramBySlug(year, slug).catch(() => null);
 }
 
 export default async function ProgramDetailPage({ params }: Props) {
   const { year, slug } = await params;
   const result = await findProgram(year, slug);
-  if (!result) notFound();
+  if (!result) {
+    // Dead historical talk slug (pruned from the CMS). The route itself is live —
+    // current talks render — so we 308 only this missing slug to its LIVE year
+    // listing if the year is a real edition, else the all-editions index. This
+    // recovers the old page's equity without shadowing any working detail page.
+    const conf = await getConferenceData().catch(() => null);
+    const validYear = (conf?.conferences ?? []).some((c) => String(c.conf_year) === String(year));
+    permanentRedirect(validYear ? `/program/scientific-program/${year}` : '/program/scientific-program');
+  }
 
   const { speaker, program } = result;
   const photo = toSpeakerPhoto(speaker.photo);

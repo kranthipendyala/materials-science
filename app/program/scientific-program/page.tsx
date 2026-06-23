@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ScientificProgramPage() {
   const [speakersData, confData, pastEvents] = await Promise.all([
-    getCmsSpeakers().catch(() => null),
+    getCmsSpeakers({ view: 'list' }).catch(() => null),
     getConferenceData().catch(() => null),
     getPastEvents().catch(() => null),
   ]);

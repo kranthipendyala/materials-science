@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ScientificSessionsPage() {
-  const sessionsData = await getScientificSessions();
+  const sessionsData = await getScientificSessions({ view: 'list' });
 
   const cmsSessions = sessionsData?.sessions
     ?.filter((s) => s.status === 1)

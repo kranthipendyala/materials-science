@@ -26,8 +26,8 @@ import FlashBar from '@/components/FlashBar';
 export default async function HomePage() {
   const [confData, speakersData, sessionsData, pastEvents, infoPages, editionsData] = await Promise.all([
     getConferenceData(),
-    getCmsSpeakers(),
-    getScientificSessions(),
+    getCmsSpeakers({ view: 'list' }),
+    getScientificSessions({ view: 'list' }),
     getPastEvents(),
     getInformationPages(),
     getEditions(),

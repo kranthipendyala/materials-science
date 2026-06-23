@@ -36,8 +36,8 @@ export async function GET() {
 
   const [year, sessionsData, speakersData, pastEvents] = await Promise.all([
     getCurrentEditionYear().catch(() => site.dates.year),
-    getScientificSessions().catch(() => null),
-    getCmsSpeakers().catch(() => null),
+    getScientificSessions({ view: 'list' }).catch(() => null),
+    getCmsSpeakers({ view: 'list' }).catch(() => null),
     getPastEvents().catch(() => null),
   ]);
   // Always include the canonical current-edition year pages, even when the

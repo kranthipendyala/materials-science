@@ -47,7 +47,7 @@ export default async function ScientificProgramYearPage({ params }: Props) {
   const { year } = await params;
 
   const [speakersData, confData, confName] = await Promise.all([
-    getCmsSpeakers().catch(() => null),
+    getCmsSpeakers({ view: 'list' }).catch(() => null),
     getConferenceData().catch(() => null),
     getConfShortName(year),
   ]);

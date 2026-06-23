@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TestimonialsReviewsPage() {
   const [speakersData, pastEvents] = await Promise.all([
-    getCmsSpeakers(),
+    getCmsSpeakers({ view: 'list' }),
     getPastEvents(),
   ]);
 
