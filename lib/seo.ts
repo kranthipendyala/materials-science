@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { toS3Url } from "@/lib/cms";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
 /** Canonical Organization @id — must match the Organization JSON-LD declared in layout.tsx. */
 export const CANONICAL_ORG_ID = "https://magnusconferences.com/#organization";
 
 /** Canonical production site URL. Used as the WebSite @id base when env points at a preview/vercel domain. */
 export const CANONICAL_SITE_URL = "https://magnusconferences.com";
+
+/**
+ * Canonical production base URL, INCLUDING the /materials-science basePath.
+ * Hardcoded on purpose — canonical/OG/sitemap URLs must never reflect the
+ * request host, a *.vercel.app preview, the proxy host, or localhost.
+ */
+export const SITE_URL = `${CANONICAL_SITE_URL}/materials-science`;
 
 /**
  * Normalize a raw JSON-LD string (typically from CMS) so all @id values use canonical domains.

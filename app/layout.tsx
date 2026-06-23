@@ -4,7 +4,7 @@ import ScriptLoader from '@/components/ScriptLoader';
 import RouteChangeHandler from '@/components/RouteChangeHandler';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { getConferenceData, getMenuData, toS3Url, toNavItems, rewriteNavItems } from '@/lib/cms';
-import { CANONICAL_ORG_ID } from '@/lib/seo';
+import { CANONICAL_ORG_ID, SITE_URL } from '@/lib/seo';
 import { withBase } from '@/lib/basePath';
 import { site } from '@/content/site';
 import type { Metadata, Viewport } from 'next';
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogType = (sc?.og_type || 'website') as 'website' | 'article';
   const author = sc?.author || undefined;
   const ogImageAlt = sc?.og_image_alt || undefined;
-  const canonicalUrl = (conf?.url_link as string | undefined) || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const canonicalUrl = SITE_URL; // hardcoded magnusconferences.com/materials-science — never CMS/env/host-derived
 
   return {
     title: conf?.fullname ?? site.seo.title,
