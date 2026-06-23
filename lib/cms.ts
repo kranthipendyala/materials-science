@@ -57,6 +57,18 @@ async function getToken(): Promise<string> {
 // near-instant CMS edits at the cost of more origin hits).
 const CMS_REVALIDATE = Number(process.env.CMS_REVALIDATE ?? "60");
 
+/**
+ * Error carrying the upstream CMS HTTP status. Lets callers distinguish an
+ * expected 404 (slug doesn't exist → render notFound() silently) from a genuine
+ * failure (5xx / network) that should still be logged.
+ */
+export class CmsError extends Error {
+  constructor(public readonly status: number, url: string) {
+    super(`CMS API error: ${status} for ${url}`);
+    this.name = "CmsError";
+  }
+}
+
 async function cmsFetch<T>(endpoint: string): Promise<T> {
   const token = await getToken();
   const url = `${CMS_BASE}${endpoint}`;
@@ -70,7 +82,7 @@ async function cmsFetch<T>(endpoint: string): Promise<T> {
   });
 
   if (!res.ok) {
-    throw new Error(`CMS API error: ${res.status} for ${url}`);
+    throw new CmsError(res.status, url);
   }
 
   const body = await res.json();
@@ -842,11 +854,32 @@ export async function getFormIds(): Promise<{ pcId: number; conferenceId: number
   }
 }
 
-export async function getScientificSessions(): Promise<ScientificSessionsData | null> {
+/**
+ * Scientific sessions list. Pass `{ view: "list" }` for list/grid pages: the
+ * wrapper drops the heavy `description`/`related_sessions` HTML so the response
+ * stays under Next.js's 2MB data-cache ceiling (and actually caches). Omit it
+ * when you need full session bodies.
+ */
+export async function getScientificSessions(opts?: { view?: "list" }): Promise<ScientificSessionsData | null> {
   try {
-    return await cmsFetch<ScientificSessionsData>(`/scientific-sessions/${CMS_CONF}`);
+    const q = opts?.view === "list" ? "?view=list" : "";
+    return await cmsFetch<ScientificSessionsData>(`/scientific-sessions/${CMS_CONF}${q}`);
   } catch (err) {
     console.error("Failed to fetch scientific sessions:", err);
+    return null;
+  }
+}
+
+/** Fetch a single scientific session by its page_url slug (full description). */
+export async function getScientificSession(slug: string): Promise<ScientificSession | null> {
+  try {
+    return await cmsFetch<ScientificSession>(`/scientific-sessions/${CMS_CONF}/by-slug/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    // A 404 just means the slug doesn't exist (bots crawl dead/old URLs) — the
+    // page renders notFound(). Only log genuine failures (5xx / network).
+    if (!(err instanceof CmsError && err.status === 404)) {
+      console.error(`Failed to fetch scientific session "${slug}":`, err);
+    }
     return null;
   }
 }
@@ -876,11 +909,53 @@ export async function getCurrentEditionYear(): Promise<string> {
   return new Date().getFullYear().toString();
 }
 
-export async function getCmsSpeakers(): Promise<SpeakersData | null> {
+/**
+ * Speakers list. Pass `{ view: "list" }` for list/grid pages: the wrapper drops
+ * each speaker's `biography` and truncates `program_editions[].abstract` to a
+ * short plaintext excerpt, keeping the response under Next.js's 2MB data-cache
+ * ceiling (so it caches instead of refetching the full ~2.3MB every request).
+ * All other fields (names, photos, editions, titles, testimonial, meta) are
+ * unchanged. Omit `view` only when you genuinely need full bios/abstracts.
+ */
+export async function getCmsSpeakers(opts?: { view?: "list" }): Promise<SpeakersData | null> {
   try {
-    return await cmsFetch<SpeakersData>(`/speakers/${CMS_CONF}`);
+    const q = opts?.view === "list" ? "?view=list" : "";
+    return await cmsFetch<SpeakersData>(`/speakers/${CMS_CONF}${q}`);
   } catch (err) {
     console.error("Failed to fetch CMS speakers:", err);
+    return null;
+  }
+}
+
+/** Fetch a single speaker by slugified name (full bio + program editions). */
+export async function getCmsSpeaker(slug: string): Promise<CmsSpeaker | null> {
+  try {
+    return await cmsFetch<CmsSpeaker>(`/speakers/${CMS_CONF}/by-slug/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    // A 404 just means the slug doesn't exist (bots crawl dead/old URLs) — the
+    // page renders notFound(). Only log genuine failures (5xx / network).
+    if (!(err instanceof CmsError && err.status === 404)) {
+      console.error(`Failed to fetch speaker "${slug}":`, err);
+    }
+    return null;
+  }
+}
+
+/** Fetch a single { speaker, program } pair by year + slugified talk title. */
+export async function getProgramBySlug(
+  year: string,
+  slug: string,
+): Promise<{ speaker: CmsSpeaker; program: ProgramEdition } | null> {
+  try {
+    return await cmsFetch<{ speaker: CmsSpeaker; program: ProgramEdition }>(
+      `/speakers/${CMS_CONF}/program/${encodeURIComponent(year)}/${encodeURIComponent(slug)}`,
+    );
+  } catch (err) {
+    // A 404 just means the slug doesn't exist (bots crawl dead/old URLs) — the
+    // page renders notFound(). Only log genuine failures (5xx / network).
+    if (!(err instanceof CmsError && err.status === 404)) {
+      console.error(`Failed to fetch program "${year}/${slug}":`, err);
+    }
     return null;
   }
 }

@@ -52,7 +52,7 @@ function urlBlock(loc: string, images: string[], lastmod?: string): string {
 export async function GET() {
   const [confData, speakersData, pastEvents] = await Promise.all([
     getConferenceData().catch(() => null),
-    getCmsSpeakers().catch(() => null),
+    getCmsSpeakers({ view: 'list' }).catch(() => null),
     getPastEvents().catch(() => null),
   ]);
 

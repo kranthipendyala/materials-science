@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SpeakersYearPage({ params }: Props) {
   const { year } = await params;
   const [speakersData, shortName, confData] = await Promise.all([
-    getCmsSpeakers(),
+    getCmsSpeakers({ view: 'list' }),
     getConfShortName(year),
     getConferenceData(),
   ]);

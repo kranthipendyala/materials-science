@@ -56,7 +56,7 @@ export default async function PastEvents2025Page({ params }: Props) {
   const requestedYear = resolvedParams.year;
   const [pastEvents, speakersData] = await Promise.all([
     getPastEvents(),
-    getCmsSpeakers().catch(() => null),
+    getCmsSpeakers({ view: 'list' }).catch(() => null),
   ]);
 
   // Find event by year (from URL) or use most recent

@@ -3,8 +3,9 @@ import PageBanner from '@/components/PageBanner';
 import RightSidebar from '@/components/RightSidebar';
 import PageJsonLd from '@/components/PageJsonLd';
 import { PLACEHOLDER } from '@/lib/dummy-data';
-import { getCmsSpeakers, getConferenceData, toSpeakerPhoto, getCurrentEditionYear, toSlug } from '@/lib/cms';
+import { getCmsSpeakers, getCmsSpeaker, getConferenceData, toSpeakerPhoto, getCurrentEditionYear, toSlug, type CmsSpeaker } from '@/lib/cms';
 import { buildMetadata } from '@/lib/seo';
+import { permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,17 +29,27 @@ export default async function SpeakersProfilePage({ params, searchParams }: Prop
     params ? params : Promise.resolve({} as { slug?: string }),
     searchParams ? searchParams : Promise.resolve({} as { id?: string }),
   ]);
-  const speakersData = await getCmsSpeakers();
   const currentYear = await getCurrentEditionYear();
-
-  const allSpeakers = speakersData?.speakers ?? [];
-  const targetId = sp.id ? parseInt(sp.id, 10) : null;
   const slug = p.slug;
-  const cmsSpeaker = slug
-    ? allSpeakers.find((s) => toSlug(s.name) === slug) ?? allSpeakers[0]
-    : targetId
+  const targetId = sp.id ? parseInt(sp.id, 10) : null;
+
+  // Slug pages (/speaker/[slug]) fetch the single speaker by-slug (~5KB)
+  // instead of pulling the full ~2.3MB list. The legacy no-slug
+  // /speakers-profile route keeps its full-list lookup (by id, or first).
+  let cmsSpeaker: CmsSpeaker | undefined;
+  if (slug) {
+    cmsSpeaker = (await getCmsSpeaker(slug)) ?? undefined;
+    // Dead /speaker/{slug} (speaker pruned from the CMS). The old URL carries no
+    // year, so without the per-speaker map we 308 to the live /speakers index
+    // grid. Live speakers still render — they never reach this branch.
+    if (!cmsSpeaker) permanentRedirect('/speakers');
+  } else {
+    const speakersData = await getCmsSpeakers();
+    const allSpeakers = speakersData?.speakers ?? [];
+    cmsSpeaker = targetId
       ? allSpeakers.find((s) => s.speaker_id === targetId) ?? allSpeakers[0]
       : allSpeakers[0];
+  }
 
   // Determine display values, falling back to hardcoded content
   const hasData = !!cmsSpeaker;

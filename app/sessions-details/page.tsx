@@ -2,10 +2,11 @@
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import PageJsonLd from '@/components/PageJsonLd';
-import { getScientificSessions, getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug } from '@/lib/cms';
+import { getScientificSessions, getScientificSession, getCmsSpeakers, getConferenceData, toSpeakerPhoto, toSlug } from '@/lib/cms';
 import { sessions as dummySessions } from '@/lib/dummy-data';
 import { buildMetadata } from '@/lib/seo';
 import { withBase } from '@/lib/basePath';
+import { permanentRedirect } from 'next/navigation';
 
 export async function generateMetadata(): Promise<Metadata> {
   const conf = await getConferenceData().catch(() => null);
@@ -27,8 +28,9 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
   const [p, sp, sessionsData, speakersData, confData] = await Promise.all([
     params ? params : Promise.resolve({} as { slug?: string }),
     searchParams ? searchParams : Promise.resolve({} as { slug?: string }),
-    getScientificSessions(),
-    getCmsSpeakers(),
+    // List view: sidebars only need titles/slugs, not full descriptions/bios.
+    getScientificSessions({ view: 'list' }),
+    getCmsSpeakers({ view: 'list' }),
     getConferenceData(),
   ]);
   const targetSlug = p.slug || sp.slug;
@@ -36,16 +38,29 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
   const currentYear = latest?.conf_year;
   const editionShortName = latest?.conference_short_name ?? '';
 
-  // Sessions list (sidebar)
+  // Sessions list (sidebar) — slim (title + page_url)
   const cmsSessions = sessionsData?.sessions?.filter(s => s.status === 1) ?? [];
   const sessionsList = cmsSessions.length > 0
     ? cmsSessions.map(s => ({ title: s.title, href: s.page_url ? withBase(`/program/scientific-sessions/${s.page_url}`) : '#' }))
     : dummySessions.map(s => ({ title: s.title, href: '#' }));
 
-  // Current session (matched by slug, or first)
-  const currentSession = targetSlug
-    ? cmsSessions.find(s => s.page_url === targetSlug) ?? cmsSessions[0]
-    : cmsSessions[0];
+  // Current session — fetch the full description by-slug (slim list has it
+  // emptied). Falls back to the first session for the legacy no-slug route.
+  const effectiveSlug = targetSlug || cmsSessions[0]?.page_url;
+  const fetchedSession = effectiveSlug ? await getScientificSession(effectiveSlug) : null;
+
+  // Deleted/unknown session slug: a specific /program/scientific-sessions/<slug>
+  // was requested but that session no longer exists in the CMS (neither by-slug
+  // nor in the active list) → 308 to the live Scientific Sessions listing,
+  // instead of soft-404'ing onto the first session's content. The legacy
+  // no-slug /sessions-details route is unaffected (it keeps the default).
+  if (targetSlug && !fetchedSession && !cmsSessions.some(s => s.page_url === targetSlug)) {
+    permanentRedirect('/program/scientific-sessions');
+  }
+
+  const currentSession = fetchedSession
+    ?? cmsSessions.find(s => s.page_url === effectiveSlug)
+    ?? cmsSessions[0];
 
   // Tags — split CMS string on pipe (CMS convention) or comma, trim, drop blanks/dupes
   const seenTags = new Set<string>();
