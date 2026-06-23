@@ -1,0 +1,26 @@
+# Shared subfolder proxy for magnusconferences.com.
+# One Worker, one route per conference slug — all pointing at this script.
+#
+# Deploy:
+#   export CLOUDFLARE_API_TOKEN=...      # Workers Scripts: Edit + Workers Routes: Edit (zone-scoped)
+#   export CLOUDFLARE_ACCOUNT_ID=...
+#   npx wrangler secret put PROXY_SECRET # paste the random token the app exempts on
+#   npx wrangler deploy
+#
+# Rollback a single slug: remove its route line below + `npx wrangler deploy`
+# (that path instantly falls back to cPanel). Full teardown: `npx wrangler delete`.
+
+name = "magnus-subfolder-proxy"
+main = "worker.js"
+compatibility_date = "2026-06-17"
+
+# One line per conference. The trailing * covers /<slug>, /<slug>/, and all
+# /<slug>/_next/... assets. Nothing else on the domain is affected.
+routes = [
+  { pattern = "magnusconferences.com/test-site*",         zone_name = "magnusconferences.com" },
+  { pattern = "magnusconferences.com/materials-science*", zone_name = "magnusconferences.com" },
+]
+
+# PROXY_SECRET is intentionally NOT in this file. Set it as an encrypted secret:
+#   npx wrangler secret put PROXY_SECRET
+# (or Dashboard → Worker → Settings → Variables → add encrypted variable).

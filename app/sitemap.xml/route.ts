@@ -7,8 +7,7 @@ import {
   toSlug,
 } from "@/lib/cms";
 import { site } from "@/content/site";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

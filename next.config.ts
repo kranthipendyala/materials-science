@@ -23,6 +23,23 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   trailingSlash: false,
+  async redirects() {
+    return [
+      {
+        // Canonical: real visitors who land on the raw *.vercel.app host get
+        // 308'd to magnusconferences.com/materials-science. The Cloudflare
+        // Worker is exempt because it stamps x-proxy-secret (matched by
+        // presence) — without the exemption the proxied path infinite-loops.
+        // Lives here (not Edge middleware) so it also catches the prerendered
+        // root served from the CDN cache, which middleware would skip.
+        source: "/:path*",
+        has: [{ type: "host", value: "materials-science.vercel.app" }],
+        missing: [{ type: "header", key: "x-proxy-secret" }],
+        destination: "https://magnusconferences.com/materials-science/:path*",
+        permanent: true, // 308
+      },
+    ];
+  },
   async headers() {
     return [
       {
@@ -36,6 +53,14 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Content-Security-Policy-Report-Only", value: cspReportOnly },
         ],
+      },
+      {
+        // Keep the raw *.vercel.app host out of Google's index (the canonical
+        // URL is the magnusconferences.com/materials-science one). Only fires
+        // on the Vercel host, never on the public domain.
+        source: "/(.*)",
+        has: [{ type: "host", value: "materials-science.vercel.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
   },
