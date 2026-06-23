@@ -1,4 +1,28 @@
 import type { NextConfig } from "next";
+import { readFileSync } from "fs";
+import { join } from "path";
+
+type S3UrlMapEntry = { file: string; old_url: string; new_url: string };
+
+// Load the old-site → S3 PDF migration map and turn each entry into a permanent
+// (308) redirect from the old on-site path to the new S3 URL. `old_url`'s
+// pathname already includes the /materials-science basePath (the real old URL),
+// so set `basePath: false` to use it verbatim — otherwise Next would prepend the
+// basePath again and produce /materials-science/materials-science/...
+function loadS3Redirects() {
+  try {
+    const raw = readFileSync(join(process.cwd(), "data", "s3_url_map.json"), "utf8");
+    const map: S3UrlMapEntry[] = JSON.parse(raw);
+    return map.map((entry) => ({
+      source: new URL(entry.old_url).pathname,
+      destination: entry.new_url,
+      basePath: false as const,
+      permanent: true,
+    }));
+  } catch {
+    return [];
+  }
+}
 
 // Report-only CSP. Browsers log violations to the console (and to
 // `report-uri` if configured) but do NOT block resources. This lets us tune
@@ -24,6 +48,31 @@ const nextConfig: NextConfig = {
   },
   trailingSlash: false,
   async redirects() {
+    // Legacy PHP URLs from the old materials-science site → current routes.
+    // EXACT sources only (no patterns) so they can never shadow a live dynamic
+    // route. Sources/destinations are basePath-relative — Next auto-applies the
+    // /materials-science prefix, so `/register.php` matches the real
+    // /materials-science/register.php and `/register` → /materials-science/register.
+    // Dead in-tree slugs (speakers/sessions/program/gallery) are handled by the
+    // page-level permanentRedirect()s, not here. 2027 = current upcoming edition.
+    const legacy = [
+      { source: "/index.php", destination: "/", permanent: true },
+      { source: "/register.php", destination: "/register", permanent: true },
+      { source: "/abstract-submission.php", destination: "/submit-abstract", permanent: true },
+      { source: "/about.php", destination: "/about/about-organizer", permanent: true },
+      { source: "/contact.php", destination: "/contact", permanent: true },
+      { source: "/program.php", destination: "/program/scientific-program", permanent: true },
+      { source: "/scientific-committee.php", destination: "/scientific-committee/2027", permanent: true },
+      { source: "/speakers.php", destination: "/speakers/2027", permanent: true },
+      { source: "/venue.php", destination: "/information/venue", permanent: true },
+      { source: "/accommodation.php", destination: "/information/accommodation", permanent: true },
+      { source: "/faq.php", destination: "/information/faq", permanent: true },
+      { source: "/important-dates.php", destination: "/information/important-dates", permanent: true },
+      { source: "/guidelines.php", destination: "/information/guidelines", permanent: true },
+      { source: "/conference-brochure.php", destination: "/information/conference-brochure", permanent: true },
+      { source: "/past-events.php", destination: "/about/past-events", permanent: true },
+      { source: "/testimonials.php", destination: "/about/testimonials-reviews", permanent: true },
+    ];
     return [
       {
         // Canonical: real visitors who land on the raw *.vercel.app host get
@@ -38,6 +87,8 @@ const nextConfig: NextConfig = {
         destination: "https://magnusconferences.com/materials-science/:path*",
         permanent: true, // 308
       },
+      ...legacy,
+      ...loadS3Redirects(), // old /uploads/past-events/*.pdf → S3 (data/s3_url_map.json)
     ];
   },
   async headers() {
