@@ -101,7 +101,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: "/:path*", // matches the basePath root too; "/(.*)" misses the bare /materials-science homepage
         headers: [
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -116,7 +116,7 @@ const nextConfig: NextConfig = {
         // Keep the raw *.vercel.app host out of Google's index (the canonical
         // URL is the magnusconferences.com/materials-science one). Only fires
         // on the Vercel host, never on the public domain.
-        source: "/(.*)",
+        source: "/:path*", // matches the basePath root too; "/(.*)" misses the bare /materials-science homepage
         has: [{ type: "host", value: "materials-science.vercel.app" }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
