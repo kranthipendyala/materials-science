@@ -43,6 +43,8 @@ const cspReportOnly = [
 const nextConfig: NextConfig = {
   basePath: '/materials-science',
   assetPrefix: '/materials-science',
+  // Don't advertise the framework (removes the x-powered-by: Next.js response header).
+  poweredByHeader: false,
   images: {
     unoptimized: true,
   },
