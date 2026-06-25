@@ -81,10 +81,9 @@ function decodeEntities(str: string): string {
 
 export function getCanonicalUrl(pathname: string): string {
   const cleanPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  // Homepage: canonical must be SITE_URL with NO trailing slash, to match the
-  // 200 URL. With trailingSlash:false, /materials-science/ 308s → /materials-science,
-  // so emitting `${SITE_URL}/` here would declare a canonical that redirects.
-  if (cleanPath === "/") return SITE_URL;
+  // Homepage canonical is the trailing-slash form (SITE_URL + "/") — the
+  // previously-indexed URL. skipTrailingSlashRedirect (next.config) makes
+  // /materials-science/ serve 200, so the canonical points at a live URL.
   return `${SITE_URL}${cleanPath}`;
 }
 

@@ -47,6 +47,11 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   trailingSlash: false,
+  // Don't 308 between /x and /x/ — serve both with 200. This keeps the
+  // previously-indexed homepage `/materials-science/` working WITHOUT a redirect
+  // (its canonical is the slash form), while inner pages stay on their indexed
+  // no-slash form via their canonical tags. Avoids flipping ~800 inner URLs.
+  skipTrailingSlashRedirect: true,
   async redirects() {
     // Legacy PHP URLs from the old materials-science site → current routes.
     // EXACT sources only (no patterns) so they can never shadow a live dynamic
