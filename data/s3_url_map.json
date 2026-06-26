@@ -63,5 +63,35 @@
     "file": "materials-2025-abstract-book.pdf",
     "old_url": "https://magnusconferences.com/materials-science/uploads/pdfs/materials-2025-abstract-book.pdf",
     "new_url": "https://magnus-group.s3.amazonaws.com/materials/book/pdf/materials-2025.pdf"
+  },
+  {
+    "file": "abstract-book.pdf",
+    "old_url": "https://magnusconferences.com/materials-science/uploads/pdfs/abstract-book.pdf",
+    "new_url": "https://magnus-group.s3.amazonaws.com/materials/book/pdf/materials-2026.pdf"
+  },
+  {
+    "file": "materials-2026-abstract-book.pdf",
+    "old_url": "https://magnusconferences.com/materials-science/uploads/pdfs/materials-2026-abstract-book.pdf",
+    "new_url": "https://magnus-group.s3.amazonaws.com/materials/book/pdf/materials-2026.pdf"
+  },
+  {
+    "file": "mat-2022-final-program.pdf",
+    "old_url": "https://magnusconferences.com/materials-science/uploads/pdfs/mat-2022-final-program.pdf",
+    "new_url": "https://magnus-group.s3.amazonaws.com/materials/program/pdf/materials-2022.pdf"
+  },
+  {
+    "file": "materials-2024-abstract-book.pdf",
+    "old_url": "https://magnusconferences.com/materials-science/uploads/pdfs/materials-2024-abstract-book.pdf",
+    "new_url": "https://magnus-group.s3.amazonaws.com/materials/book/pdf/materials-2024.pdf"
+  },
+  {
+    "file": "mat-2022-abstract-book.pdf",
+    "old_url": "https://magnusconferences.com/materials-science/uploads/pdfs/mat-2022-abstract-book.pdf",
+    "new_url": "https://magnus-group.s3.amazonaws.com/materials/book/pdf/materials-2022.pdf"
+  },
+  {
+    "file": "material-2021-final-program.pdf",
+    "old_url": "https://magnusconferences.com/materials-science/uploads/pdfs/material-2021-final-program.pdf",
+    "new_url": "https://magnus-group.s3.amazonaws.com/materials/program/pdf/materials-2021.pdf"
   }
 ]
