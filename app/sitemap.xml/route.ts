@@ -55,7 +55,7 @@ export async function GET() {
 
   /* ── 1. Main Pages ────────────────────────────────────────────── */
   const mainPages = [
-    { path: "", priority: "1.0" }, // homepage = SITE_URL (no trailing slash), matches canonical
+    { path: "/", priority: "1.0" }, // homepage = SITE_URL + "/" (slash), matches canonical (/dental pattern)
     { path: "/about/about-organizer", priority: "0.8" },
     { path: "/contact", priority: "0.8" },
     { path: "/information/faq", priority: "0.8" },

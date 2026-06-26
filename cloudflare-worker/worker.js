@@ -24,12 +24,26 @@ const TARGETS = {
 
 const CANONICAL_HOST = "magnusconferences.com";
 
+// Slugs whose conference homepage keeps a trailing slash (/dental pattern):
+// the bare /<slug> 301-redirects to /<slug>/. Only add a slug here if its app
+// is configured for it (skipTrailingSlashRedirect, so Vercel won't strip the
+// slash back and loop). test-site is intentionally excluded.
+const HOMEPAGE_TRAILING_SLASH = new Set(["materials-science"]);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const slug = url.pathname.split("/")[1];       // first path segment
     const target = TARGETS[slug];
     if (!target) return fetch(request);            // safety: fall through to cPanel origin
+
+    // Homepage keeps the slash. EXACT match on /<slug> (no trailing slash) so
+    // /<slug>/ is untouched — avoids the self-redirect loop a Next rule causes.
+    if (HOMEPAGE_TRAILING_SLASH.has(slug) && url.pathname === `/${slug}`) {
+      const to = new URL(url);
+      to.pathname = `/${slug}/`;
+      return Response.redirect(to.toString(), 301);
+    }
 
     const upstream = new URL(url);
     upstream.protocol = "https:";
