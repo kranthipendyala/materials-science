@@ -74,6 +74,38 @@ Browser → Cloudflare edge
 
 ---
 
+## Migration delta — what an existing conference app is missing
+
+Most conference repos predate the subfolder hardening (the `dental` repo is the
+reference "before" state: Next 14, `next.config.js`, `middleware.ts`,
+`output: 'standalone'`, **no basePath**, `SITE_URL = env || localhost`, no
+redirects/worker/S3). `materials-science` is the "after" reference. When
+migrating an existing app, work this gap list — each item links the
+materials-science file to copy the pattern from.
+
+| Area | Fresh/old app (e.g. dental) | Required (ref: materials-science) |
+|---|---|---|
+| Config file | `next.config.js` (JS), `output: 'standalone'` | `next.config.ts`; **drop `output: 'standalone'`** (not needed on Vercel) |
+| Next version | 14.x, `middleware.ts` | 16.x → middleware convention is **`proxy.ts`** (`export function proxy`) |
+| **basePath** | none (serves at root) | `basePath` + `assetPrefix` = `/<slug>` — **mandatory** (the Worker fetches `/<slug>/*`) |
+| Canonical base | `SITE_URL = env \|\| localhost` | **hardcode** `SITE_URL` in `lib/seo.ts`; homepage canonical not CMS/env-derived |
+| Security headers | `source: '/(.*)'` (OK only without basePath) | `source: '/:path*'` — `/(.*)` + basePath **misses the bare `/<slug>` homepage** |
+| `x-powered-by` | exposed | `poweredByHeader: false` |
+| Trailing slash | `trailingSlash: false` only | + `skipTrailingSlashRedirect` + Worker homepage redirect + Next inner-strip (the /dental pattern below) |
+| Legacy redirects | none | `redirects()`: `.php` map, `loadS3Redirects()` (+ `data/s3_url_map.json`, `basePath:false`), GSC exact redirects |
+| Dead-slug handling | `notFound()` | page-level `permanentRedirect()` to parent listing (speaker/program/session/gallery) |
+| Nav `toRelativePath` | **already strips basePath** in dental | confirm it strips basePath (materials had to add this — doubled `/<slug>/<slug>/…` 404s otherwise) |
+| 2MB CMS cache | full payload | `?view=list` + by-slug helpers (`getCmsSpeaker`/`getScientificSession`/`getProgramBySlug`) so detail pages fetch ~5KB not ~2.3MB |
+| `not-found.tsx` | basic | `robots: noindex`; links via `withBase()` (raw `<a href="/">` hits the cPanel domain root) |
+| Worker / routes / S3 / docs | none | `cloudflare-worker/`, route per slug, `data/s3_url_map.json`, this `docs/` |
+
+> Note the security-headers item: `/(.*)` works on a root app (dental) because
+> there's no basePath, but the moment you add `basePath: '/<slug>'` it compiles to
+> `/<slug>/(.*)` and the bare `/<slug>` homepage gets **no** headers. Always use
+> `/:path*` once basePath is set.
+
+---
+
 ## /dental trailing-slash pattern (per conference)
 
 Target: **homepage keeps the slash, inner pages drop it**, both 301/308-enforced.
