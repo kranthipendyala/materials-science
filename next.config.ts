@@ -78,6 +78,16 @@ const nextConfig: NextConfig = {
       { source: "/conference-brochure.php", destination: "/information/conference-brochure", permanent: true },
       { source: "/past-events.php", destination: "/about/past-events", permanent: true },
       { source: "/testimonials.php", destination: "/about/testimonials-reviews", permanent: true },
+
+      // GSC-confirmed 404s that have a real equivalent. EXACT sources only
+      // (basePath-relative — Next adds /materials-science) so they can't shadow
+      // a live route. NOT catch-alls: dead program/session/speaker slugs are
+      // already handled by the page-level permanentRedirect()s, and a
+      // /program/.../:slug pattern here would also redirect LIVE pages.
+      { source: "/accreditation", destination: "/cpd-accreditation", permanent: true },
+      // Truncated session slug from GSC → the correct full session page (it
+      // otherwise falls through to the generic sessions-landing redirect).
+      { source: "/program/scientific-sessions/materials-for-agricultur", destination: "/program/scientific-sessions/materials-for-agriculture", permanent: true },
     ];
     return [
       {
