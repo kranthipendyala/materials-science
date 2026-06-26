@@ -43,10 +43,17 @@ const cspReportOnly = [
 const nextConfig: NextConfig = {
   basePath: '/materials-science',
   assetPrefix: '/materials-science',
+  // Don't advertise the framework (removes the x-powered-by: Next.js response header).
+  poweredByHeader: false,
   images: {
     unoptimized: true,
   },
   trailingSlash: false,
+  // Don't 308 between /x and /x/ — serve both with 200. This keeps the
+  // previously-indexed homepage `/materials-science/` working WITHOUT a redirect
+  // (its canonical is the slash form), while inner pages stay on their indexed
+  // no-slash form via their canonical tags. Avoids flipping ~800 inner URLs.
+  skipTrailingSlashRedirect: true,
   async redirects() {
     // Legacy PHP URLs from the old materials-science site → current routes.
     // EXACT sources only (no patterns) so they can never shadow a live dynamic
@@ -94,7 +101,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: "/:path*", // matches the basePath root too; "/(.*)" misses the bare /materials-science homepage
         headers: [
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -109,7 +116,7 @@ const nextConfig: NextConfig = {
         // Keep the raw *.vercel.app host out of Google's index (the canonical
         // URL is the magnusconferences.com/materials-science one). Only fires
         // on the Vercel host, never on the public domain.
-        source: "/(.*)",
+        source: "/:path*", // matches the basePath root too; "/(.*)" misses the bare /materials-science homepage
         has: [{ type: "host", value: "materials-science.vercel.app" }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

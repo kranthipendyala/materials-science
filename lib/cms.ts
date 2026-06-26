@@ -192,7 +192,16 @@ export function toRelativePath(absoluteUrl: string, baseLink: string): string {
     const url = new URL(absoluteUrl);
     const base = new URL(baseLink);
     if (url.origin === base.origin) {
-      return url.pathname + url.search + url.hash || "/";
+      // Strip the app's basePath if the CMS URL already includes it (this
+      // conference lives at /materials-science). next/<Link> re-adds basePath,
+      // so leaving it here doubles it (/materials-science/materials-science/...).
+      // Segment-boundary guard so we don't clip an unrelated path that merely
+      // starts with the same text.
+      let path = url.pathname;
+      if (BASE_PATH && (path === BASE_PATH || path.startsWith(BASE_PATH + "/"))) {
+        path = path.slice(BASE_PATH.length) || "/";
+      }
+      return path + url.search + url.hash || "/";
     }
   } catch {
     // not a valid URL, return as-is

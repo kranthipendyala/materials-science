@@ -80,7 +80,7 @@ export async function GET() {
       images.push(imageEntry(toS3Url(confData.footer_logo), `${confData.fullname} Footer Logo`));
     }
 
-    blocks.push(urlBlock(`${SITE_URL}/`, images, today));
+    blocks.push(urlBlock(`${SITE_URL}`, images, today)); // homepage = no trailing slash, matches canonical
   }
 
   /* ── 2. Speaker Pages — edition wise ─────────────────────────────── */
