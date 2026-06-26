@@ -1,6 +1,18 @@
 # Shared subfolder proxy for magnusconferences.com.
 # One Worker, one route per conference slug — all pointing at this script.
 #
+# ⚠️ SOURCE OF TRUTH = worker.js (this config deploys it). The live Worker was
+# hand-edited in the Cloudflare dashboard during the cutover, so production may
+# have drifted from the repo. BEFORE the next deploy:
+#   1. Confirm worker.js still reflects intended behavior — it must keep the
+#      homepage no-slash→slash redirect (HOMEPAGE_TRAILING_SLASH) and the
+#      Location rewrite must use `replaceAll` (not `replace`).
+#   2. `npx wrangler deploy` (overwrites the dashboard version with worker.js).
+#   3. VERIFY live, or the homepage redirect silently reverts:
+#        curl -sI https://magnusconferences.com/materials-science    # 301 → /materials-science/
+#        curl -sI https://magnusconferences.com/materials-science/   # 200
+# Do NOT deploy materials-science-worker.js — it's reference-only.
+#
 # Deploy:
 #   export CLOUDFLARE_API_TOKEN=...      # Workers Scripts: Edit + Workers Routes: Edit (zone-scoped)
 #   export CLOUDFLARE_ACCOUNT_ID=...

@@ -1,3 +1,9 @@
+// ⚠️ REFERENCE ONLY — NOT the deployed Worker.
+// The Worker that runs in production is `worker.js` (the shared multi-slug
+// `magnus-subfolder-proxy`, see wrangler.toml `main = "worker.js"`). Deploy with
+// `npx wrangler deploy`, which uses worker.js — do NOT paste this file into the
+// Cloudflare dashboard. Kept only as a minimal single-TARGET illustration.
+//
 // Standalone Cloudflare Worker for magnusconferences.com/materials-science*.
 //
 // Same shape as the proven test-site Worker — single TARGET, one route.
@@ -51,7 +57,7 @@ export default {
     const outHeaders = new Headers(resp.headers);
     const loc = outHeaders.get("location");
     if (loc) {
-      outHeaders.set("location", loc.replace(`https://${TARGET}`, `https://${incoming.hostname}`));
+      outHeaders.set("location", loc.replaceAll(`https://${TARGET}`, `https://${incoming.hostname}`));
     }
 
     return new Response(resp.body, {
