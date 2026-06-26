@@ -81,11 +81,9 @@ function decodeEntities(str: string): string {
 
 export function getCanonicalUrl(pathname: string): string {
   const cleanPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  // Homepage canonical is SITE_URL with NO trailing slash — one consistent form
-  // matching every inner page, and matching layout's canonical (also SITE_URL),
-  // so the homepage never emits a slash/no-slash pair. skipTrailingSlashRedirect
-  // keeps /materials-science/ serving 200, so both forms work; no-slash is canonical.
-  if (cleanPath === "/") return SITE_URL;
+  // /dental pattern: homepage canonical = SITE_URL + "/" (slash form, the
+  // previously-indexed URL); inner pages = no slash (cleanPath already carries
+  // no trailing slash). The redirects() rules enforce both directions.
   return `${SITE_URL}${cleanPath}`;
 }
 

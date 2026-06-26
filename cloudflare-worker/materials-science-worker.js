@@ -20,6 +20,15 @@ export default {
     const TARGET = "materials-science.vercel.app";
     const incoming = new URL(request.url);
 
+    // /dental pattern: the homepage keeps a trailing slash. EXACT match on the
+    // bare /materials-science (no trailing slash) → /materials-science/ so the
+    // slash form is untouched (no self-redirect loop).
+    if (incoming.pathname === "/materials-science") {
+      const to = new URL(incoming);
+      to.pathname = "/materials-science/";
+      return Response.redirect(to.toString(), 301);
+    }
+
     const upstream = new URL(request.url);
     upstream.protocol = "https:";
     upstream.hostname = TARGET;

@@ -49,10 +49,9 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   trailingSlash: false,
-  // Don't 308 between /x and /x/ — serve both with 200. This keeps the
-  // previously-indexed homepage `/materials-science/` working WITHOUT a redirect
-  // (its canonical is the slash form), while inner pages stay on their indexed
-  // no-slash form via their canonical tags. Avoids flipping ~800 inner URLs.
+  // Disable Next's automatic slash normalization so we can enforce the /dental
+  // pattern explicitly in redirects() below: homepage keeps the slash, inner
+  // pages drop it. (Automatic handling can't special-case the root.)
   skipTrailingSlashRedirect: true,
   async redirects() {
     // Legacy PHP URLs from the old materials-science site → current routes.
@@ -94,6 +93,13 @@ const nextConfig: NextConfig = {
         destination: "https://magnusconferences.com/materials-science/:path*",
         permanent: true, // 308
       },
+      // ── /dental trailing-slash pattern ──
+      // Inner pages drop the slash: /x/ → /x. ":path+" requires ≥1 segment, so
+      // the homepage root (/materials-science/) is exempt and keeps its slash.
+      // The homepage's no-slash→slash redirect is done in the Cloudflare Worker
+      // (exact path match): a Next rule for "/materials-science" also matches
+      // "/materials-science/" (path-to-regexp is non-strict) and loops.
+      { source: "/:path+/", destination: "/:path+", permanent: true },
       ...legacy,
       ...loadS3Redirects(), // old /uploads/past-events/*.pdf → S3 (data/s3_url_map.json)
     ];
