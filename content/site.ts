@@ -90,7 +90,7 @@ export const site = {
   venueMapEmbed: "",
 
   /** Copyright year range */
-  copyrightYears: "2025-27",
+  copyrightYears: "2026-27",
 } as const;
 
 export type SiteConfig = typeof site;

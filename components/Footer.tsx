@@ -160,7 +160,7 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
               <div className="row p-t-20">
                 <div className="col-md-8 col-sm-7 col-xs-12">
                   <p className="footer-small-text">
-                    Copyright 2025-26 <a href="https://magnusconferences.com/" target="_blank" rel="noopener noreferrer">Magnus Group LLC</a>.&nbsp;&nbsp;
+                    Copyright 2026-27 <a href="https://magnusconferences.com/" target="_blank" rel="noopener noreferrer">Magnus Group LLC</a>.&nbsp;&nbsp;
                     {termsPage && (
                       <>
                         <Link href={`/${termsPage.page_url}`} title={termsPage.page_name.trim()}>{termsPage.page_name.trim()}</Link>
