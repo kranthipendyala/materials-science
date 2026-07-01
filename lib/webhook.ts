@@ -1,4 +1,4 @@
-import { getRegistrationPrices, resolveWebhookConfig } from "@/lib/cms";
+import { getConfDisplayShortName, getRegistrationPrices, resolveWebhookConfig } from "@/lib/cms";
 
 function b64(value: string | number | undefined | null): string {
   return Buffer.from(String(value ?? "")).toString("base64");
@@ -62,7 +62,7 @@ async function postWebhook(url: string, payload: Record<string, string | number>
 }
 
 // ── Teams Adaptive Card Notification ──
-const EXCLUDED_KEYS = ["captchcode", "edition_id", "created_dt", "type", "oldrecords", "file", "pdf_file", "pdf_mimetype"];
+const EXCLUDED_KEYS = ["captchcode", "edition_id", "created_dt", "type", "oldrecords", "file", "pdf_file", "pdf_mimetype", "pc_id", "conference_id"];
 
 export async function sendTeamsNotification(
   formName: string,
@@ -70,7 +70,16 @@ export async function sendTeamsNotification(
   attachment?: string,
 ) {
   const config = await getConfig();
-  if (!config.teamsUrl) return;
+  // Post to both the conference-specific channel (teams_id) and the shared
+  // cross-conference channel (global_teams_id). Either may be unset.
+  const targets = [config.teamsUrl, config.globalTeamsUrl].filter(
+    (url): url is string => Boolean(url),
+  );
+  if (targets.length === 0) return;
+
+  // Header identifies the conference by its display short name (e.g.
+  // "Nursing-2027") rather than opaque pc_id / conference_id numbers.
+  const confName = await getConfDisplayShortName().catch(() => "Conference");
 
   const facts: { title: string; value: string }[] = [];
   for (const [key, value] of Object.entries(fields)) {
@@ -83,10 +92,16 @@ export async function sendTeamsNotification(
     });
   }
 
+  const submittedOn = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
   const cardBody: Record<string, unknown>[] = [
     {
       type: "TextBlock",
-      text: formName,
+      text: `${confName} | ${formName} | ${submittedOn}`,
       weight: "Bolder",
       size: "Medium",
       wrap: true,
@@ -128,15 +143,28 @@ export async function sendTeamsNotification(
     ],
   };
 
-  const res = await fetch(config.teamsUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(card),
-  });
-  if (!res.ok) {
-    const responseText = await res.text();
-    console.error("Teams webhook failed:", res.status, responseText.slice(0, 200));
-  }
+  const body = JSON.stringify(card);
+  await Promise.all(
+    targets.map(async (url) => {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+      if (!res.ok) {
+        const responseText = await res.text();
+        if ([401, 403, 404, 410].includes(res.status)) {
+          console.error(
+            `Teams notification skipped — webhook URL rejected (${res.status}). ` +
+              "The Teams incoming webhook has likely expired or been revoked; " +
+              "regenerate it in Teams and update teams_id/global_teams_id in the CMS webhook_options.",
+          );
+        } else {
+          console.error("Teams webhook failed:", res.status, responseText);
+        }
+      }
+    }),
+  );
 }
 
 // ── Abstract ──

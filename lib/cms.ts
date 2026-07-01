@@ -809,13 +809,14 @@ export function resolveEmailConfig(
 /** Resolve webhook config from webhook_options (active entries only). */
 export function resolveWebhookConfig(
   options: WebhookOption[],
-): { cmsApi: string; cmsId: string; teamsUrl: string | null } | null {
+): { cmsApi: string; cmsId: string; teamsUrl: string | null; globalTeamsUrl: string | null } | null {
   const active = options.filter((o) => o.status === 1);
   const cmsApi = active.find((o) => o.webhook_key === "cms_api")?.webhook_value;
   const cmsId = active.find((o) => o.webhook_key === "cms_id")?.webhook_value;
   if (!cmsApi || !cmsId) return null;
   const teamsUrl = active.find((o) => o.webhook_key === "teams_id")?.webhook_value || null;
-  return { cmsApi, cmsId, teamsUrl };
+  const globalTeamsUrl = active.find((o) => o.webhook_key === "global_teams_id")?.webhook_value || null;
+  return { cmsApi, cmsId, teamsUrl, globalTeamsUrl };
 }
 
 // --- API ---
@@ -903,6 +904,21 @@ export async function getConfShortName(year?: string): Promise<string> {
     }
     const latest = conf?.conferences?.find((c) => c.is_latest);
     if (latest?.conference_short_name) return decodeHtmlEntities(latest.conference_short_name);
+    if (conf?.shortname) return decodeHtmlEntities(conf.shortname);
+  } catch { /* fallback below */ }
+  return "Conference";
+}
+
+/**
+ * Get the latest edition's display short name (e.g. "Nursing-2027").
+ * Prefers `short_name_display`, falling back to `conference_short_name`.
+ */
+export async function getConfDisplayShortName(): Promise<string> {
+  try {
+    const conf = await getConferenceData();
+    const latest = conf?.conferences?.find((c) => c.is_latest);
+    const name = latest?.short_name_display || latest?.conference_short_name;
+    if (name) return decodeHtmlEntities(name);
     if (conf?.shortname) return decodeHtmlEntities(conf.shortname);
   } catch { /* fallback below */ }
   return "Conference";
