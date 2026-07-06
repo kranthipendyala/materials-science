@@ -133,9 +133,14 @@ const nextConfig: NextConfig = {
       {
         // Keep the raw *.vercel.app host out of Google's index (the canonical
         // URL is the magnusconferences.com/materials-science one). Only fires
-        // on the Vercel host, never on the public domain.
+        // on DIRECT hits to the Vercel host. The Cloudflare Worker proxies
+        // public traffic to this same vercel.app origin, so without the
+        // x-proxy-secret exemption the noindex would ALSO be stamped on the
+        // public canonical URL and passed back to Google (which is exactly what
+        // GSC reported). Same exemption the canonical redirect above uses.
         source: "/:path*", // matches the basePath root too; "/(.*)" misses the bare /materials-science homepage
         has: [{ type: "host", value: "materials-science.vercel.app" }],
+        missing: [{ type: "header", key: "x-proxy-secret" }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
