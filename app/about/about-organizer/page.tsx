@@ -6,6 +6,7 @@ import Sidebar from '@/components/Sidebar';
 import VideoCarousel from '@/components/VideoCarousel';
 import PhotoGallery from '@/components/PhotoGallery';
 import { buildPageMetadata } from '@/lib/seo';
+import { withBase } from '@/lib/basePath';
 import {
   getInformationPages,
   getUpcomingEditions,
@@ -169,7 +170,7 @@ export default async function AboutOrganizer() {
                       title: pe.conference_short_name,
                       location: pe.city_name,
                       image: cover ? toS3Url(cover) : PLACEHOLDER.gallery,
-                      href: pe.gallery_link || `/gallery/${pe.conf_year}`,
+                      href: pe.gallery_link || withBase(`/gallery/${pe.conf_year}`),
                       photoCount: pe.gallery?.length,
                     };
                   })

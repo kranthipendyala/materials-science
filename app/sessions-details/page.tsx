@@ -91,7 +91,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
       role: m.affiliation || '',
       country: m.country || '',
       photo: toSpeakerPhoto(m.photo),
-      href: `/speaker/${toSlug(m.name)}`,
+      href: withBase(`/speaker/${toSlug(m.name)}`),
     }));
 
   // Speakers — current year, home_display=1, ordered by home_priority
@@ -110,7 +110,7 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
       institution: s.affiliation || '',
       country: s.country || '',
       photo: toSpeakerPhoto(s.photo),
-      href: `/speaker/${toSlug(s.name)}`,
+      href: withBase(`/speaker/${toSlug(s.name)}`),
     }));
 
   // Program items — only for the current edition year. Hide the whole
@@ -136,14 +136,14 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
     .map(({ speaker: s, program: pe }) => {
       const titleSlug = pe.title ? toSlug(pe.title) : '';
       const titleHref = titleSlug && currentYear
-        ? `/program/scientific-program/${currentYear}/${titleSlug}`
+        ? withBase(`/program/scientific-program/${currentYear}/${titleSlug}`)
         : '';
       return {
         type: pe.presentation || 'Presentation',
         title: pe.title || '',
         name: s.name,
         designation: `${s.affiliation || ''}, ${s.country || ''}`.replace(/^, |, $/g, ''),
-        profileHref: `/speaker/${toSlug(s.name)}`,
+        profileHref: withBase(`/speaker/${toSlug(s.name)}`),
         titleHref,
       };
     });

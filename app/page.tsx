@@ -53,7 +53,7 @@ export default async function HomePage() {
     affiliation: s.affiliation,
     country: s.country,
     photo: toSpeakerPhoto(s.photo),
-    href: `/speaker/${toSlug(s.name)}`,
+    href: withBase(`/speaker/${toSlug(s.name)}`),
   }));
 
   // --- Committee (CURRENT edition only; home_display=1; hide section if none) ---
@@ -71,7 +71,7 @@ export default async function HomePage() {
     affiliation: m.affiliation,
     country: m.country,
     photo: toSpeakerPhoto(m.photo),
-    href: `/speaker/${toSlug(m.name)}`,
+    href: withBase(`/speaker/${toSlug(m.name)}`),
   }));
 
   // --- Sessions ---
@@ -326,11 +326,15 @@ export default async function HomePage() {
                   const raw = link.slink || link.page_url || '#';
                   const href = confData?.url_link ? toRelativePath(raw, confData.url_link) : raw;
                   const isExternal = /^https?:\/\//i.test(href);
+                  // Raw <a>: Next doesn't auto-prefix basePath. Internal
+                  // root-relative paths need withBase; leave external URLs and
+                  // "#" anchors untouched.
+                  const finalHref = !isExternal && href.startsWith('/') ? withBase(href) : href;
                   const openInNewTab = link.target === '_blank' || isExternal;
                   return (
                     <a
                       key={link.link_id}
-                      href={href}
+                      href={finalHref}
                       title={link.title}
                       className="btn btn-light btn-creative btn-icon-holder btn-shadow btn-light-hover"
                       {...(openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -561,7 +565,7 @@ export default async function HomePage() {
                             {(pe.gallery_link || (pe.gallery && pe.gallery.length > 0)) && (
                               <li>
                                 <a
-                                  href={pe.gallery_link || `/gallery/${pe.conf_year}`}
+                                  href={pe.gallery_link || withBase(`/gallery/${pe.conf_year}`)}
                                   className="bg1"
                                   {...(pe.gallery_link ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                                 >
@@ -702,7 +706,7 @@ export default async function HomePage() {
                       title: pe.conference_short_name,
                       location: Array.from(new Set([pe.city_name, pe.country_name].filter(Boolean))).join(', '),
                       image: toS3Url(cover.image),
-                      href: pe.gallery_link || `/gallery/${pe.conf_year}`,
+                      href: pe.gallery_link || withBase(`/gallery/${pe.conf_year}`),
                       photoCount: pe.gallery.length,
                     };
                   })
