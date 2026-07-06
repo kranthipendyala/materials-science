@@ -63,6 +63,8 @@ const nextConfig: NextConfig = {
     // page-level permanentRedirect()s, not here. 2027 = current upcoming edition.
     const legacy = [
       { source: "/index.php", destination: "/", permanent: true },
+      { source: "/home.php", destination: "/", permanent: true },
+      { source: "/home", destination: "/", permanent: true },
       { source: "/register.php", destination: "/register", permanent: true },
       { source: "/abstract-submission.php", destination: "/submit-abstract", permanent: true },
       { source: "/about.php", destination: "/about/about-organizer", permanent: true },
