@@ -30,7 +30,12 @@ function titleFromFilename(url: string): string {
 }
 
 function imageEntry(url: string, title?: string): string {
-  if (!url || url.startsWith("/images/")) return "";
+  // Image sitemap <loc>s must be absolute URLs. Skip anything relative —
+  // notably the /materials-science/images/placeholder-speaker.jpg fallback
+  // toSpeakerPhoto() returns for photo-less speakers (the basePath prefix
+  // made the old startsWith("/images/") guard miss it), plus any stray
+  // relative CMS path.
+  if (!url || !/^https?:\/\//i.test(url)) return "";
   const loc = esc(url);
   return title
     ? `      <image:image>\n        <image:loc>${loc}</image:loc>\n        <image:title>${esc(title)}</image:title>\n      </image:image>`
@@ -106,10 +111,8 @@ export async function GET() {
 
     const images: string[] = [];
     for (const sp of yearSpeakers) {
-      const photo = toSpeakerPhoto(sp.photo);
-      if (photo && !photo.startsWith("/images/")) {
-        images.push(imageEntry(photo, sp.name));
-      }
+      // imageEntry() drops the placeholder (relative URL) for photo-less speakers.
+      images.push(imageEntry(toSpeakerPhoto(sp.photo), sp.name));
     }
     blocks.push(urlBlock(`${SITE_URL}/speakers/${year}`, images, today));
   }
