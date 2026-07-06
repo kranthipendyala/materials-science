@@ -90,6 +90,12 @@ const nextConfig: NextConfig = {
       // Truncated session slug from GSC → the correct full session page (it
       // otherwise falls through to the generic sessions-landing redirect).
       { source: "/program/scientific-sessions/materials-for-agricultur", destination: "/program/scientific-sessions/materials-for-agriculture", permanent: true },
+      // Dead legacy sections with no direct equivalent → nearest live page.
+      // Both the bare slug and the /information/ variant are covered.
+      { source: "/general-information", destination: "/contact", permanent: true },
+      { source: "/information/general-information", destination: "/contact", permanent: true },
+      { source: "/sponsors-exhibitors", destination: "/register", permanent: true },
+      { source: "/information/sponsors-exhibitors", destination: "/register", permanent: true },
     ];
     return [
       {
