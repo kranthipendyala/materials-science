@@ -96,6 +96,18 @@ const nextConfig: NextConfig = {
       { source: "/information/general-information", destination: "/contact", permanent: true },
       { source: "/sponsors-exhibitors", destination: "/register", permanent: true },
       { source: "/information/sponsors-exhibitors", destination: "/register", permanent: true },
+
+      // Duplicated-basePath bug: /materials-science/materials-science/* →
+      // /materials-science/*. Sources are basePath-relative (Next strips the
+      // real /materials-science before matching), so the internal source
+      // "/materials-science/:path*" matches the real doubled path and the
+      // destination "/:path*" re-adds the single prefix. No live route lives
+      // under an internal /materials-science/* path, so this can't shadow one.
+      { source: "/materials-science/:path*", destination: "/:path*", permanent: true },
+      // One-off retired/renamed pages (basePath-relative exact sources).
+      { source: "/about", destination: "/about/about-organizer", permanent: true },
+      { source: "/information/welcome-message", destination: "/", permanent: true },
+      { source: "/100678366", destination: "/", permanent: true },
     ];
     return [
       {

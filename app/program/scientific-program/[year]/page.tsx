@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
-import { notFound } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -52,9 +52,12 @@ export default async function ScientificProgramYearPage({ params }: Props) {
     getConfShortName(year),
   ]);
 
-  // 404 only if the requested year isn't a known conference edition
+  // Unknown year/slug (e.g. legacy year-less program URLs) → 308 to the
+  // program landing instead of 404. Live editions (2023–2027) render as
+  // normal; a config-level :slug rule can't do this without also catching
+  // the valid /program/scientific-program/<year> pages.
   const validYears = new Set((confData?.conferences ?? []).map((c) => String(c.conf_year)));
-  if (!validYears.has(String(year))) notFound();
+  if (!validYears.has(String(year))) permanentRedirect('/program/scientific-program');
 
   const edition = confData?.conferences?.find((c) => c.conf_year === year);
   const startDate = parseDMY(edition?.start_dt);
