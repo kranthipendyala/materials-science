@@ -69,11 +69,15 @@ export class CmsError extends Error {
   }
 }
 
-async function cmsFetch<T>(endpoint: string): Promise<T> {
-  const token = await getToken();
-  const url = `${CMS_BASE}${endpoint}`;
+async function cmsFetch<T>(endpoint: string, opts?: { public?: boolean }): Promise<T> {
+  // Public reads hit the wrapper's token-free /api/public/* surface (no
+  // Authorization header) so Vercel's shared edge can cache them and bot/crawler
+  // traffic stops hitting Elasticsearch. Only speaker/session reads are mounted
+  // there; everything else stays on the authed path.
+  const isPublic = opts?.public === true;
+  const url = isPublic ? `${CMS_BASE}/public${endpoint}` : `${CMS_BASE}${endpoint}`;
   const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: isPublic ? {} : { Authorization: `Bearer ${await getToken()}` },
     // ISR-style caching: Vercel/Next caches the CMS response for
     // CMS_REVALIDATE seconds, then revalidates in background. Lets the page
     // shell be served from the edge with ~50ms TTFB instead of waiting on
@@ -873,7 +877,7 @@ export async function getFormIds(): Promise<{ pcId: number; conferenceId: number
 export async function getScientificSessions(opts?: { view?: "list" }): Promise<ScientificSessionsData | null> {
   try {
     const q = opts?.view === "list" ? "?view=list" : "";
-    return await cmsFetch<ScientificSessionsData>(`/scientific-sessions/${CMS_CONF}${q}`);
+    return await cmsFetch<ScientificSessionsData>(`/scientific-sessions/${CMS_CONF}${q}`, { public: true });
   } catch (err) {
     console.error("Failed to fetch scientific sessions:", err);
     return null;
@@ -883,7 +887,7 @@ export async function getScientificSessions(opts?: { view?: "list" }): Promise<S
 /** Fetch a single scientific session by its page_url slug (full description). */
 export async function getScientificSession(slug: string): Promise<ScientificSession | null> {
   try {
-    return await cmsFetch<ScientificSession>(`/scientific-sessions/${CMS_CONF}/by-slug/${encodeURIComponent(slug)}`);
+    return await cmsFetch<ScientificSession>(`/scientific-sessions/${CMS_CONF}/by-slug/${encodeURIComponent(slug)}`, { public: true });
   } catch (err) {
     // A 404 just means the slug doesn't exist (bots crawl dead/old URLs) — the
     // page renders notFound(). Only log genuine failures (5xx / network).
@@ -945,7 +949,7 @@ export async function getCurrentEditionYear(): Promise<string> {
 export async function getCmsSpeakers(opts?: { view?: "list" }): Promise<SpeakersData | null> {
   try {
     const q = opts?.view === "list" ? "?view=list" : "";
-    return await cmsFetch<SpeakersData>(`/speakers/${CMS_CONF}${q}`);
+    return await cmsFetch<SpeakersData>(`/speakers/${CMS_CONF}${q}`, { public: true });
   } catch (err) {
     console.error("Failed to fetch CMS speakers:", err);
     return null;
@@ -955,7 +959,7 @@ export async function getCmsSpeakers(opts?: { view?: "list" }): Promise<Speakers
 /** Fetch a single speaker by slugified name (full bio + program editions). */
 export async function getCmsSpeaker(slug: string): Promise<CmsSpeaker | null> {
   try {
-    return await cmsFetch<CmsSpeaker>(`/speakers/${CMS_CONF}/by-slug/${encodeURIComponent(slug)}`);
+    return await cmsFetch<CmsSpeaker>(`/speakers/${CMS_CONF}/by-slug/${encodeURIComponent(slug)}`, { public: true });
   } catch (err) {
     // A 404 just means the slug doesn't exist (bots crawl dead/old URLs) — the
     // page renders notFound(). Only log genuine failures (5xx / network).
@@ -974,6 +978,7 @@ export async function getProgramBySlug(
   try {
     return await cmsFetch<{ speaker: CmsSpeaker; program: ProgramEdition }>(
       `/speakers/${CMS_CONF}/program/${encodeURIComponent(year)}/${encodeURIComponent(slug)}`,
+      { public: true },
     );
   } catch (err) {
     // A 404 just means the slug doesn't exist (bots crawl dead/old URLs) — the
