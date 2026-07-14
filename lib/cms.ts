@@ -395,6 +395,15 @@ export interface SocialIcon {
   priority: number;
 }
 
+export interface LiveChat {
+  chat_id: number;
+  provider: string;
+  label: string;
+  /** Raw embed HTML (script tags) supplied by the chat provider. */
+  embed_code: string;
+  slink: string;
+}
+
 export interface ConferenceData {
   id: string;
   pc_id: number;
@@ -419,6 +428,7 @@ export interface ConferenceData {
     other: CommonLink[];
   };
   social_icons: SocialIcon[];
+  live_chat?: LiveChat;
   schedule: {
     day1: ScheduleItem[];
     day2: ScheduleItem[];

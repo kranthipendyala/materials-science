@@ -204,7 +204,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             bannerHtml={confData?.homepage_banner_short_description}
           />
           {children}
-          <Footer footerLogoUrl={footerLogoUrl} socialIcons={socialIcons} />
+          <Footer footerLogoUrl={footerLogoUrl} socialIcons={socialIcons} liveChatEmbed={confData?.live_chat?.embed_code} />
         </div>
         <ScriptLoader />
         <RouteChangeHandler />

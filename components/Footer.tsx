@@ -17,7 +17,7 @@ interface SocialIcon {
   priority: number;
 }
 
-export default async function Footer({ footerLogoUrl, socialIcons }: { footerLogoUrl?: string; socialIcons?: SocialIcon[] }) {
+export default async function Footer({ footerLogoUrl, socialIcons, liveChatEmbed }: { footerLogoUrl?: string; socialIcons?: SocialIcon[]; liveChatEmbed?: string }) {
   const fa5to4: Record<string, string> = { "fa-blog": "fa-rss" };
   const fa4 = (cls: string) =>
     (cls || "").replace(/\b(fab|fas|far)\b/g, "fa").replace(/fa-[\w-]+/g, (m) => fa5to4[m] || m);
@@ -58,7 +58,7 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
   const whatsappIcon = allIcons.find((s) => s.page_url === "whatsapp");
-  const livechatIcon = allIcons.find((s) => s.page_url === "livechat");
+  const liveChatCode = liveChatEmbed?.trim();
 
   const [menuData, infoPages, confData] = await Promise.all([
     getMenuData().catch(() => null),
@@ -209,7 +209,7 @@ export default async function Footer({ footerLogoUrl, socialIcons }: { footerLog
         </div>
       )}
 
-      {livechatIcon?.slink && <LiveChat hccid={livechatIcon.slink} />}
+      {liveChatCode && <LiveChat embedCode={liveChatCode} />}
     </>
   );
 }
