@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
-import { permanentRedirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -57,7 +57,9 @@ export default async function ScientificProgramYearPage({ params }: Props) {
   // normal; a config-level :slug rule can't do this without also catching
   // the valid /program/scientific-program/<year> pages.
   const validYears = new Set((confData?.conferences ?? []).map((c) => String(c.conf_year)));
-  if (!validYears.has(String(year))) permanentRedirect('/program/scientific-program');
+  // Guard on validYears.size so a CMS fetch that returns nothing doesn't redirect
+  // every (possibly valid) year. 307 (temporary) so a later-valid year isn't cached away.
+  if (validYears.size && !validYears.has(String(year))) redirect('/program/scientific-program');
 
   const edition = confData?.conferences?.find((c) => c.conf_year === year);
   const startDate = parseDMY(edition?.start_dt);

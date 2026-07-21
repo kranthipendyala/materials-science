@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { permanentRedirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import RightSidebar from '@/components/RightSidebar';
@@ -55,7 +55,7 @@ export default async function ProgramDetailPage({ params }: Props) {
     // recovers the old page's equity without shadowing any working detail page.
     const conf = await getConferenceData().catch(() => null);
     const validYear = (conf?.conferences ?? []).some((c) => String(c.conf_year) === String(year));
-    permanentRedirect(validYear ? `/program/scientific-program/${year}` : '/program/scientific-program');
+    redirect(validYear ? `/program/scientific-program/${year}` : '/program/scientific-program');
   }
 
   const { speaker, program } = result;

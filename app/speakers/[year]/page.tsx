@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
 import Link from 'next/link';
 import { getCmsSpeakers, getConfShortName, getConferenceData, getPageMeta, toSpeakerPhoto, toSlug, decodeHtmlEntities } from '@/lib/cms';
@@ -38,7 +38,10 @@ export default async function SpeakersYearPage({ params }: Props) {
   ]);
 
   const validYears = new Set((confData?.conferences ?? []).map((c) => String(c.conf_year)));
-  if (!validYears.has(String(year))) notFound();
+  // Unknown/malformed year → 307 to the speakers index instead of 404ing.
+  // Guard on validYears.size so a CMS fetch that returns nothing doesn't redirect
+  // every (possibly valid) year. Temporary so a later-valid year isn't cached away.
+  if (validYears.size && !validYears.has(String(year))) redirect('/speakers');
 
   const speakers = (speakersData?.speakers ?? [])
     .filter(

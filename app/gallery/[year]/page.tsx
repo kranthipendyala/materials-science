@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
-import { permanentRedirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
 import { buildMetadata } from '@/lib/seo';
 import { site } from '@/content/site';
@@ -50,7 +50,7 @@ export default async function GalleryYearPage({ params }: Props) {
 
   // Old/empty gallery slug (no live album). The route renders real albums for
   // years that have photos; this 308s only the dead ones to past events.
-  if (photos.length === 0) permanentRedirect('/about/past-events');
+  if (photos.length === 0) redirect('/about/past-events');
 
   return (
     <>
