@@ -130,12 +130,18 @@ export async function GET() {
 
   /* ── 6. Session / Keyword Pages ───────────────────────────────── */
   const sessionsSeen = new Set<string>();
-  const sessions = (sessionsData?.sessions ?? []).filter((s) => {
-    if (s.status !== 1 && s.keyword_page !== 1) return false;
-    if (sessionsSeen.has(s.page_url)) return false;
-    sessionsSeen.add(s.page_url);
-    return true;
-  });
+  // Index active sessions flagged as a real listing page or an SEO keyword
+  // landing page. A disabled (status!=1) session never belongs in the sitemap
+  // even if it still carries a keyword_page flag.
+  const sessions = (sessionsData?.sessions ?? [])
+    .slice()
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
+    .filter((s) => {
+      if (!(s.status === 1 && (s.sessions_page === 1 || s.keyword_page === 1))) return false;
+      if (sessionsSeen.has(s.page_url)) return false;
+      sessionsSeen.add(s.page_url);
+      return true;
+    });
   for (const s of sessions) {
     pushEntry(`${SITE_URL}/program/scientific-sessions/${s.page_url}`, "0.9");
   }

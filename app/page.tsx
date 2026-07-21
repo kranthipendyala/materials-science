@@ -76,7 +76,8 @@ export default async function HomePage() {
 
   // --- Sessions ---
   const cmsSessions = sessionsData?.sessions
-    ?.filter(s => s.status === 1 && s.home_display === 1)
+    // home list: flagged for home AND for the sessions listing (exclude keyword pages)
+    ?.filter(s => s.status === 1 && s.home_display === 1 && s.sessions_page === 1)
     .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0)) ?? [];
   const sessionsList = cmsSessions.length > 0 ? cmsSessions : dummySessions;
 

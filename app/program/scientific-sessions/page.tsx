@@ -20,7 +20,9 @@ export default async function ScientificSessionsPage() {
   const sessionsData = await getScientificSessions({ view: 'list' });
 
   const cmsSessions = sessionsData?.sessions
-    ?.filter((s) => s.status === 1)
+    // Listing shows only sessions_page sessions; keyword_page SEO landing pages
+    // have their own URL/detail page but must not appear on the listing.
+    ?.filter((s) => s.status === 1 && s.sessions_page === 1)
     .sort((a, b) => a.priority - b.priority) ?? [];
 
   const useCms = cmsSessions.length > 0;

@@ -38,10 +38,14 @@ export default async function SessionsDetailsPage({ params, searchParams }: Prop
   const currentYear = latest?.conf_year;
   const editionShortName = latest?.conference_short_name ?? '';
 
-  // Sessions list (sidebar) — slim (title + page_url)
+  // Sessions list (sidebar) — slim (title + page_url). cmsSessions stays wide
+  // (status===1) so the slug-lookup fallback and the unknown-slug guard below
+  // still resolve keyword-only detail pages; the Related list narrows to
+  // sessions_page only (keyword landing pages don't belong in the list).
   const cmsSessions = sessionsData?.sessions?.filter(s => s.status === 1) ?? [];
-  const sessionsList = cmsSessions.length > 0
-    ? cmsSessions.map(s => ({ title: s.title, href: s.page_url ? withBase(`/program/scientific-sessions/${s.page_url}`) : '#' }))
+  const relatedCms = cmsSessions.filter(s => s.sessions_page === 1);
+  const sessionsList = relatedCms.length > 0
+    ? relatedCms.map(s => ({ title: s.title, href: s.page_url ? withBase(`/program/scientific-sessions/${s.page_url}`) : '#' }))
     : dummySessions.map(s => ({ title: s.title, href: '#' }));
 
   // Current session — fetch the full description by-slug (slim list has it
