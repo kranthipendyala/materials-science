@@ -263,7 +263,7 @@ export default async function HomePage() {
     .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0)) ?? [];
 
   // --- Videos from past events ---
-  const videoItems = pastConfs?.flatMap(pe => pe.videos?.filter(v => v.home_display === 1) ?? []) ?? [];
+  const videoItems = pastConfs?.flatMap(pe => pe.videos?.filter(v => v.status === 1 && v.home_display === 1) ?? []) ?? [];
 
   return (
     <>

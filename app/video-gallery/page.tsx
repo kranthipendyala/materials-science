@@ -22,13 +22,14 @@ export default async function VideoGalleryPage() {
     .sort((a, b) => (b.conf_year ?? '').localeCompare(a.conf_year ?? ''));
 
   const videoGroups = activeEvents
-    .filter((e) => e.videos && e.videos.length > 0)
-    .map((e, i) => ({
+    .map((e) => ({ event: e, videos: (e.videos ?? []).filter((v) => v.status === 1) }))
+    .filter(({ videos }) => videos.length > 0)
+    .map(({ event: e, videos }, i) => ({
       id: String(e.conference_id),
       title: e.conference_short_name,
       subtitle: `${e.prefix_title ?? ''} ${e.main_title ?? ''}`.trim(),
       defaultView: (i === 0 ? 'scroll' : 'grid') as 'grid' | 'scroll',
-      videos: e.videos.map((v) => ({
+      videos: videos.map((v) => ({
         id: extractYouTubeId(v.video_id),
         title: v.title,
         date: e.start_dt,

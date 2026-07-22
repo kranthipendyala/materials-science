@@ -578,6 +578,7 @@ export interface PastEventVideo {
   id: number;
   title: string;
   video_id: string;
+  status: number;
   home_display: number;
 }
 

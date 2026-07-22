@@ -48,7 +48,7 @@ export default async function AboutOrganizer() {
     .sort((a, b) => Number(b.conf_year) - Number(a.conf_year));
 
   const videoItems = sortedPastEvents.flatMap(
-    (pe) => pe.videos?.filter((v) => v.home_display === 1) ?? []
+    (pe) => pe.videos?.filter((v) => v.status === 1 && v.home_display === 1) ?? []
   );
 
   const galleryEvents = sortedPastEvents.filter(

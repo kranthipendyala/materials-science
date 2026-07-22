@@ -35,7 +35,7 @@ export default async function TestimonialsReviewsPage() {
   // Videos (API only) aggregated from all past events
   const videos = (pastEvents ?? [])
     .filter((pe) => pe.status === 1)
-    .flatMap((pe) => (pe.videos ?? []).filter((v) => v.home_display === 1))
+    .flatMap((pe) => (pe.videos ?? []).filter((v) => v.status === 1 && v.home_display === 1))
     .map((v) => ({ id: extractYouTubeId(v.video_id), title: v.title }));
 
   return (

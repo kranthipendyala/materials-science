@@ -154,10 +154,12 @@ export default async function PastEvents2025Page({ params }: Props) {
     : fallbackPastGalleries.map((g) => ({ ...g, image: PLACEHOLDER.gallery }));
 
   // Videos — only show this edition's videos; hide the section if none exist
-  const reviewVideos = (event?.videos ?? []).map((v) => ({
-    id: extractYouTubeId(v.video_id),
-    title: v.title,
-  }));
+  const reviewVideos = (event?.videos ?? [])
+    .filter((v) => v.status === 1)
+    .map((v) => ({
+      id: extractYouTubeId(v.video_id),
+      title: v.title,
+    }));
 
   // Book & Program images/links
   const bookImg = event?.book_img ? toS3Url(event.book_img) : PLACEHOLDER.gallery;
