@@ -83,14 +83,24 @@ export default async function Footer({ footerLogoUrl, socialIcons, liveChatEmbed
                 <div className="clearfix widget-contact-us org-sec">
                   <h4 style={{ color: '#FFF', marginBottom: '5px' }}>Organizer</h4>
                   <div className="footer-organizer-sec">
-                    <p className="org-name" style={{ marginBottom: 8 }}>
-                      <a href="https://magnusconferences.com/" target="_blank" rel="noopener noreferrer"><strong>Magnus Group LLC</strong></a>
+                    <p className="org-name" style={{ marginBottom: 14 }}>
+                      <a
+                        href="https://www.magnusgroup.org/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Magnus Group LLC"
+                        style={{ display: 'inline-block', background: '#FFF', borderRadius: 6, padding: '8px 12px', lineHeight: 0 }}
+                      >
+                        <img
+                          src={withBase("/images/magnus-group-logo.png")}
+                          alt="Magnus Group LLC"
+                          width={170}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </a>
                     </p>
-                    <div className="org-add">
-                      150 South Wacker Drive #2400
-                      <br />
-                      Chicago, IL 60606, USA
-                    </div>
                     <div className="org-call">
                       <strong>Phone:</strong> +1 (702) 988-2320
                     </div>
