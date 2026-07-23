@@ -92,13 +92,19 @@ export default function VideoCarousel({ videos }: VideoCarouselProps) {
   if (!videos.length) return null;
 
   const scrollable = pageCount > 1;
+  // At desktop the three 360px cards fit the container uncropped, so nothing
+  // overflows and the arrows/dots would hide. We keep them on screen anyway
+  // whenever there is more than one video: the section is meant to read as a
+  // carousel even at the width where everything happens to fit. They are inert
+  // there (a click has nothing to scroll) and become live as soon as the row
+  // does overflow - a narrower viewport, or a fourth video.
+  const showChrome = videos.length > 1;
+  const dotCount = scrollable ? pageCount : Math.min(2, videos.length);
 
   return (
     <>
-      {/* --video lets the CSS size this track independently of the photo
-          carousel, which shares .gallery-container. */}
-      <div className="gallery-container gallery-container--video">
-        {scrollable && (
+      <div className="gallery-container">
+        {showChrome && (
           <button className="nav-arrow prev" onClick={() => scrollTo("prev")} aria-label="Previous">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="15 18 9 12 15 6" />
@@ -140,7 +146,7 @@ export default function VideoCarousel({ videos }: VideoCarouselProps) {
           ))}
         </div>
 
-        {scrollable && (
+        {showChrome && (
           <button className="nav-arrow next" onClick={() => scrollTo("next")} aria-label="Next">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="9 18 15 12 9 6" />
@@ -149,9 +155,9 @@ export default function VideoCarousel({ videos }: VideoCarouselProps) {
         )}
       </div>
 
-      {scrollable && (
+      {showChrome && (
         <div className="scroll-dots">
-          {Array.from({ length: pageCount }, (_, i) => (
+          {Array.from({ length: dotCount }, (_, i) => (
             <span
               key={i}
               className={`scroll-dot${i === activeIndex ? " active" : ""}`}
