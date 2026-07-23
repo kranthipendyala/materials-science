@@ -198,12 +198,15 @@
   flex: 0 0 300px;
   scroll-snap-align: start;
 }
-/* Desktop: 2.5 cards per view. A fixed 300px left ~200px of dead space at the
-   right of the 1140px container; sizing off the track fills the row and the
-   half-visible card signals that it scrolls. 20px matches .horizontal-scroll's gap. */
+/* Desktop cards are 360px wide; with 16/9 thumbnails that renders ~360x246
+   (203px thumbnail + title block). Three of them (3*360 + 2*20 = 1120) very
+   nearly fill the 1140px container, so the row reads as balanced without the
+   oversized 2.5-per-view cards. Note this leaves no overflow at three videos,
+   so the arrows/dots correctly hide themselves at >=1200px; the peek returns as
+   soon as a fourth video is added, and still applies at 992px. */
 @media (min-width: 769px) {
   .horizontal-scroll .video-card {
-    flex: 0 0 calc((100% - 2 * 20px) / 2.5);
+    flex: 0 0 360px;
   }
 }
 .nav-arrow {
