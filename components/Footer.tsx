@@ -65,7 +65,9 @@ export default async function Footer({ footerLogoUrl, socialIcons, liveChatEmbed
     getInformationPages().catch(() => null),
     getConferenceData().catch(() => null),
   ]);
-  const canonicalUrl = confData?.url_link || '/';
+  // url_link is an absolute CMS URL. The fallback is used in a raw <a>, which
+  // Next does not prefix, so it needs the basePath or it lands on the site root.
+  const canonicalUrl = confData?.url_link || withBase('/');
   const latestYear = confData?.conferences?.find(c => c.is_latest)?.conf_year;
   const footerItems = menuData?.footer_items
     ? rewriteNavItems(toNavItems(menuData.footer_items, menuData.base_link), latestYear)

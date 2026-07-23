@@ -122,7 +122,7 @@ function CaptureContent() {
       {status === "error" && (
         <div style={{ marginTop: 24 }}>
           <a
-            href="/register/payment"
+            href={withBase("/register/payment")}
             style={{
               display: "inline-block",
               padding: "10px 30px",
@@ -138,7 +138,7 @@ function CaptureContent() {
             Try Again
           </a>
           <a
-            href="/"
+            href={withBase("/")}
             style={{
               display: "inline-block",
               padding: "10px 30px",

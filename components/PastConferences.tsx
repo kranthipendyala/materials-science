@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toS3Url, toSlug } from "@/lib/cms";
+import { withBase } from "@/lib/basePath";
 
 interface PastEventPerson {
   id: number;
@@ -218,9 +219,11 @@ export default function PastConferences({ pastEvents }: { pastEvents?: PastEvent
               {active.program_pdf && (
                 <a href={toS3Url(active.program_pdf)} className="btn btn-outline-theme pc-action-btn" target="_blank" rel="noopener noreferrer">Program PDF</a>
               )}
+              {/* Raw <a>, so Next does not add the basePath the way it does for
+                  the <Link> below. gallery_link is an absolute external URL. */}
               {(active.gallery_link || (active.gallery && active.gallery.length > 0)) && (
                 <a
-                  href={active.gallery_link || `/gallery/${active.conf_year}`}
+                  href={active.gallery_link || withBase(`/gallery/${active.conf_year}`)}
                   className="btn btn-outline-theme pc-action-btn"
                   target={active.gallery_link ? "_blank" : undefined}
                   rel={active.gallery_link ? "noopener noreferrer" : undefined}

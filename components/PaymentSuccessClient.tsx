@@ -379,7 +379,7 @@ function SuccessContent() {
           Print Receipt
         </button>
         <a
-          href="/"
+          href={withBase("/")}
           style={{
             display: "inline-block",
             padding: "12px 32px",
