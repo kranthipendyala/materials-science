@@ -95,7 +95,9 @@ export default function VideoCarousel({ videos }: VideoCarouselProps) {
 
   return (
     <>
-      <div className="gallery-container">
+      {/* --video lets the CSS size this track independently of the photo
+          carousel, which shares .gallery-container. */}
+      <div className="gallery-container gallery-container--video">
         {scrollable && (
           <button className="nav-arrow prev" onClick={() => scrollTo("prev")} aria-label="Previous">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

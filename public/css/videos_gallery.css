@@ -199,14 +199,21 @@
   scroll-snap-align: start;
 }
 /* Desktop cards are 360px wide; with 16/9 thumbnails that renders ~360x246
-   (203px thumbnail + title block). Three of them (3*360 + 2*20 = 1120) very
-   nearly fill the 1140px container, so the row reads as balanced without the
-   oversized 2.5-per-view cards. Note this leaves no overflow at three videos,
-   so the arrows/dots correctly hide themselves at >=1200px; the peek returns as
-   soon as a fourth video is added, and still applies at 992px. */
+   (203px thumbnail + title block).
+   Three of them come to 1120px, which FITS inside the 1140px container - that
+   left nothing to scroll, so the arrows and dots hid themselves. Cap the track
+   at 2.5 cards (2.5*360 + 2*20 = 940) and centre it, so the row overflows
+   again: the third card peeks, and the arrows/dots are back and functional.
+   Smaller cards, a full-width row and a working scroller cannot all hold at
+   once with only three videos - this trades row width for the scroller. */
 @media (min-width: 769px) {
   .horizontal-scroll .video-card {
     flex: 0 0 360px;
+  }
+  .gallery-container--video {
+    max-width: 940px;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 .nav-arrow {
