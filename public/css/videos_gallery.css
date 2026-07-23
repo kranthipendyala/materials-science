@@ -198,6 +198,14 @@
   flex: 0 0 300px;
   scroll-snap-align: start;
 }
+/* Desktop: 2.5 cards per view. A fixed 300px left ~200px of dead space at the
+   right of the 1140px container; sizing off the track fills the row and the
+   half-visible card signals that it scrolls. 20px matches .horizontal-scroll's gap. */
+@media (min-width: 769px) {
+  .horizontal-scroll .video-card {
+    flex: 0 0 calc((100% - 2 * 20px) / 2.5);
+  }
+}
 .nav-arrow {
   position: absolute;
   top: 50%;

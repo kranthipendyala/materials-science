@@ -2474,6 +2474,9 @@ a.pci-hashtag:hover{background:#42328f;color:#fff;}
 .horizontal-scroll .video-card{flex:0 0 360px;scroll-snap-align:start;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);transition:transform .3s ease,box-shadow .3s ease;background:#fff;}
 .horizontal-scroll .video-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.12);}
 .video-card .video-container{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;}
+/* Wider cards (2.5 per view) made 16/9 thumbnails tall enough to dominate the
+   band — trim the height a little. object-fit:cover crops top/bottom slightly. */
+@media(min-width:769px){.video-card .video-container{aspect-ratio:2/1;}}
 .video-card .video-thumbnail-btn{display:block;width:100%;height:100%;border:none;padding:0;cursor:pointer;background:none;position:relative;}
 .video-card .video-thumbnail-btn img{width:100%;height:100%;object-fit:cover;display:block;}
 .video-card .play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);transition:background .2s;}
@@ -2493,16 +2496,27 @@ a.pci-hashtag:hover{background:#42328f;color:#fff;}
 .scroll-dot{width:10px;height:10px;border-radius:50%;cursor:pointer;background-color:transparent;box-shadow:inset 0 0 0 2px #cccccc;transition:background .3s ease;}
 .scroll-dot.active{background-color:#42328f;box-shadow:0 0 1px #42328f;}
 .scroll-dot:hover{background:#42328f;opacity:.7;}
+/* Both carousels sit on the purple .section-skewed band, where the #42328f
+   active dot is the exact same colour as the background and vanishes — the
+   current position reads as "no dot selected". Invert them on dark sections. */
+.section-skewed .scroll-dot{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);}
+.section-skewed .scroll-dot.active{background-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35);}
+.section-skewed .scroll-dot:hover{background:rgba(255,255,255,.7);opacity:1;}
 @media(max-width:768px){.horizontal-scroll .video-card{flex:0 0 260px;}.nav-arrow{display:none;}}
 
 /* ── Photo Gallery (Our Past Events) — diabetes-style album carousel, current theme ── */
-.gallery-scroll{display:flex;gap:1.5rem;overflow-x:auto;scroll-behavior:smooth;padding:.5rem 0 1rem 0;scrollbar-width:thin;scrollbar-color:#42328f #f1f1f1;}
-.gallery-scroll::-webkit-scrollbar{height:8px;}
-.gallery-scroll::-webkit-scrollbar-track{background:#f1f1f1;border-radius:4px;}
-.gallery-scroll::-webkit-scrollbar-thumb{background:#42328f;border-radius:4px;}
-.gallery-scroll::-webkit-scrollbar-thumb:hover{background:#2e2470;}
+/* Reads as a carousel, not a scrolling div: same treatment as .horizontal-scroll
+   on the video carousel — raw scrollbar hidden, cards snap, arrows + dots drive it. */
+.gallery-scroll{display:flex;gap:1.5rem;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:.5rem 0 1rem 0;scrollbar-width:none;}
+.gallery-scroll::-webkit-scrollbar{display:none;}
+.gallery-scroll .album-card{scroll-snap-align:start;}
 .album-card{display:block;position:relative;min-width:320px;width:320px;border-radius:.75rem;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.15);transition:all .3s ease;text-decoration:none;color:inherit;transform:scale(1);flex-shrink:0;}
 @media(min-width:768px){.album-card{min-width:380px;width:380px;}}
+/* Carousel only (not the .gallery/.gallery-grid pages): 2.5 albums per view on
+   desktop. A fixed 380px left the third card sliced off by 42px in the 1140px
+   container; sizing off the track instead means the row always fits and the
+   half-visible card signals that it scrolls. 1.5rem matches .gallery-scroll's gap. */
+@media(min-width:769px){.gallery-scroll .album-card{min-width:0;width:auto;flex:0 0 calc((100% - 2 * 1.5rem) / 2.5);}}
 .album-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.25);transform:scale(1.03) translateY(-3px);}
 .album-card:focus{outline:2px solid #42328f;outline-offset:2px;}
 .album-image-container{position:relative;aspect-ratio:16/9;width:100%;}
