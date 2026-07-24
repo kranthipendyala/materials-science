@@ -404,6 +404,30 @@ export interface LiveChat {
   slink: string;
 }
 
+/** One entry of the homepage `ads[]` feed (media partners, promo tiles, etc.). */
+export interface Ad {
+  ad_id: number;
+  cat_id: number;
+  cat_name: string;      // category label, e.g. "Media Partners"
+  title: string;
+  image: string;
+  link_url: string;
+  page_url: string;
+  priority: number;
+  home_display: number;
+  status: number;
+}
+
+/** One entry of the primary conference `pdfs[]` feed (sample files, brochures, etc.). */
+export interface Pdf {
+  pdf_id: number;
+  title: string;
+  pdf_file: string;      // absolute (S3) URL of the uploaded file
+  page_url: string;      // slug, e.g. "abstract-submission-sample"
+  standard: number;      // 1 = standard/canonical file for its slug
+  status: number;
+}
+
 export interface ConferenceData {
   id: string;
   pc_id: number;
@@ -428,6 +452,8 @@ export interface ConferenceData {
     other: CommonLink[];
   };
   social_icons: SocialIcon[];
+  ads?: Ad[];
+  pdfs?: Pdf[];
   live_chat?: LiveChat;
   schedule: {
     day1: ScheduleItem[];

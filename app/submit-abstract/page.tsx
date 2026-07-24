@@ -3,7 +3,7 @@ import PageJsonLd from '@/components/PageJsonLd';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
 import AbstractFormClient from '@/components/AbstractFormClient';
-import { getFormIds } from '@/lib/cms';
+import { getConferenceData } from '@/lib/cms';
 import { buildPageMetadata } from '@/lib/seo';
 import { withBase } from '@/lib/basePath';
 
@@ -17,7 +17,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SubmitAbstractPage() {
-  const { pcId, conferenceId } = await getFormIds();
+  const conf = await getConferenceData();
+  const pcId = conf?.pc_id ?? 0;
+  const conferenceId = conf?.conferences?.find(c => c.is_latest)?.conference_id ?? 0;
+
+  // Sample abstract file comes from the primary conference `pdfs[]` feed: the
+  // standard, active entry for slug "abstract-submission-sample". pdf_file is an
+  // absolute (S3) URL — do NOT wrap in withBase. Fall back to the bundled static
+  // file (which does need withBase) when no uploaded file exists.
+  const samplePdf = (conf?.pdfs ?? []).find(
+    (p) => p.page_url === "abstract-submission-sample" && p.standard === 1 && p.status === 1,
+  );
+  const sampleAbstractUrl = samplePdf?.pdf_file || withBase("/abstract-submission-sample.docx");
 
   return (
     <>
@@ -45,7 +56,7 @@ export default async function SubmitAbstractPage() {
                     <div className="col-md-7"> </div>
                     <div className="col-md-5">
                       <div className="download-btn">
-                        <a href={withBase("/abstract-submission-sample.docx")} download><i className="fa fa-cloud-download" aria-hidden="true"></i>Download Sample Abstract File</a>
+                        <a href={sampleAbstractUrl} download><i className="fa fa-cloud-download" aria-hidden="true"></i>Download Sample Abstract File</a>
                       </div>
                     </div>
                   </div>

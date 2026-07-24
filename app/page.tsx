@@ -265,6 +265,11 @@ export default async function HomePage() {
   // --- Videos from past events ---
   const videoItems = pastConfs?.flatMap(pe => pe.videos?.filter(v => v.status === 1 && v.home_display === 1) ?? []) ?? [];
 
+  // --- Media Partners (from primary conference `ads[]` feed; renders only when populated) ---
+  const mediaPartners = (confData?.ads ?? [])
+    .filter(a => a.cat_name === "Media Partners" && a.status === 1)
+    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+
   return (
     <>
       {/* LCP preload: emit a high-priority preload link for the first banner so
@@ -542,6 +547,32 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Media Partners — driven by the primary conference `ads[]` feed
+          (cat_name "Media Partners", status 1). Renders only when populated.
+          image/link_url are absolute (S3/external) URLs — do NOT wrap in withBase. */}
+      {mediaPartners.length > 0 && (
+        <section className="p-t-0 p-b-20 background-white">
+          <div className="container p-t-0 p-b-20">
+            <div className="heading whiteBg_heading m-b-20">
+              <h2>Media Partners</h2>
+            </div>
+            {/* Center the row and size each card by count so 1–2 partners
+                don't sit hard-left; 3+ fall back to the 3-up grid. */}
+            <div className="row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+              {mediaPartners.map((partner) => (
+                <div key={partner.ad_id} className={mediaPartners.length <= 2 ? "col-md-4 col-sm-6 col-xs-8" : "col-md-4 col-xs-6 col-sm-4"}>
+                  <div className="sponsors_box">
+                    <a href={partner.link_url} title={partner.title} target="_blank" rel="noopener noreferrer">
+                      <img src={partner.image} alt={partner.title} className="img-responsive" loading="lazy" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Past Conferences */}
       <section className="p-t-20 p-b-20 background-grey">
