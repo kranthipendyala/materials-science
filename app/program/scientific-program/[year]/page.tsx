@@ -99,12 +99,27 @@ export default async function ScientificProgramYearPage({ params }: Props) {
     if (!dayMap.has(day)) dayMap.set(day, []);
     dayMap.get(day)!.push(sp);
   }
-  const days = Array.from(dayMap.entries()).sort(([a], [b]) => a - b);
+  // One tab per conference day. The day count comes from the edition's own
+  // start/end dates rather than from the days that happen to have records: the
+  // CMS fills the program in a day at a time, so a day with nothing in it yet
+  // still has to show up as a tab (with a coming-soon notice). Falls back to
+  // the days actually present when the edition can't be resolved.
+  const endDate = parseDMY(edition?.end_dt);
+  const spanDays =
+    startDate && endDate && !isNaN(startDate.getTime()) && !isNaN(endDate.getTime())
+      ? Math.round((endDate.getTime() - startDate.getTime()) / 86400000) + 1
+      : 0;
+  const maxEventDay = programSpeakers.reduce((m, sp) => Math.max(m, sp.program.event_day || 1), 0);
+  const dayCount = edition && programSpeakers.length ? Math.max(1, spanDays > 0 ? spanDays : 3, maxEventDay) : 0;
+  const days: [number, typeof programSpeakers][] =
+    dayCount > 0
+      ? Array.from({ length: dayCount }, (_, i) => [i + 1, dayMap.get(i + 1) ?? []])
+      : Array.from(dayMap.entries()).sort(([a], [b]) => a - b);
 
   const tabs = days.map(([dayNum, speakers]) => ({
     dayNum,
     dateLabel: getDayDate(dayNum),
-    content: (
+    content: speakers.length ? (
       <div className="comments">
         {speakers.map(({ speaker: s, program: pe }) => {
           const speakerSlug = toSlug(s.name);
@@ -167,6 +182,10 @@ export default async function ScientificProgramYearPage({ params }: Props) {
             </div>
           );
         })}
+      </div>
+    ) : (
+      <div className="comments">
+        <p style={{ padding: 20 }}>Scientific program for this day is coming soon.</p>
       </div>
     ),
   }));
