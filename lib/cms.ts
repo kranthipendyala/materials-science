@@ -1018,12 +1018,15 @@ export async function getProgramBySlug(
       { public: true },
     );
   } catch (err) {
-    // A 404 just means the slug doesn't exist (bots crawl dead/old URLs) — the
-    // page renders notFound(). Only log genuine failures (5xx / network).
-    if (!(err instanceof CmsError && err.status === 404)) {
-      console.error(`Failed to fetch program "${year}/${slug}":`, err);
-    }
-    return null;
+    // A 404 means the slug definitively doesn't exist (bots crawl dead/old URLs)
+    // — `null` tells the caller it may permanently redirect the dead slug.
+    if (err instanceof CmsError && err.status === 404) return null;
+    // A 5xx / network failure is NOT proof the slug is dead. Returning null here
+    // would let a CMS blip 308 every live abstract page to its year listing —
+    // and a permanent redirect is cached by Google and browsers. Fail loudly
+    // instead so the route 500s and recovers when the CMS does.
+    console.error(`Failed to fetch program "${year}/${slug}":`, err);
+    throw err;
   }
 }
 

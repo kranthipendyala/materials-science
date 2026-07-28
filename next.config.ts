@@ -108,6 +108,35 @@ const nextConfig: NextConfig = {
       { source: "/about", destination: "/about/about-organizer", permanent: true },
       { source: "/information/welcome-message", destination: "/", permanent: true },
       { source: "/100678366", destination: "/", permanent: true },
+
+      // GSC "Not found (404)" — section roots with no page of their own. Both are
+      // single-segment paths, so without these they fall through to the /[year]
+      // route and 404 via past-events' notFound() guard.
+      { source: "/information", destination: "/information/faq", permanent: true },
+      { source: "/signupforupdates", destination: "/information/faq", permanent: true },
+
+      // GSC 404: the tentative programme PDF was never migrated to S3 (no
+      // equivalent object exists), so send it to the live programme page rather
+      // than to a file. Kept here instead of data/s3_url_map.json because that
+      // map is for S3 destinations only.
+      { source: "/uploads/pdfs/tentative-program.pdf", destination: "/program/scientific-program", permanent: true },
+
+      // ── Retired gallery album scheme ──
+      // Old URLs were /gallery/<event-slug>/<photo-id> (two segments); the site
+      // now uses /gallery/<year>. The slug embeds the edition year, so pull it out
+      // and land on that year's album where one exists. Two segments under
+      // /gallery shadows nothing live: /gallery is a page and /gallery/[year] is
+      // a single segment, so these can never intercept a working route.
+      // [^/]* (not .*) keeps each pattern inside one path segment.
+      { source: "/gallery/:slug([^/]*-2024-[^/]*)/:id", destination: "/gallery/2024", permanent: true },
+      { source: "/gallery/:slug([^/]*-2025-[^/]*)/:id", destination: "/gallery/2025", permanent: true },
+      { source: "/gallery/:slug([^/]*-2026-[^/]*)/:id", destination: "/gallery/2026", permanent: true },
+      // Everything else — merged-brand slugs (pharmaceutics-conference-2018-*,
+      // world-nanotechnology-conference-dubai-uae) and any year with no album →
+      // the gallery index, which lists the years that do have one. MUST stay last:
+      // path-to-regexp takes the first match, so the year rules above would never
+      // fire if this came first.
+      { source: "/gallery/:slug/:id", destination: "/gallery", permanent: true },
     ];
     return [
       {

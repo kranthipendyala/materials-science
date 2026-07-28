@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
-import { redirect } from 'next/navigation';
+import { permanentRedirect, redirect } from 'next/navigation';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import Sidebar from '@/components/Sidebar';
@@ -58,8 +58,16 @@ export default async function ScientificProgramYearPage({ params }: Props) {
   // the valid /program/scientific-program/<year> pages.
   const validYears = new Set((confData?.conferences ?? []).map((c) => String(c.conf_year)));
   // Guard on validYears.size so a CMS fetch that returns nothing doesn't redirect
-  // every (possibly valid) year. 307 (temporary) so a later-valid year isn't cached away.
-  if (validYears.size && !validYears.has(String(year))) redirect('/program/scientific-program');
+  // every (possibly valid) year.
+  //
+  // A 4-digit year stays TEMPORARY (307) on purpose: 2028 isn't an edition today
+  // but will be, and a 308 would be cached by Google and browsers past that point.
+  // A non-4-digit segment — the legacy year-less /program/scientific-program/<talk>
+  // URLs Search Console reported — can never become a valid year, so it gets a 308.
+  if (validYears.size && !validYears.has(String(year))) {
+    if (!/^\d{4}$/.test(year)) permanentRedirect('/program/scientific-program');
+    redirect('/program/scientific-program');
+  }
 
   const edition = confData?.conferences?.find((c) => c.conf_year === year);
   const startDate = parseDMY(edition?.start_dt);
