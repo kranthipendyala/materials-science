@@ -39,10 +39,20 @@ export default async function SpeakersProfilePage({ params, searchParams }: Prop
   let cmsSpeaker: CmsSpeaker | undefined;
   if (slug) {
     cmsSpeaker = (await getCmsSpeaker(slug)) ?? undefined;
-    // Dead /speaker/{slug} (speaker pruned from the CMS). The old URL carries no
-    // year, so without the per-speaker map we 308 to the live /speakers index
-    // grid. Live speakers still render — they never reach this branch.
+    // Dead /speaker/{slug}: either the speaker is gone from the CMS (by-slug
+    // 404s), or they're inactive. by-slug returns 200 regardless of status, so
+    // the status check has to happen here — same role+status pair the listing
+    // pages and both sitemaps use (is_speaker && an edition with status 1), and
+    // the committee/program equivalents, since this route also serves people
+    // linked from /scientific-committee and /program/scientific-program.
+    // The old URL carries no year, so without a per-speaker map we 308 to the
+    // live /speakers index grid. Active people never reach these branches.
     if (!cmsSpeaker) permanentRedirect('/speakers');
+    const isActive =
+      (cmsSpeaker.is_speaker && (cmsSpeaker.speaker_editions ?? []).some((e) => e.status === 1)) ||
+      (cmsSpeaker.is_committee && (cmsSpeaker.committee_editions ?? []).some((e) => e.status === 1)) ||
+      (cmsSpeaker.is_program && (cmsSpeaker.program_editions ?? []).some((e) => e.status === 1));
+    if (!isActive) permanentRedirect('/speakers');
   } else {
     const speakersData = await getCmsSpeakers();
     const allSpeakers = speakersData?.speakers ?? [];
