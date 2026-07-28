@@ -233,18 +233,27 @@ export async function webhookGenericForm(
 ) {
   const config = await getConfig();
 
-  // `website_form` is the only thing the CMS categorises on. getintouch used to
-  // ride on `contact_query`, which filed the homepage "Get in Touch Make
-  // Inquiry" box under Contact Form alongside the real contact/enquiry forms.
+  // `website_form` is a FIXED protocol enum — the CMS webhook accepts only
+  // these four values. Verified against the legacy PHP reference
+  // implementation (nursingresearch application/models/DBF.php, every line
+  // marked "keep this unchanged"), which posts to api.magnusgroup.biz.
+  //
+  // There is deliberately NO get-in-touch value: the legacy site had no
+  // separate Get In Touch webhook, so that form has always ridden on
+  // `contact_query`. Sending anything outside this set makes the receiver
+  // fall through to the contact bucket anyway, so an invented value buys
+  // nothing and only hides the fact that the category does not exist yet.
+  // Separating it requires adding a bucket on the receiver first.
   const websiteFormMap: Record<string, string> = {
     brochure: "brochure_download",
     contact: "contact_query",
-    getintouch: "getintouch",
+    getintouch: "contact_query",
     sponsor: "sponsors_exhibitor",
   };
 
-  // Belt-and-braces: if the CMS does not recognise the getintouch value and
-  // buckets it as contact anyway, this marker still identifies the origin.
+  // `additional_info` is a free-form JSON blob the protocol already carries
+  // through untouched, so it is the one place a Get In Touch submission can be
+  // told apart from a real contact enquiry without a receiver change.
   const additionalInfo: Record<string, string> =
     formType === "getintouch" ? { source_form: "Get In Touch" } : {};
 
