@@ -100,7 +100,7 @@ export default function RegisterFormClient({
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const captchaRef = useRef<ImageCaptchaHandle>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const { trackField, cleanup } = useTryingForm({ formType: "register", pcId, conferenceId });
+  const { track, clearDraft } = useTryingForm({ formType: "register" });
   const statusRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -275,7 +275,7 @@ export default function RegisterFormClient({
       const data = await res.json();
 
       if (res.ok && data.success) {
-        cleanup();
+        clearDraft();
         if (data.data?.payment_url) {
           window.location.href = data.data.payment_url;
           return;
@@ -314,7 +314,7 @@ export default function RegisterFormClient({
   }
 
   return (
-    <form ref={formRef} className="widget-subscribe-form" method="post" action="/register" onSubmit={handleSubmit} autoComplete="off">
+    <form ref={formRef} className="magnus-form" method="post" action="/register" onSubmit={handleSubmit} autoComplete="off">
 
       <div className="p-0">
         <div className="row center">
@@ -352,7 +352,7 @@ export default function RegisterFormClient({
                   <div className="col-md-6 col-sm-6 col-xs-12">
                     <div className="form-group">
                       <label className="upper" htmlFor="reg-name"> Name<span className="star">*</span>: </label>
-                      <input type="text" className="form-control required" name="name" placeholder="Enter name" id="reg-name" required value={formName} onChange={(e) => setFormName(e.target.value)} onBlur={(e) => trackField("name", e.target.value)} />
+                      <input type="text" className="form-control required" name="name" placeholder="Enter name" id="reg-name" required value={formName} onChange={(e) => setFormName(e.target.value)} onBlur={(e) => track("name", e.target.value)} />
                     </div>
                   </div>
                 </div>
@@ -361,7 +361,7 @@ export default function RegisterFormClient({
                   <div className="col-md-6 col-sm-6 col-xs-12">
                     <div className="form-group">
                       <label className="upper" htmlFor="reg-email"> Email<span className="star">*</span>: </label>
-                      <input type="email" className="form-control required" name="email" placeholder="Enter Email" id="reg-email" required value={formEmail} onChange={(e) => setFormEmail(e.target.value)} onBlur={(e) => trackField("email", e.target.value)} />
+                      <input type="email" className="form-control required" name="email" placeholder="Enter Email" id="reg-email" required value={formEmail} onChange={(e) => setFormEmail(e.target.value)} onBlur={(e) => track("email", e.target.value)} />
                       {matchedDiscount && (
                         <small style={{ color: "#2d6a3f", fontWeight: 600, display: "block", marginTop: 4 }}>
                           {matchedDiscount.customAmount > 0

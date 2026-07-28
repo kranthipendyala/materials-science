@@ -15,7 +15,7 @@ export default function ContactFormClient({ pcId, conferenceId }: ContactFormCli
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const captchaRef = useRef<ImageCaptchaHandle>(null);
-  const { trackField, cleanup } = useTryingForm({ formType: "contact", pcId, conferenceId });
+  const { track, clearDraft } = useTryingForm({ formType: "contact" });
   const statusRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function ContactFormClient({ pcId, conferenceId }: ContactFormCli
       const data = await res.json();
 
       if (res.ok && data.success) {
-        cleanup();
+        clearDraft();
         setStatus({ type: "success", message: "Thank you for contacting us. We will write back to you within 24-48 hours." });
         form.reset();
         captchaRef.current?.refresh();
@@ -73,18 +73,18 @@ export default function ContactFormClient({ pcId, conferenceId }: ContactFormCli
 
   return (
     <>
-      <form className="widget-contact-form" onSubmit={handleSubmit} autoComplete="off">
+      <form className="magnus-form" onSubmit={handleSubmit} autoComplete="off">
         <div className="row">
           <div className="col-md-6">
             <div className="form-group">
               <label className="upper" htmlFor="c-name">Name<span className="star">*</span>:</label>
-              <input type="text" className="form-control" name="name" placeholder="Enter Name" id="c-name" required onBlur={(e) => trackField("name", e.target.value)} />
+              <input type="text" className="form-control" name="name" placeholder="Enter Name" id="c-name" required onBlur={(e) => track("name", e.target.value)} />
             </div>
           </div>
           <div className="col-md-6">
             <div className="form-group">
               <label className="upper" htmlFor="c-email">Email<span className="star">*</span>:</label>
-              <input type="email" className="form-control" name="email" placeholder="Enter Email" id="c-email" required onBlur={(e) => trackField("email", e.target.value)} />
+              <input type="email" className="form-control" name="email" placeholder="Enter Email" id="c-email" required onBlur={(e) => track("email", e.target.value)} />
             </div>
           </div>
         </div>

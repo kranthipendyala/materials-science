@@ -64,17 +64,16 @@ async function postWebhook(url: string, payload: Record<string, string | number>
 // ── Teams Adaptive Card Notification ──
 const EXCLUDED_KEYS = ["captchcode", "edition_id", "created_dt", "type", "oldrecords", "file", "pdf_file", "pdf_mimetype", "pc_id", "conference_id"];
 
-export async function sendTeamsNotification(
+/**
+ * Build the Adaptive Card and post it to the given webhook URLs. Callers pick
+ * the channels — see the two exported wrappers below.
+ */
+async function postTeamsCard(
+  targets: string[],
   formName: string,
   fields: Record<string, string | number>,
   attachment?: string,
 ) {
-  const config = await getConfig();
-  // Post to both the conference-specific channel (teams_id) and the shared
-  // cross-conference channel (global_teams_id). Either may be unset.
-  const targets = [config.teamsUrl, config.globalTeamsUrl].filter(
-    (url): url is string => Boolean(url),
-  );
   if (targets.length === 0) return;
 
   // Header identifies the conference by its display short name (e.g.
@@ -167,6 +166,38 @@ export async function sendTeamsNotification(
   );
 }
 
+/**
+ * Normal form notification: the conference channel (teams_id) AND the shared
+ * cross-conference channel (global_teams_id). Either may be unset.
+ */
+export async function sendTeamsNotification(
+  formName: string,
+  fields: Record<string, string | number>,
+  attachment?: string,
+) {
+  const config = await getConfig();
+  const targets = [config.teamsUrl, config.globalTeamsUrl].filter(
+    (url): url is string => Boolean(url),
+  );
+  await postTeamsCard(targets, formName, fields, attachment);
+}
+
+/**
+ * Fallback alert: the shared cross-conference channel ONLY. Raised when a
+ * submission had to fall off apicdbms to the CMS or the dead-letter store —
+ * i.e. when the primary Form API is down. Deliberately not sent to the
+ * conference channel, which should carry submissions rather than plumbing.
+ */
+export async function sendGlobalTeamsNotification(
+  formName: string,
+  fields: Record<string, string | number>,
+  attachment?: string,
+) {
+  const config = await getConfig();
+  if (!config.globalTeamsUrl) return;
+  await postTeamsCard([config.globalTeamsUrl], formName, fields, attachment);
+}
+
 // ── Abstract ──
 export async function webhookAbstract(fields: Record<string, string>) {
   const config = await getConfig();
@@ -197,16 +228,25 @@ const FORM_LABELS: Record<string, string> = {
 };
 
 export async function webhookGenericForm(
-  formType: "brochure" | "contact" | "sponsor",
+  formType: "brochure" | "contact" | "getintouch" | "sponsor",
   fields: Record<string, string>,
 ) {
   const config = await getConfig();
 
+  // `website_form` is the only thing the CMS categorises on. getintouch used to
+  // ride on `contact_query`, which filed the homepage "Get in Touch Make
+  // Inquiry" box under Contact Form alongside the real contact/enquiry forms.
   const websiteFormMap: Record<string, string> = {
     brochure: "brochure_download",
     contact: "contact_query",
+    getintouch: "getintouch",
     sponsor: "sponsors_exhibitor",
   };
+
+  // Belt-and-braces: if the CMS does not recognise the getintouch value and
+  // buckets it as contact anyway, this marker still identifies the origin.
+  const additionalInfo: Record<string, string> =
+    formType === "getintouch" ? { source_form: "Get In Touch" } : {};
 
   const post: Record<string, string> = {
     cid: b64(config.cmsId),
@@ -217,7 +257,7 @@ export async function webhookGenericForm(
     message: b64(fields.message || ""),
     country: b64(fields.country || ""),
     phone: b64(fields.phone || ""),
-    additional_info: b64(JSON.stringify({})),
+    additional_info: b64(JSON.stringify(additionalInfo)),
   };
 
   if (formType === "sponsor") {
@@ -389,7 +429,7 @@ export const TEAMS_LABELS: Record<string, string> = {
   brochure: "Brochure has been downloaded",
   contact: "Contact Form Enquiry",
   enquiry: "Contact Form Enquiry",
-  getintouch: "Contact Form Enquiry",
+  getintouch: "Get In Touch Enquiry",
   sponsor: "Sponsorship Prospectus Downloaded",
   abstract: "Abstract Submission",
   register: "New Registration",

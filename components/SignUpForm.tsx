@@ -66,7 +66,7 @@ export default function SignUpForm({ pcId, conferenceId }: SignUpFormProps) {
   }
 
   return (
-    <form className="widget-subscribe-form" onSubmit={handleSubmit} autoComplete="off">
+    <form className="magnus-form" onSubmit={handleSubmit} autoComplete="off">
       <div className="row">
         <div className="form-group col-sm-12 m-b-0">
           <label htmlFor="signup-email">Email</label>

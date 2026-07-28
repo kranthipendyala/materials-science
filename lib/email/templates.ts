@@ -156,9 +156,14 @@ export function abstractTemplate(data: {
   name: string; title?: string; email: string; alt_email?: string;
   organization?: string; phone: string; whatsapp?: string;
   city?: string; country: string; interested_in?: string;
-  abstract_title?: string; message?: string;
+  abstract_title?: string; message?: string; abstract_file?: string;
 }, teamName: string): { subject: string; html: string } {
   const subject = `Abstract Received from ${data.name}`;
+  // Built directly rather than via row(): row() escapes its value, which would
+  // render the anchor as literal text instead of a clickable download link.
+  const fileRow = data.abstract_file
+    ? `<tr><td style="padding:8px 12px;border:1px solid #ddd;font-weight:500;">Abstract File</td><td style="padding:8px 12px;border:1px solid #ddd;"><a href="${escapeHtml(data.abstract_file)}" target="_blank" rel="noopener">Download Abstract</a></td></tr>`
+    : "";
   const rows = [
     row("Name", [data.title, data.name].filter(Boolean).join(" ")),
     row("Email", data.email),
@@ -171,6 +176,7 @@ export function abstractTemplate(data: {
     data.interested_in ? row("Interested In", data.interested_in) : "",
     data.abstract_title ? row("Abstract Title", data.abstract_title) : "",
     data.message ? row("Message", data.message) : "",
+    fileRow,
   ].filter(Boolean).join("\n");
 
   const html = wrap(subject, `

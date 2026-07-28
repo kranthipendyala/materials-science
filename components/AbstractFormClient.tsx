@@ -15,7 +15,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const captchaRef = useRef<ImageCaptchaHandle>(null);
-  const { trackField, cleanup } = useTryingForm({ formType: "abstract", pcId, conferenceId });
+  const { track, clearDraft } = useTryingForm({ formType: "abstract" });
   const statusRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
       const data = await res.json();
 
       if (res.ok && data.success) {
-        cleanup();
+        clearDraft();
         setStatus({ type: "success", message: "Your abstract has been submitted successfully. We will review and get back to you shortly." });
         form.reset();
         captchaRef.current?.refresh();
@@ -63,7 +63,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
 
   return (
     <>
-      <form className="widget-subscribe-form" encType="multipart/form-data" onSubmit={handleSubmit} autoComplete="off">
+      <form className="magnus-form" encType="multipart/form-data" onSubmit={handleSubmit} autoComplete="off">
         <div className="row">
           <div className="col-md-6 col-sm-6 col-xs-12">
             <div className="form-group">
@@ -80,7 +80,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
           <div className="col-md-6 col-sm-6 col-xs-12">
             <div className="form-group">
               <label className="upper" htmlFor="ab-name">Name<span className="star">*</span>:</label>
-              <input type="text" className="form-control" name="name" placeholder="Enter name" id="ab-name" required onBlur={(e) => trackField("name", e.target.value)} />
+              <input type="text" className="form-control" name="name" placeholder="Enter name" id="ab-name" required onBlur={(e) => track("name", e.target.value)} />
             </div>
           </div>
         </div>
@@ -89,7 +89,7 @@ export default function AbstractFormClient({ pcId, conferenceId }: AbstractFormC
           <div className="col-md-6 col-sm-6 col-xs-12">
             <div className="form-group">
               <label className="upper" htmlFor="ab-email">Email<span className="star">*</span>:</label>
-              <input type="email" className="form-control" name="email" placeholder="Enter Email" id="ab-email" required onBlur={(e) => trackField("email", e.target.value)} />
+              <input type="email" className="form-control" name="email" placeholder="Enter Email" id="ab-email" required onBlur={(e) => track("email", e.target.value)} />
             </div>
           </div>
           <div className="col-md-6 col-sm-6 col-xs-12">
