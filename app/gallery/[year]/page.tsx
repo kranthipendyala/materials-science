@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
-import { redirect } from 'next/navigation';
+import { permanentRedirect, redirect } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
 import { buildMetadata } from '@/lib/seo';
 import { site } from '@/content/site';
@@ -48,9 +48,21 @@ export default async function GalleryYearPage({ params }: Props) {
       image: toS3Url(g.image),
     }));
 
-  // Old/empty gallery slug (no live album). The route renders real albums for
-  // years that have photos; this 308s only the dead ones to past events.
-  if (photos.length === 0) redirect('/about/past-events');
+  // No live album at this slug. The route renders real albums for years that
+  // have photos; only the empty ones land here. Destination is /gallery (which
+  // lists every year that HAS an album) rather than /about/past-events — a
+  // gallery URL should resolve to the gallery.
+  //
+  // Status depends on whether the slug can ever become valid:
+  //   - non-4-digit (retired legacy album slugs like
+  //     "world-nanotechnology-conference-dubai-uae") can never become a year →
+  //     308, so Google consolidates and stops recrawling them.
+  //   - a real 4-digit year whose photos simply aren't uploaded yet → 307. A 308
+  //     here would be cached by Google and browsers and would outlive the upload.
+  if (photos.length === 0) {
+    if (!/^\d{4}$/.test(year)) permanentRedirect('/gallery');
+    redirect('/gallery');
+  }
 
   return (
     <>

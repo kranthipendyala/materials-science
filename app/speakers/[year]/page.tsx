@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import PageJsonLd from '@/components/PageJsonLd';
-import { redirect } from 'next/navigation';
+import { permanentRedirect, redirect } from 'next/navigation';
 import PageBanner from '@/components/PageBanner';
 import Link from 'next/link';
 import { getCmsSpeakers, getConfShortName, getConferenceData, getPageMeta, toSpeakerPhoto, toSlug, decodeHtmlEntities } from '@/lib/cms';
@@ -38,10 +38,18 @@ export default async function SpeakersYearPage({ params }: Props) {
   ]);
 
   const validYears = new Set((confData?.conferences ?? []).map((c) => String(c.conf_year)));
-  // Unknown/malformed year → 307 to the speakers index instead of 404ing.
+  // Unknown/malformed year → redirect to the speakers index instead of 404ing.
   // Guard on validYears.size so a CMS fetch that returns nothing doesn't redirect
-  // every (possibly valid) year. Temporary so a later-valid year isn't cached away.
-  if (validYears.size && !validYears.has(String(year))) redirect('/speakers');
+  // every (possibly valid) year.
+  //
+  // A 4-digit year stays TEMPORARY (307) on purpose: 2028 isn't an edition today
+  // but will be, and a 308 would be cached by Google and browsers past that point.
+  // A non-4-digit segment (legacy year-less URLs, stray slugs) can never become a
+  // valid year, so it gets a 308 and Google can consolidate it.
+  if (validYears.size && !validYears.has(String(year))) {
+    if (!/^\d{4}$/.test(year)) permanentRedirect('/speakers');
+    redirect('/speakers');
+  }
 
   const speakers = (speakersData?.speakers ?? [])
     .filter(

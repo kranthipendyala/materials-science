@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import PageBanner from '@/components/PageBanner';
 import RightSidebar from '@/components/RightSidebar';
@@ -41,21 +41,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function findProgram(year: string, slug: string) {
   // Fetch the single { speaker, program } pair by-slug (~5KB) instead of
-  // scanning the full ~2.3MB speakers list.
-  return getProgramBySlug(year, slug).catch(() => null);
+  // scanning the full ~2.3MB speakers list. Deliberately NOT wrapped in
+  // `.catch(() => null)`: getProgramBySlug returns null only on a real CMS 404
+  // and rethrows 5xx/network errors, so `null` below is safe to treat as "this
+  // slug is permanently gone". Swallowing errors here would let a CMS outage
+  // permanently redirect every live abstract page.
+  return getProgramBySlug(year, slug);
 }
 
 export default async function ProgramDetailPage({ params }: Props) {
   const { year, slug } = await params;
   const result = await findProgram(year, slug);
   if (!result) {
-    // Dead historical talk slug (pruned from the CMS). The route itself is live —
-    // current talks render — so we 308 only this missing slug to its LIVE year
-    // listing if the year is a real edition, else the all-editions index. This
-    // recovers the old page's equity without shadowing any working detail page.
+    // Dead historical talk slug (confirmed 404 by the CMS, not a fetch failure —
+    // see findProgram). The route itself is live — current talks render — so we
+    // 308 only this missing slug to its LIVE year listing if the year is a real
+    // edition, else the all-editions index. This recovers the old page's equity
+    // without shadowing any working detail page.
+    //
+    // permanentRedirect (308), not redirect (307): a 307 tells Google to keep the
+    // dead URL indexed and keep recrawling it, which is what grew the "Page with
+    // redirect" bucket in Search Console. 308 lets it consolidate and drop them.
     const conf = await getConferenceData().catch(() => null);
     const validYear = (conf?.conferences ?? []).some((c) => String(c.conf_year) === String(year));
-    redirect(validYear ? `/program/scientific-program/${year}` : '/program/scientific-program');
+    permanentRedirect(validYear ? `/program/scientific-program/${year}` : '/program/scientific-program');
   }
 
   const { speaker, program } = result;
