@@ -21,6 +21,12 @@ export function proxy(request: NextRequest) {
   const host = request.headers.get('host') || ''
   const isLocalhost = host.startsWith('localhost') || host.startsWith('127.0.0.1')
 
+  // The Next app is deployed under /materials-science. Make bare Vercel,
+  // localhost, and canonical-host visits enter that base path automatically.
+  if (new URL(request.url).pathname === '/') {
+    return NextResponse.redirect(new URL('/materials-science/', request.url), 307)
+  }
+
   // ── 1) Force HTTPS (production only, skip for localhost) ──
   if (!isLocalhost && CANONICAL_HOST && request.headers.get('x-forwarded-proto') === 'http') {
     url.protocol = 'https'
