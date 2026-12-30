@@ -140,17 +140,14 @@ const nextConfig: NextConfig = {
     ];
     return [
       {
-        // Canonical: real visitors who land on the raw *.vercel.app host get
-        // 308'd to magnusconferences.com/materials-science. The Cloudflare
-        // Worker is exempt because it stamps x-proxy-secret (matched by
-        // presence) — without the exemption the proxied path infinite-loops.
-        // Lives here (not Edge middleware) so it also catches the prerendered
-        // root served from the CDN cache, which middleware would skip.
-        source: "/:path*",
+        // The app uses /materials-science as its basePath. Keep the bare Vercel
+        // domain on this deployment by sending only its root to that path.
+        source: "/",
         has: [{ type: "host", value: "materials-science.vercel.app" }],
         missing: [{ type: "header", key: "x-proxy-secret" }],
-        destination: "https://magnusconferences.com/materials-science/:path*",
-        permanent: true, // 308
+        destination: "/materials-science/",
+        permanent: true,
+        basePath: false,
       },
       // ── /dental trailing-slash pattern ──
       // Inner pages drop the slash: /x/ → /x. ":path+" requires ≥1 segment, so
